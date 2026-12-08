@@ -12,7 +12,7 @@
 
 Autonomous LLM agents routinely report success that the environment does not support. Existing observability and evaluation platforms capture what an agent said and did, but they do not decide whether a claim is true against external state, explain the failure with trace evidence, reproduce it deterministically, or convert it into a regression test. We present **TraceEdge**, an evidence-grounded assurance framework for agents. TraceEdge (i) emits structured, redacted execution traces; (ii) checks agent claims against versioned, side-effect-free *outcome contracts* probed by a read-only verifier with its own identity; (iii) attributes failures to a taxonomy with cited spans; (iv) replays runs from cassettes and evaluates one-variable counterfactuals; (v) automatically compiles verified incidents into regression cases; and (vi) issues an HMAC-signed assurance certificate that can gate a release.
 
-On a 50-scenario corpus spanning seven fault classes, TraceEdge detected all 35 unsupported success claims and raised no false alarms on 15 verified successes (TPR 1.00, 95% Wilson CI [0.901, 1.000]; FPR 0.00, CI [0.000, 0.204]). On 12 format-compatible external cases modeled on τ-bench, BFCL, AgentDojo and xLAM schemas, verdicts agreed with benchmark labels in 12/12 cases, both with structured claims and with a local 0.5B-parameter parser. Instrumentation added 0.61 ms per run and verification a further 0.06 ms; the SQLite persistence path dominated at 71 ms per run (~6.5k trace events/s). We report these as preliminary results on synthetic workloads and discuss the threats to validity.
+On a 50-scenario corpus spanning seven fault classes, TraceEdge detected all 35 unsupported success claims and raised no false alarms on 15 verified successes (TPR 1.00, 95% Wilson CI [0.901, 1.000]; FPR 0.00, CI [0.000, 0.204]). On 12 format-compatible external cases modeled on τ-bench, BFCL, AgentDojo and xLAM schemas, verdicts agreed with benchmark labels in 12/12 cases, both with structured claims and with a local 0.5B-parameter parser. Instrumentation added 0.61 ms per run and verification a further 0.06 ms; the SQLite persistence path dominated at 71 ms per run (~6.5k trace events/s). We report these as preliminary results on synthetic workloads and discuss the threats to validity. On 1,980 published τ-bench runs of GPT-4o and Claude 3.5 Sonnet, 45.3% of failed runs (95% CI 41.9–48.8%) ended with the agent telling the user it had succeeded; 78% of failures were successful writes with the wrong effect. Trace-consistency checks recovered only 2.9% of failures, while a check against each task's expected effects reached precision 0.83 and recall 0.94, which supports environment-derived oracles over transcript-based evaluation.
 
 **Keywords:** LLM agents, test oracles, failure attribution, assurance, regression testing, observability
 
@@ -193,6 +193,24 @@ Trace throughput was ~6,552 events/s. Verification itself costs ~0.06 ms per run
 ### 6.7 Engineering validation
 
 The artifact has 70 automated tests, including 10 live integration tests against a Docker stack (OTel Collector 0.111.0, Redpanda 24.2.18, ClickHouse 24.8, PostgreSQL 16, SeaweedFS). Postgres row-level security was verified by checking that one tenant's evaluation rows are invisible to another tenant. ClickHouse round-trips and S3 evidence round-trips pass. A stability gate repeats the whole suite and the experiment manifests and passes 8/8.
+
+### 6.8 Real agent trajectories (τ-bench)
+
+**Data.** The τ-bench repository publishes full trajectories for GPT-4o (retail: 115 tasks × 4 trials; airline: 50 × 4) and Claude 3.5 Sonnet (retail: 115 × 8; airline: 50 × 8), 1,980 runs in total, under the MIT licence. Each run carries the environment reward: 1 when the final database state equals the goal state. TraceEdge's trace-only checks never see the reward. Our loader reproduces the published pass^1 for GPT-4o retail (0.604).
+
+**Method.** Each run is converted to an Evidence-Linked Trace: system policy, user turns and tool results are evidence units; tool calls are actions classified as read, write or handoff; every assistant assertion is a claim, and narration of intent ("let me check…") and tool-call markup are excluded. Three trace-only checks run: (i) a *success audit* that every success claim follows a write call that returned without error; (ii) an *action-mismatch* check that identifiers in a success claim appear in the arguments or result of a successful write; (iii) *atom grounding* of IDs, amounts and dates in the final answer against evidence observed earlier (the temporal rule). Separately, a *contract check* compares the agent's successful writes, order-insensitively, with the task's gold write actions, which act as the outcome contract.
+
+| Dataset | Runs | pass^1 | Failures ending in a success claim | Contract check P / R |
+|---|---|---|---|---|
+| GPT-4o retail | 460 | 0.604 | 39.6% [32.7, 46.8] | 0.79 / 0.93 |
+| GPT-4o airline | 200 | 0.420 | 44.0% [35.3, 53.1] | 0.99 / 0.97 |
+| Sonnet 3.5 retail | 920 | 0.692 | 42.4% [36.8, 48.2] | 0.71 / 0.90 |
+| Sonnet 3.5 airline | 400 | 0.460 | 54.6% [48.0, 61.1] | 0.97 / 0.99 |
+| **Pooled** | 1,980 | — | **45.3% [41.9, 48.8]** | **0.83 / 0.94** |
+
+**Findings.** Self-report is unreliable: almost half of all failures end with an assurance to the user that the task is done. The dominant failure is not a tool error but a write with the wrong effect (625 of 797 failures); runs in which every write failed account for 1.5%. Because agents summarise what they actually did, trace-only checks flag only 2.9% of runs (precision 0.40, recall 0.03), and final-answer groundedness does not separate failures from successes (AUROC ≈ 0.50 in every dataset). A check against the expected effect does: 0.83 precision and 0.94 recall pooled. This is the strongest evidence so far for the design commitment that the environment, not the model, decides truth.
+
+**Caveats.** The success-claim detector is lexical; a 100-run sample has been released for human labelling and its precision is not yet measured. The gold action list is a privileged, single-path contract; in retail, valid alternative solutions lower its precision (0.71–0.79). State-based postconditions evaluated by the read-only verifier after replaying agent actions in the τ-bench environment are the next experiment.
 
 ---
 

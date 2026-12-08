@@ -55,6 +55,69 @@ def cmd_demo(args: argparse.Namespace) -> int:
     return 0 if report["false_success"] else 1
 
 
+GATE_FLAGS = ("unsupported_success_claim", "success_claim_action_mismatch")
+
+
+def _load_traces(path: Path, fmt: str):
+    """Yield (trace_id, EvidenceLinkedTrace) from tau-bench JSON or AgentEvent JSON/JSONL."""
+    import json
+    from collections import defaultdict
+
+    from traceedge.events import AgentEvent
+    from traceedge.grounding import events_to_trace
+    from traceedge.grounding.tau_bench import load_runs
+
+    text = path.read_text(encoding="utf-8")
+    stripped = text.lstrip()
+    records = json.loads(text) if stripped.startswith("[") else [
+        json.loads(line) for line in text.splitlines() if line.strip()
+    ]
+    if fmt == "auto":
+        fmt = "tau" if records and isinstance(records[0], dict) and "traj" in records[0] else "events"
+    if fmt == "tau":
+        for run in load_runs(path):
+            yield run.trace.trace_id, run.trace
+        return
+    grouped = defaultdict(list)
+    for record in records:
+        event = AgentEvent.model_validate(record)
+        grouped[event.trace_id].append(event)
+    for trace_id, events in grouped.items():
+        yield trace_id, events_to_trace(events)
+
+
+def cmd_ground(args: argparse.Namespace) -> int:
+    """Claim-level grounding over recorded traces; non-zero exit gates CI."""
+    import json
+    from collections import Counter
+
+    from traceedge.grounding import GroundingEngine
+
+    engine = GroundingEngine(temporal=not args.no_temporal)
+    fail_on = {flag.strip() for flag in args.fail_on.split(",") if flag.strip()}
+    reports = []
+    for index, (_, trace) in enumerate(_load_traces(Path(args.path), args.format)):
+        if args.limit and index >= args.limit:
+            break
+        reports.append(engine.analyze(trace))
+
+    flags = Counter(flag for report in reports for flag in report.flags)
+    failing = [r.trace_id for r in reports if fail_on & set(r.flags)]
+    print(f"traces analysed      : {len(reports)}")
+    print(f"final success claims : {sum(r.final_success_claim for r in reports)}")
+    for flag, count in sorted(flags.items()):
+        print(f"{flag:21}: {count}")
+    print(f"gate ({','.join(sorted(fail_on)) or 'off'}): {'FAIL' if failing else 'pass'}")
+    for trace_id in failing[:10]:
+        print(f"  failing trace: {trace_id}")
+    if args.out:
+        Path(args.out).write_text(
+            json.dumps([report.to_dict() for report in reports], indent=2), encoding="utf-8"
+        )
+        print(f"report written       : {args.out}")
+    return 2 if failing else 0
+
+
 def cmd_benchmark(_: argparse.Namespace) -> int:
     from benchmark.runner import run
 
@@ -151,7 +214,7 @@ def build_parser() -> argparse.ArgumentParser:
     try:
         cli_version = version("traceedge")
     except PackageNotFoundError:  # pragma: no cover - source checkout
-        cli_version = "0.2.0"
+        cli_version = "0.3.0"
     parser.add_argument("--version", action="version", version=f"traceedge {cli_version}")
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -180,6 +243,21 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--dir", default=".")
     serve.add_argument("--port", type=int, default=8000)
     serve.set_defaults(func=cmd_serve)
+
+    ground = sub.add_parser(
+        "ground", help="claim-level grounding over recorded traces (CI gate)"
+    )
+    ground.add_argument("path", help="tau-bench trajectory JSON or AgentEvent JSON/JSONL")
+    ground.add_argument("--format", choices=("auto", "tau", "events"), default="auto")
+    ground.add_argument(
+        "--fail-on",
+        default=",".join(GATE_FLAGS),
+        help="comma-separated flags that fail the gate (exit 2); empty string disables",
+    )
+    ground.add_argument("--no-temporal", action="store_true", help="ablation: ignore evidence order")
+    ground.add_argument("--limit", type=int, default=0)
+    ground.add_argument("--out", help="write per-trace JSON reports here")
+    ground.set_defaults(func=cmd_ground)
 
     inject = sub.add_parser("inject", help="show a typed fault recipe and its effect")
     inject.add_argument("--fault", default="timeout", choices=FAULT_TYPES + ("none",))

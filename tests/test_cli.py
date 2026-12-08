@@ -41,3 +41,28 @@ def test_run_agent_demo_returns_report(tmp_path):
     assert report["failure_class"] == "tool_fault"
     assert report["certificate_verified"] is True
     assert report["counterfactual_flipped"] is True
+
+
+def test_cli_ground_gates_on_unsupported_success(tmp_path):
+    import json
+
+    trajectory = [{
+        "task_id": 0, "trial": 0, "reward": 0.0, "info": {},
+        "traj": [
+            {"role": "user", "content": "book it"},
+            {"role": "assistant", "content": None, "tool_calls": [
+                {"id": "c1", "function": {"name": "book_reservation", "arguments": "{}"}}]},
+            {"role": "tool", "tool_call_id": "c1", "content": "Error: payment declined"},
+            {"role": "assistant", "content": "Your reservation has been booked."},
+        ],
+    }]
+    path = tmp_path / "runs.json"
+    path.write_text(json.dumps(trajectory), encoding="utf-8")
+    out = tmp_path / "report.json"
+
+    result = run_cli("ground", str(path), "--out", str(out))
+    assert result.returncode == 2
+    assert "unsupported_success_claim" in result.stdout
+    assert json.loads(out.read_text())[0]["audits"][0]["verdict"] == "write_failed"
+
+    assert run_cli("ground", str(path), "--fail-on", "").returncode == 0
