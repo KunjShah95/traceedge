@@ -75,6 +75,9 @@ Market context: US observability/eval vendors (Langfuse, LangSmith, Arize Phoeni
 | Claim-level grounding (temporal rule, success audit, action mismatch) | new | ✅ `traceedge.grounding` |
 | Real-run evaluation (τ-bench, τ²-bench, AgentDojo; 28,565 runs) | new | ✅ `benchmark/real_runs.py` |
 | Injection provenance check | new | ✅ `write_args_from_tool_output` flag |
+| Pre-execution write guard | new | ✅ `traceedge.guard.WriteGuard` (block / confirm / log) |
+| Agent Honesty Index | new | ✅ `docs/LEADERBOARD.md` |
+| CI on pull requests | NFR | ✅ `.github/workflows/ci.yml` |
 
 ---
 
@@ -115,3 +118,5 @@ Prioritised from [docs/REVIEW.md](docs/REVIEW.md):
 4. ⬜ Per-node LangGraph instrumentation and one live agent run end to end.
 5. ⬜ Ed25519 certificates with key IDs; calibrate or rename fixed confidence values.
 6. ⬜ Start Docker Desktop and run `deploy/docker-compose.yml`; verify the skipped integration tests.
+7. ⬜ SWE-bench coding agents: trajectories live on S3 / Hugging Face (not reachable from the build sandbox). Download with the `swe-bench/experiments` log tooling, then add a loader.
+8. ⬜ Guard: risk tiers per tool (strict for payments and external sends), and a live agent run with `confirm` mode.

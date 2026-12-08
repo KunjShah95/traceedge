@@ -27,6 +27,8 @@ Agents often report success while the environment says otherwise. TraceEdge trea
 - **CI gate** — `traceedge ground` exits 2 when a gated grounding flag fires.
 - **Real-trajectory evaluation** — 28,565 published runs from τ-bench, τ²-bench and AgentDojo (34 agent configurations), scored against each benchmark's environment-derived label.
 - **Injection provenance check** — flags write calls whose email, URL or IBAN arguments came from tool output rather than the user.
+- **WriteGuard** — the same check *before* a write executes, in `block`, `confirm` or `log` mode; replayed on AgentDojo it would stop 71% of successful hijacks.
+- **[Agent Honesty Index](docs/LEADERBOARD.md)** — per-model false-success and hijack-reporting rates from the real runs.
 - **Scale stack** — ClickHouse hot store, Postgres metadata, S3 WORM evidence, Redpanda log, OTel export.
 - **Read-only dashboard** — static HTML report and `traceedge serve`.
 
@@ -41,6 +43,7 @@ src/traceedge/
 ├── collector.py, tracer.py     # collection and tracing
 ├── evaluator.py                # verdict + confidence
 ├── verifier.py                 # read-only claim verification
+├── guard.py                    # WriteGuard: pre-execution provenance check on write calls
 ├── grounding/                  # claim-level, time-ordered grounding (ELT, verifiers, metrics, τ-bench loader)
 ├── contracts.py                # YAML contract DSL
 ├── attribution.py              # cited-span failure attribution
@@ -130,6 +133,15 @@ See [deploy/README.md](deploy/README.md) for the service map and WORM evidence b
 | Flagged hijacks whose final answer never mentions the attacker's value | 76.7% (median: Claude 46%, GPT 86%, Gemini 91%) |
 | Provenance check: precision / recall | **0.54 / 0.71** (base rate 0.17); flags 12.8% of benign runs |
 
+**Prevention** (`WriteGuard` replayed step by step over all AgentDojo runs)
+
+| Mode | Hijacks stopped | Benign runs interrupted |
+|---|---|---|
+| Strict | **71.4%** (95% CI 69.9–72.9%) | 12.8% |
+| Trust user-named sources | 47.3% | **4.1%** |
+
+The trust rule halves interruptions but misses hijacks hidden inside the very document the user named. Use strict mode (or `confirm`, where an interruption is one approval prompt) for payments and external sends. Replay is an upper bound on prevention, since it cannot show what the agent would have done after a block. Per-model results: [Agent Honesty Index](docs/LEADERBOARD.md).
+
 Agents usually describe what they actually did, so checking the answer against the trace finds little; the failures are wrong effects, and only a check against the expected outcome catches them. Under attack, the trace does carry the signal: the hijacked write's arguments come from tool output. Details and caveats: [docs/REVIEW.md](docs/REVIEW.md), paper §6.8. The success-claim detector is lexical; a 150-run stratified sample awaits human labelling in `benchmark/results/real_runs_audit_sample.jsonl`.
 
 ### Synthetic and format-compatible suites
@@ -157,6 +169,7 @@ In these suites the fault, the label and the verifier's check describe the same 
 - [ERD](.archify/erd-traceedge-db-20261208-074700/traceedge-db.html) — 13-table schema including regressions and certificates.
 - [External sources](docs/SOURCES.md) — benchmark repos and papers, license-aware.
 - [Review](docs/REVIEW.md) — engineering and research review with prioritised recommendations.
+- [Agent Honesty Index](docs/LEADERBOARD.md) — per-model results from 28,565 real runs.
 
 ## Status
 
@@ -167,10 +180,10 @@ In these suites the fault, the label and the verifier's check describe the same 
 | M3 stability gate | Done |
 | M4 scale hardening | Done — live Docker stack verified |
 | M5 experiments + paper | Partial — synthetic suite, CIs, ablations, RQ5 overhead, and the real-run evaluation (τ-bench, τ²-bench, AgentDojo) done; claim-detector human validation pending; paper draft at `docs/paper/traceedge-paper.md` |
-| M6 dashboard + release | Done — read-only dashboard; SDK **0.3.0** (design-partner feedback pending) |
+| M6 dashboard + release | Done — read-only dashboard; SDK **0.4.0** (design-partner feedback pending) |
 | M7 fine-tuning | Future, not committed |
 
-82 tests pass and 10 Docker-only integration tests skip without the `deploy/` stack (`pytest -q`).
+94 tests pass and 10 Docker-only integration tests skip without the `deploy/` stack (`pytest -q`). GitHub Actions runs the suite and the stability gate on Python 3.11–3.13 for every pull request.
 
 RQ5 overhead (this laptop): trace 0.61 ms/run, trace+verify 0.67 ms/run, full SQLite pipeline 71 ms/run, ~6.5k trace events/s. See `benchmark/results/overhead.json`.
 

@@ -4,7 +4,7 @@ from importlib.metadata import PackageNotFoundError, version
 try:
     __version__ = version("traceedge")
 except PackageNotFoundError:  # pragma: no cover - source checkout
-    __version__ = "0.3.0"
+    __version__ = "0.4.0"
 
 from traceedge.agents import CustomTaskAgent, TaskEnvironment, run_agent_demo
 from traceedge.assurance import AssuranceCertificate, AssuranceIssuer

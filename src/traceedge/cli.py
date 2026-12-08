@@ -214,7 +214,7 @@ def build_parser() -> argparse.ArgumentParser:
     try:
         cli_version = version("traceedge")
     except PackageNotFoundError:  # pragma: no cover - source checkout
-        cli_version = "0.3.0"
+        cli_version = "0.4.0"
     parser.add_argument("--version", action="version", version=f"traceedge {cli_version}")
     sub = parser.add_subparsers(dest="command", required=True)
 
