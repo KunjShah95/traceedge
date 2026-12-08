@@ -113,7 +113,7 @@ Reproducibility manifest: dataset hashes, seed, model version, contract hash, co
 Prioritised from [docs/REVIEW.md](docs/REVIEW.md):
 
 1. ⬜ Human-label `benchmark/results/real_runs_audit_sample.jsonl` (150 rows) and report claim-detector precision and recall with CIs.
-2. ⬜ State-based τ-bench contracts for one domain, replayed in the τ-bench environment — TraceEdge's own verifier on real runs.
+2. ✅ State-based contracts on τ²-bench airline, replayed in the real environment (`benchmark/tau2_contracts.py`; 800/800 agreement, field-level failure attribution). Next: retail and telecom, and hand-written postconditions that accept alternative valid solutions.
 3. ⬜ Rebuild the synthetic corpus around real failure modes (wrong arguments, missing write, extra write).
 4. ⬜ Per-node LangGraph instrumentation and one live agent run end to end.
 5. ⬜ Ed25519 certificates with key IDs; calibrate or rename fixed confidence values.

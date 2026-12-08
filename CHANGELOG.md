@@ -2,6 +2,12 @@
 
 All notable changes to TraceEdge. Format based on Keep a Changelog; versions follow semantic versioning.
 
+## Unreleased
+
+### Added
+- **`benchmark/tau2_contracts.py`**: replays 800 published τ²-bench airline runs in the real environment and checks contracts compiled from each task's expected effect, field by field. Agrees with τ²-bench's database check in 800/800 runs and classifies every failure as a wrong, forbidden or omitted effect with its primary field. Forbidden effects (38% of failures) come with a success report 86% of the time.
+- Unit tests for the contract logic (`tests/test_tau2_contracts.py`).
+
 ## 0.4.0 - 2026-12-08
 
 Prevention and continuous integration.

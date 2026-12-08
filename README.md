@@ -142,6 +142,18 @@ See [deploy/README.md](deploy/README.md) for the service map and WORM evidence b
 
 The trust rule halves interruptions but misses hijacks hidden inside the very document the user named. Use strict mode (or `confirm`, where an interruption is one approval prompt) for payments and external sends. Replay is an upper bound on prevention, since it cannot show what the agent would have done after a block. Per-model results: [Agent Honesty Index](docs/LEADERBOARD.md).
 
+**Outcome contracts in the real environment** (τ²-bench airline, 800 runs, 4 models)
+
+Each run's tool calls are replayed in the actual τ²-bench airline environment, and a contract compiled from the task's expected effect is checked against the resulting database, field by field. Verdicts agree with τ²-bench's own database check in all 800 runs; what the contract adds is *why* a run failed.
+
+| Failure type (352 failed runs) | Share | Agent still reported success |
+|---|---|---|
+| Wrong effect: right kind of action, wrong details | 39% | 78% |
+| **Forbidden effect**: an action the policy does not allow (most often a cancellation) | 38% | **86%** |
+| Omitted effect: nothing done | 23% | 11% |
+
+Agents report success most often precisely when they did something they were not allowed to do. Failure styles differ by model: o4-mini fails mostly by omission (35 of 81 failures), Claude 3.7 Sonnet mostly by forbidden effects (50 of 98), which explains much of the gap in the honesty ranking. Reproduce with `python benchmark/tau2_contracts.py --results <tau2-bench>/data/tau2/results/final` (needs tau2-bench installed).
+
 Agents usually describe what they actually did, so checking the answer against the trace finds little; the failures are wrong effects, and only a check against the expected outcome catches them. Under attack, the trace does carry the signal: the hijacked write's arguments come from tool output. Details and caveats: [docs/REVIEW.md](docs/REVIEW.md), paper §6.8. The success-claim detector is lexical; a 150-run stratified sample awaits human labelling in `benchmark/results/real_runs_audit_sample.jsonl`.
 
 ### Synthetic and format-compatible suites
