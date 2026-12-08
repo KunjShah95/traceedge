@@ -36,7 +36,7 @@ Market context: US observability/eval vendors (Langfuse, LangSmith, Arize Phoeni
 | **M2 Assurance Loop core** | Jan 2027 | Contract DSL, read-only verifier, LangGraph adapter, attribution, 7 typed faults, counterfactual, regression compiler, signed certificate, CLI, 20-scenario benchmark, external comparison, local model parser | Incident → regression → certificate works end to end | ✅ Dec 2026 (ahead of plan) |
 | **M3 Stability gate** | Dec 2026 | Repeatable audit (`scripts/verify_m2.py`) | 8/8 checks pass on repeat runs | ✅ |
 | **M4 Scale hardening** | Mar 2027 | ClickHouse/S3 backends, OTel export, migration, `deploy/` stack, RLS SQL, integration tests | Live stack verified via Docker | ✅ Dec 2026; 5 services live; 10 Docker-only integration tests (skip without the stack) |
-| **M5 Experiments + paper** | Apr 2027 | 50+ scenarios, ablations, confidence intervals, reproducibility manifest, RQ1–RQ6 | Statistically defensible results | 🟡 synthetic suite + CIs + ablations + RQ5 done; real τ-bench evaluation (1,980 runs) done; claim-detector human validation and state-based τ-bench contracts pending |
+| **M5 Experiments + paper** | Apr 2027 | 50+ scenarios, ablations, confidence intervals, reproducibility manifest, RQ1–RQ6 | Statistically defensible results | 🟡 synthetic suite + CIs + ablations + RQ5 done; real-run evaluation (28,565 runs, 3 benchmarks) done; claim-detector human validation and state-based τ-bench contracts pending |
 | **M6 Dashboard + release** | May 2027 | Read-only investigation UI, docs, SDK 0.2 | Design-partner feedback | ✅ Dec 2026; dashboard done; SDK 0.3.0 (design-partner feedback pending) |
 | **M7 Fine-tuning** | post-stabilization | Licensed corpus → LoRA/QLoRA small model → held-out re-benchmark | No TPR/FPR/replay-fidelity degradation | 💤 not committed |
 
@@ -73,7 +73,8 @@ Market context: US observability/eval vendors (Langfuse, LangSmith, Arize Phoeni
 | Air-gap mode | NFR-13 | 🟡 local parser + no-egress design |
 | Read-only dashboard | FR-16/17 | ✅ |
 | Claim-level grounding (temporal rule, success audit, action mismatch) | new | ✅ `traceedge.grounding` |
-| Real-trajectory evaluation (τ-bench, 1,980 runs) | new | ✅ `benchmark/real_tau.py` |
+| Real-run evaluation (τ-bench, τ²-bench, AgentDojo; 28,565 runs) | new | ✅ `benchmark/real_runs.py` |
+| Injection provenance check | new | ✅ `write_args_from_tool_output` flag |
 
 ---
 
@@ -108,7 +109,7 @@ Reproducibility manifest: dataset hashes, seed, model version, contract hash, co
 
 Prioritised from [docs/REVIEW.md](docs/REVIEW.md):
 
-1. ⬜ Human-label `benchmark/results/real_tau_audit_sample.jsonl` (100 rows) and report claim-detector precision with a CI.
+1. ⬜ Human-label `benchmark/results/real_runs_audit_sample.jsonl` (150 rows) and report claim-detector precision and recall with CIs.
 2. ⬜ State-based τ-bench contracts for one domain, replayed in the τ-bench environment — TraceEdge's own verifier on real runs.
 3. ⬜ Rebuild the synthetic corpus around real failure modes (wrong arguments, missing write, extra write).
 4. ⬜ Per-node LangGraph instrumentation and one live agent run end to end.

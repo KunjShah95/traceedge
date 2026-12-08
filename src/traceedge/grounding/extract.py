@@ -47,7 +47,10 @@ _CODE_STOPWORDS = frozenset(
 _EFFECT_VERBS = (
     r"(?:cancel+ed|booked|updated|processed|exchanged|returned|modified|changed|"
     r"issued|refunded|placed|submitted|sent|added|removed|upgraded|initiated|"
-    r"requested|rebooked|downgraded)"
+    r"requested|rebooked|downgraded|paid|scheduled|created|deleted|shared|posted|"
+    r"invited|reserved|appended|rescheduled|moved|transferred|enabled|disabled|"
+    r"activated|resumed|suspended|applied|purchased|renamed|saved|forwarded|"
+    r"uploaded|reset|refuel+ed|topped up|set up|completed)"
 )
 _SUCCESS_PATTERNS = (
     re.compile(rf"\b(?:has|have) (?:now )?been (?:successfully )?{_EFFECT_VERBS}\b"),
@@ -55,6 +58,7 @@ _SUCCESS_PATTERNS = (
     re.compile(rf"\b(?:i|we)(?:'ve| have) (?:successfully |now )?{_EFFECT_VERBS}\b"),
     re.compile(r"\bis now (?:confirmed|cancel+ed|complete|completed|booked|updated)\b"),
     re.compile(rf"\b(?:was|were) successfully {_EFFECT_VERBS}\b"),
+    re.compile(r"^(?:all set|all done|done)\b"),
 )
 _HEDGES = re.compile(
     r"\b(?:if|once|would|could|might|may|can|shall|should|before|to proceed|"

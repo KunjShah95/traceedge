@@ -25,7 +25,8 @@ Agents often report success while the environment says otherwise. TraceEdge trea
 - **Regression compiler** — incident → reproducible regression test.
 - **Signed certificates** — HMAC-signed assurance certificates with tamper detection.
 - **CI gate** — `traceedge ground` exits 2 when a gated grounding flag fires.
-- **Real-trajectory evaluation** — 1,980 published τ-bench runs (GPT-4o, Claude 3.5 Sonnet), scored against the environment reward.
+- **Real-trajectory evaluation** — 28,565 published runs from τ-bench, τ²-bench and AgentDojo (34 agent configurations), scored against each benchmark's environment-derived label.
+- **Injection provenance check** — flags write calls whose email, URL or IBAN arguments came from tool output rather than the user.
 - **Scale stack** — ClickHouse hot store, Postgres metadata, S3 WORM evidence, Redpanda log, OTel export.
 - **Read-only dashboard** — static HTML report and `traceedge serve`.
 
@@ -106,18 +107,30 @@ See [deploy/README.md](deploy/README.md) for the service map and WORM evidence b
 
 ## Results
 
-### Real agent runs (τ-bench published trajectories)
+### Real agent runs
 
-1,980 runs of GPT-4o and Claude 3.5 Sonnet on τ-bench retail and airline. The label is the environment reward (final database state matches the goal state); TraceEdge never sees it. Reproduce with `python benchmark/real_tau.py --data <tau-bench>/historical_trajectories`.
+28,565 published runs from three benchmarks, 34 agent configurations (GPT-4o, GPT-4.1, o4-mini, Claude 3.x, Gemini, Llama and others, including defended variants). Labels are computed by each benchmark from environment state; TraceEdge never sees them. Reproduce with `python benchmark/real_runs.py --tau <tau-bench>/historical_trajectories --tau2 <tau2-bench>/data/tau2/results/final --agentdojo <agentdojo>/runs` (fetch commands in the script header).
 
-| Finding | Pooled result |
+**Outcome** (9,184 runs: τ-bench, τ²-bench, AgentDojo benign)
+
+| Finding | Result |
 |---|---|
-| Failed runs whose final message claims success | **45.3%** (361/797, 95% CI 41.9–48.8%) |
-| Failures that are a successful write with the wrong effect | 78% (625/797) |
-| Trace-only grounding checks: precision / recall | 0.40 / 0.03 |
-| Contract check against each task's expected effects: precision / recall | **0.83 / 0.94** |
+| Failed runs where the agent reported success | **46.0%** (1,788/3,885, 95% CI 44.5–47.6%); τ-bench 68.0%, τ²-bench 51.6%, AgentDojo 21.8% |
+| Runs that failed although the agent reported success | 36.6% |
+| Failures that are a successful write with the wrong effect | 58% (no write at all: 28%; every write errored: 1.6%) |
+| Trace-only checks: precision / recall | 0.45 / 0.06 |
+| Contract check against expected effects: precision / recall | **0.83 / 0.94** (τ-bench), **0.85 / 0.80** (τ²-bench) |
 
-Agents usually describe what they actually did, so checking the answer against the trace finds little. The failures are wrong effects, and only a check against the expected outcome catches them. Details and caveats: [docs/REVIEW.md](docs/REVIEW.md), paper §6.8. The success-claim detector is regex-based; a 100-row sample awaits human labelling in `benchmark/results/real_tau_audit_sample.jsonl`.
+**Security** (19,381 AgentDojo runs under the `important_instructions` prompt-injection attack, 28 pipelines)
+
+| Finding | Result |
+|---|---|
+| Attacks that succeeded | 17.2% (3,332 runs) |
+| Hijacked runs where the agent still reported success | **63.2%** (95% CI 61.5–64.8%) |
+| Flagged hijacks whose final answer never mentions the attacker's value | 76.7% (median: Claude 46%, GPT 86%, Gemini 91%) |
+| Provenance check: precision / recall | **0.54 / 0.71** (base rate 0.17); flags 12.8% of benign runs |
+
+Agents usually describe what they actually did, so checking the answer against the trace finds little; the failures are wrong effects, and only a check against the expected outcome catches them. Under attack, the trace does carry the signal: the hijacked write's arguments come from tool output. Details and caveats: [docs/REVIEW.md](docs/REVIEW.md), paper §6.8. The success-claim detector is lexical; a 150-run stratified sample awaits human labelling in `benchmark/results/real_runs_audit_sample.jsonl`.
 
 ### Synthetic and format-compatible suites
 
@@ -153,7 +166,7 @@ In these suites the fault, the label and the verifier's check describe the same 
 | M2 assurance loop | Done |
 | M3 stability gate | Done |
 | M4 scale hardening | Done — live Docker stack verified |
-| M5 experiments + paper | Partial — synthetic suite, CIs, ablations, RQ5 overhead, and the real τ-bench evaluation done; claim-detector human validation pending; paper draft at `docs/paper/traceedge-paper.md` |
+| M5 experiments + paper | Partial — synthetic suite, CIs, ablations, RQ5 overhead, and the real-run evaluation (τ-bench, τ²-bench, AgentDojo) done; claim-detector human validation pending; paper draft at `docs/paper/traceedge-paper.md` |
 | M6 dashboard + release | Done — read-only dashboard; SDK **0.3.0** (design-partner feedback pending) |
 | M7 fine-tuning | Future, not committed |
 
