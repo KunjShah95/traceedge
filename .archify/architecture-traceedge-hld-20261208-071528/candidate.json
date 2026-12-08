@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "TraceEdge - Target High-Level Design",
+    "locale": "en",
+    "output": ".archify/architecture-traceedge-hld-20261208-071528/traceedge-hld.html",
+    "quality_profile": "showcase"
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "agents", "type": "external", "label": "Agent Runtime", "sublabel": "custom / LangGraph / OpenAI SDK", "tag": "untrusted output", "pos": [78, 78], "size": [204, 72] },
+    { "id": "sdk", "type": "backend", "label": "TraceEdge SDK", "sublabel": "OTel emitter + contextvars", "tag": "core is framework-agnostic", "pos": [397, 78], "size": [172, 72] },
+    { "id": "developers", "type": "external", "label": "Developer / Analyst", "sublabel": "trace viewer", "pos": [650, 1322], "size": [185, 60] },
+    { "id": "collector", "type": "backend", "label": "OTel Collector", "sublabel": "redact, batch, tail-sample", "pos": [365, 298], "size": [172, 60] },
+    { "id": "queue", "type": "messagebus", "label": "Redpanda", "sublabel": "durable event log", "pos": [391, 426], "size": [120, 60] },
+    { "id": "processor", "type": "backend", "label": "Processing Workers", "sublabel": "validate, normalize, enrich", "pos": [361, 554], "size": [179, 60] },
+    { "id": "ch", "type": "database", "label": "ClickHouse", "sublabel": "hot traces and spans", "pos": [151, 682], "size": [134, 60] },
+    { "id": "s3", "type": "database", "label": "S3 WORM", "sublabel": "immutable raw events + evidence", "pos": [94, 810], "size": [204, 60] },
+    { "id": "evaluator", "type": "backend", "label": "Evaluation Service", "sublabel": "outcome contracts + claim parse", "pos": [349, 682], "size": [204, 60] },
+    { "id": "verifier", "type": "security", "label": "Ground-Truth Verifier", "sublabel": "read-only probes", "tag": "separate identity", "pos": [720, 682], "size": [200, 72] },
+    { "id": "attribution", "type": "backend", "label": "Attribution Engine", "sublabel": "taxonomy + causal rules", "pos": [362, 810], "size": [178, 60] },
+    { "id": "replay", "type": "backend", "label": "Replay Engine", "sublabel": "cassette + fault injection", "pos": [365, 938], "size": [172, 60] },
+    { "id": "environment", "type": "external", "label": "Target Environment", "sublabel": "apps, DBs, external APIs", "pos": [720, 938], "size": [178, 60] },
+    { "id": "pg", "type": "database", "label": "PostgreSQL", "sublabel": "contracts, evaluations, RBAC", "pos": [358, 1066], "size": [185, 60] },
+    { "id": "api", "type": "backend", "label": "Query API", "sublabel": "traces, evidence, reports", "pos": [368, 1194], "size": [166, 60] },
+    { "id": "dashboard", "type": "frontend", "label": "Read-only Dashboard", "sublabel": "investigation UI", "pos": [358, 1322], "size": [185, 60] }
+  ],
+  "boundaries": [
+    { "kind": "security-group", "label": "Agent runtime - untrusted output", "wraps": ["agents", "sdk"] },
+    { "kind": "security-group", "label": "Verifier isolation - read-only identity", "wraps": ["verifier"] },
+    { "kind": "region", "label": "TraceEdge trusted platform", "wraps": ["collector", "queue", "processor", "ch", "s3", "evaluator", "attribution", "replay", "pg", "api", "dashboard"] }
+  ],
+  "connections": [
+    { "id": "agent-calls-env", "from": "agents", "to": "environment", "label": "tool calls", "fromSide": "top", "toSide": "right", "via": [[180, 40], [960, 40], [960, 968]] },
+    { "id": "agent-emits", "from": "agents", "to": "sdk", "label": "instrumented run", "variant": "emphasis" },
+    { "id": "sdk-collector", "from": "sdk", "to": "collector", "label": "OTLP / gRPC", "variant": "emphasis" },
+    { "id": "collector-queue", "from": "collector", "to": "queue", "label": "redacted stream", "variant": "dashed" },
+    { "id": "queue-processor", "from": "queue", "to": "processor", "label": "consume" },
+    { "id": "processor-ch", "from": "processor", "to": "ch", "label": "write spans" },
+    { "id": "processor-s3", "from": "processor", "to": "s3", "label": "append raw WORM", "variant": "dashed" },
+    { "id": "processor-eval", "from": "processor", "to": "evaluator", "label": "dispatch" },
+    { "id": "eval-verifier", "from": "evaluator", "to": "verifier", "label": "probe outcome contract", "variant": "security", "fromSide": "right", "toSide": "left" },
+    { "id": "verifier-env", "from": "verifier", "to": "environment", "label": "read-only state check", "variant": "security", "fromSide": "bottom", "toSide": "top" },
+    { "id": "eval-s3", "from": "evaluator", "to": "s3", "label": "read evidence", "labelAt": [279, 780] },
+    { "id": "eval-pg", "from": "evaluator", "to": "pg", "label": "write versioned result" },
+    { "id": "eval-attrib", "from": "evaluator", "to": "attribution", "label": "evidence bundle" },
+    { "id": "attrib-replay", "from": "attribution", "to": "replay", "label": "what-if request" },
+    { "id": "replay-env", "from": "replay", "to": "environment", "label": "counterfactual with cassette", "variant": "dashed", "fromSide": "right", "toSide": "left" },
+    { "id": "replay-pg", "from": "replay", "to": "pg", "label": "write comparison" },
+    { "id": "ch-api", "from": "ch", "to": "api", "label": "query" },
+    { "id": "pg-api", "from": "pg", "to": "api", "label": "query" },
+    { "id": "s3-api", "from": "s3", "to": "api", "label": "evidence blob" },
+    { "id": "api-dashboard", "from": "api", "to": "dashboard", "label": "read-only JSON" },
+    { "id": "dev-dashboard", "from": "developers", "to": "dashboard", "label": "investigate", "fromSide": "left", "toSide": "right" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Signal path", "items": ["Agent emits OTel spans; collector redacts before any persistence", "Raw events stay immutable; evaluation is a versioned derived view", "At-least-once delivery plus idempotent consumers"] },
+    { "dot": "emerald", "title": "Ground truth", "items": ["Judge parses the claim; environment decides the truth", "Verifier uses a separate read-only identity", "Contracts are side-effect-free and resource-budgeted"] },
+    { "dot": "rose", "title": "Replay", "items": ["Cassette = tool and LLM outputs plus clock and RNG seed", "Counterfactual replay changes one variable at a time", "Enables attribution and recovery-strategy comparison"] },
+    { "dot": "amber", "title": "Reliability", "items": ["Re-processing lets evaluators improve without re-running agents", "Tenant ID on every row with row-level security", "WORM evidence with hash chain for chain of custody"] }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\candidate.json",
+    "sha256": "7701f0967a52a735f9a08e715478c180a314f5eca94d404b16d44277454435b4",
+    "bytes": 6496
+  },
+  "artifact": {
+    "path": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\traceedge-hld.html",
+    "sha256": "41263773904ffc4f7b2d8b691d25dedc6de82a2191bbf03fe2c7223566fc8218",
+    "bytes": 974443
+  },
+  "gates": {
+    "validate": "fail",
+    "deliver": "not-run",
+    "check": "not-run",
+    "browser-check": "not-run"
+  },
+  "failedStage": "validate",
+  "diagnostics": [
+    {
+      "code": "composition/label-route-clearance",
+      "severity": "error",
+      "message": "[composition/label-route-clearance] showcase architecture label \"read evidence\" on connections[10] id \"eval-s3\" \"evaluator\" -> \"s3\" label \"read evidence\" is 0px from connections[11] id \"eval-pg\" \"evaluator\" -> \"pg\" label \"write versioned result\" segment 1 [444, 766] -> [334, 766] (label rect [287, 756, 72, 14]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 10,
+        "id": "eval-s3",
+        "from": "evaluator",
+        "to": "s3"
+      },
+      "evidence": {
+        "label": "read evidence",
+        "otherRelationship": {
+          "diagramType": "architecture",
+          "collection": "connections",
+          "index": 11,
+          "id": "eval-pg",
+          "from": "evaluator",
+          "to": "pg"
+        },
+        "segmentIndex": 1,
+        "clearancePx": 0,
+        "minimumPx": 4,
+        "labelRect": {
+          "relation": {
+            "id": "eval-s3",
+            "from": "evaluator",
+            "to": "s3",
+            "label": "read evidence"
+          },
+          "relationIndex": 10,
+          "label": "read evidence",
+          "x": 287.3,
+          "y": 756,
+          "width": 72.4,
+          "height": 14,
+          "lx": 323.5,
+          "ly": 766
+        },
+        "from": [
+          444,
+          766
+        ],
+        "to": [
+          334,
+          766
+        ]
+      },
+      "supportedFixes": [
+        "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+      ]
+    },
+    {
+      "code": "composition/label-route-clearance",
+      "severity": "error",
+      "message": "[composition/label-route-clearance] showcase architecture label \"read evidence\" on connections[10] id \"eval-s3\" \"evaluator\" -> \"s3\" label \"read evidence\" is 0px from connections[16] id \"ch-api\" \"ch\" -> \"api\" label \"query\" segment 1 [326.5, 712] -> [326.5, 1210] (label rect [287, 756, 72, 14]; minimum 4px) — adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 10,
+        "id": "eval-s3",
+        "from": "evaluator",
+        "to": "s3"
+      },
+      "evidence": {
+        "label": "read evidence",
+        "otherRelationship": {
+          "diagramType": "architecture",
+          "collection": "connections",
+          "index": 16,
+          "id": "ch-api",
+          "from": "ch",
+          "to": "api"
+        },
+        "segmentIndex": 1,
+        "clearancePx": 0,
+        "minimumPx": 4,
+        "labelRect": {
+          "relation": {
+            "id": "eval-s3",
+            "from": "evaluator",
+            "to": "s3",
+            "label": "read evidence"
+          },
+          "relationIndex": 10,
+          "label": "read evidence",
+          "x": 287.3,
+          "y": 756,
+          "width": 72.4,
+          "height": 14,
+          "lx": 323.5,
+          "ly": 766
+        },
+        "from": [
+          326.5,
+          712
+        ],
+        "to": [
+          326.5,
+          1210
+        ]
+      },
+      "supportedFixes": [
+        "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 2,
+    "shown": 2,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\review-6\\traceedge-hld.finalize.json",
+    "summaryReceipt": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\review-6\\traceedge-hld.finalize-summary.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-08T01:52:19.595Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 1705,
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "nextAction": {
+    "action": "edit-in-place",
+    "candidate": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\candidate.json",
+    "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+    "then": "finalize-once"
+  }
+}

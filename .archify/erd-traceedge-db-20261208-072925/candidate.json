@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "TraceEdge - Initial Database Schema (v0.1)",
+    "locale": "en",
+    "output": ".archify/erd-traceedge-db-20261208-072925/traceedge-db.html",
+    "quality_profile": "standard"
+  },
+  "layout": { "mode": "grid", "gapY": 34, "gapX": 64 },
+  "entities": [
+    {
+      "id": "tenant", "label": "tenants", "tag": "identity", "row": 0, "col": 0,
+      "attributes": [
+        { "name": "tenant_id", "type": "TEXT", "key": "pk" },
+        { "name": "name", "type": "TEXT" },
+        { "name": "created_at", "type": "TEXT" }
+      ]
+    },
+    {
+      "id": "traces", "label": "traces", "tag": "tracing", "row": 0, "col": 1,
+      "attributes": [
+        { "name": "trace_id", "type": "TEXT", "key": "pk" },
+        { "name": "tenant_id", "type": "TEXT", "key": "fk", "references": "tenant.tenant_id" },
+        { "name": "agent_name", "type": "TEXT" },
+        { "name": "started_at", "type": "TEXT" },
+        { "name": "ended_at", "type": "TEXT" },
+        { "name": "final_status", "type": "TEXT" }
+      ]
+    },
+    {
+      "id": "events", "label": "events", "tag": "tracing", "row": 1, "col": 1, "width": 260,
+      "attributes": [
+        { "name": "event_id", "type": "TEXT", "key": "pk" },
+        { "name": "trace_id", "type": "TEXT", "key": "fk", "references": "traces.trace_id" },
+        { "name": "span_id", "type": "TEXT" },
+        { "name": "parent_span_id", "type": "TEXT" },
+        { "name": "event_type", "type": "TEXT" },
+        { "name": "timestamp", "type": "TEXT" },
+        { "name": "ingested_at", "type": "TEXT" },
+        { "name": "status", "type": "TEXT" },
+        { "name": "duration_ms", "type": "REAL" },
+        { "name": "payload", "type": "TEXT" },
+        { "name": "content_hash", "type": "TEXT", "key": "uk" },
+        { "name": "schema_version", "type": "INTEGER" },
+        { "name": "tenant_id", "type": "TEXT", "key": "fk", "references": "tenant.tenant_id" }
+      ]
+    },
+    {
+      "id": "contracts", "label": "contracts", "tag": "verification", "row": 0, "col": 2,
+      "attributes": [
+        { "name": "contract_id", "type": "TEXT", "key": "pk" },
+        { "name": "name", "type": "TEXT" },
+        { "name": "version", "type": "INTEGER", "key": "uk" },
+        { "name": "definition_sha256", "type": "TEXT" },
+        { "name": "predicate", "type": "TEXT" },
+        { "name": "probe_budget_ms", "type": "INTEGER" },
+        { "name": "created_at", "type": "TEXT" }
+      ]
+    },
+    {
+      "id": "evaluations", "label": "evaluations", "tag": "verification", "row": 1, "col": 2, "width": 280,
+      "attributes": [
+        { "name": "evaluation_id", "type": "TEXT", "key": "pk" },
+        { "name": "trace_id", "type": "TEXT", "key": "fk", "references": "traces.trace_id" },
+        { "name": "contract_id", "type": "TEXT", "key": "fk", "references": "contracts.contract_id" },
+        { "name": "evaluator_version", "type": "TEXT" },
+        { "name": "model_version", "type": "TEXT" },
+        { "name": "claimed_success", "type": "INTEGER" },
+        { "name": "actual_success", "type": "INTEGER" },
+        { "name": "false_success", "type": "INTEGER" },
+        { "name": "classification", "type": "TEXT" },
+        { "name": "confidence", "type": "REAL" },
+        { "name": "created_at", "type": "TEXT" },
+        { "name": "tenant_id", "type": "TEXT", "key": "fk", "references": "tenant.tenant_id" }
+      ]
+    },
+    {
+      "id": "evidence", "label": "evidence", "tag": "verification", "row": 2, "col": 2,
+      "attributes": [
+        { "name": "evidence_id", "type": "TEXT", "key": "pk" },
+        { "name": "evaluation_id", "type": "TEXT", "key": "fk", "references": "evaluations.evaluation_id" },
+        { "name": "kind", "type": "TEXT" },
+        { "name": "uri", "type": "TEXT" },
+        { "name": "sha256", "type": "TEXT" },
+        { "name": "prev_hash", "type": "TEXT" },
+        { "name": "created_at", "type": "TEXT" }
+      ]
+    },
+    {
+      "id": "cassettes", "label": "replay_cassettes", "tag": "replay", "row": 0, "col": 3,
+      "attributes": [
+        { "name": "cassette_id", "type": "TEXT", "key": "pk" },
+        { "name": "trace_id", "type": "TEXT", "key": "fk", "references": "traces.trace_id" },
+        { "name": "content_sha256", "type": "TEXT", "key": "uk" },
+        { "name": "rng_seed", "type": "INTEGER" },
+        { "name": "recorded_clock", "type": "TEXT" },
+        { "name": "created_at", "type": "TEXT" },
+        { "name": "tenant_id", "type": "TEXT", "key": "fk", "references": "tenant.tenant_id" }
+      ]
+    },
+    {
+      "id": "replay_runs", "label": "replay_runs", "tag": "replay", "row": 1, "col": 3,
+      "attributes": [
+        { "name": "replay_run_id", "type": "TEXT", "key": "pk" },
+        { "name": "cassette_id", "type": "TEXT", "key": "fk", "references": "cassettes.cassette_id" },
+        { "name": "trace_id", "type": "TEXT", "key": "fk", "references": "traces.trace_id" },
+        { "name": "mode", "type": "TEXT" },
+        { "name": "changed_variable", "type": "TEXT" },
+        { "name": "verdict", "type": "TEXT" },
+        { "name": "created_at", "type": "TEXT" }
+      ]
+    },
+    {
+      "id": "fault_scenarios", "label": "fault_scenarios", "tag": "benchmark", "row": 0, "col": 4,
+      "attributes": [
+        { "name": "scenario_id", "type": "TEXT", "key": "pk" },
+        { "name": "name", "type": "TEXT", "key": "uk" },
+        { "name": "fault_type", "type": "TEXT" },
+        { "name": "seed", "type": "INTEGER" },
+        { "name": "contract_id", "type": "TEXT", "key": "fk", "references": "contracts.contract_id" },
+        { "name": "tenant_id", "type": "TEXT", "key": "fk", "references": "tenant.tenant_id" }
+      ]
+    },
+    {
+      "id": "scenario_results", "label": "scenario_results", "tag": "benchmark", "row": 1, "col": 4,
+      "attributes": [
+        { "name": "result_id", "type": "TEXT", "key": "pk" },
+        { "name": "scenario_id", "type": "TEXT", "key": "fk", "references": "fault_scenarios.scenario_id" },
+        { "name": "evaluation_id", "type": "TEXT", "key": "fk", "references": "evaluations.evaluation_id" },
+        { "name": "metrics_json", "type": "TEXT" },
+        { "name": "created_at", "type": "TEXT" }
+      ]
+    }
+  ],
+  "relationships": [
+    { "id": "traces_tenant", "from": "traces", "to": "tenant", "label": "scoped to", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "events_traces", "from": "events", "to": "traces", "label": "belongs to", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "evaluations_traces", "from": "evaluations", "to": "traces", "label": "evaluates", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "evaluations_contracts", "from": "evaluations", "to": "contracts", "label": "checked by", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "evidence_evaluations", "from": "evidence", "to": "evaluations", "label": "supports", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "cassettes_traces", "from": "cassettes", "to": "traces", "label": "records", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "runs_cassettes", "from": "replay_runs", "to": "cassettes", "label": "uses", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "runs_traces", "from": "replay_runs", "to": "traces", "label": "reproduces", "fromCardinality": "many", "toCardinality": "one", "identifying": false },
+    { "id": "scenarios_contracts", "from": "fault_scenarios", "to": "contracts", "label": "verified by", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "results_scenarios", "from": "scenario_results", "to": "fault_scenarios", "label": "measured in", "fromCardinality": "many", "toCardinality": "one" },
+    { "id": "results_evaluations", "from": "scenario_results", "to": "evaluations", "label": "summarises", "fromCardinality": "many", "toCardinality": "one" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Immutability", "items": ["events rows are append-only; content_hash deduplicates", "evaluations are derived views with pinned versions", "reprocessing writes a new evaluation row"] },
+    { "dot": "emerald", "title": "Ground truth", "items": ["contracts hold the postcondition predicate", "evidence hashes form a chain via prev_hash", "verifier has read-only access only"] },
+    { "dot": "rose", "title": "Replay", "items": ["cassettes store clock and RNG seed", "replay_runs records exact vs counterfactual mode", "scenario_results carries metrics JSON"] },
+    { "dot": "amber", "title": "Tenancy", "items": ["every major table carries tenant_id", "v0.2 adds row-level security and per-tenant keys"] }
+  ]
+}

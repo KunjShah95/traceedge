@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\candidate.json",
+    "sha256": "10d137f6f40cd0caafa8bcefdcbac4a2a03ccb149db2224cdca5019d034fe699",
+    "bytes": 6519
+  },
+  "artifact": {
+    "path": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\traceedge-hld.html",
+    "sha256": "95ca09b62aaf90e72649c81f34006d2f6761729f8459e1ed54a675b57f7b2382",
+    "bytes": 971757
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\review-8\\traceedge-hld.finalize.json",
+    "summaryReceipt": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\review-8\\traceedge-hld.finalize-summary.json",
+    "browserCheckReceipt": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\review-8\\traceedge-hld.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-08T01:52:19.595Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5233,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 1,
+      "routesOverSuggestedBends": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "eval-s3",
+            "from": "evaluator",
+            "to": "s3",
+            "label": "read evidence",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "right": {
+            "id": "ch-api",
+            "from": "ch",
+            "to": "api",
+            "label": "query",
+            "collectionIndex": 16,
+            "artifactIndex": 17
+          },
+          "point": [
+            325,
+            714.5717967697244
+          ]
+        }
+      ],
+      "detours": [
+        {
+          "relationship": {
+            "id": "agent-calls-env",
+            "from": "agents",
+            "to": "environment",
+            "label": "tool calls",
+            "collectionIndex": 0,
+            "artifactIndex": 1
+          },
+          "bends": 3,
+          "stretch": 1.124
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "evaluator → s3 crosses ch → api: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "agents → environment needs 3 bends: move node agents or environment so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

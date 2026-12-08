@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "fb9317be-5303-4abd-a9cc-3561f35c1372",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\candidate.json",
+  "output": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\traceedge-hld.html",
+  "specification": {
+    "sha256": "10d137f6f40cd0caafa8bcefdcbac4a2a03ccb149db2224cdca5019d034fe699",
+    "bytes": 6519
+  },
+  "artifact": {
+    "sha256": "95ca09b62aaf90e72649c81f34006d2f6761729f8459e1ed54a675b57f7b2382",
+    "bytes": 971757
+  }
+}

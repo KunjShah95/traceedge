@@ -1,0 +1,46 @@
+{
+  "version": "0.2.0",
+  "iterations": 200,
+  "environment": "windows-laptop-rtx4060",
+  "summary": {
+    "baseline": {
+      "n": 200,
+      "mean_ms": 0.0003,
+      "median_ms": 0.0002,
+      "p95_ms": 0.0004,
+      "min_ms": 0.0002,
+      "max_ms": 0.0041
+    },
+    "trace_only": {
+      "n": 200,
+      "mean_ms": 0.6105,
+      "median_ms": 0.6037,
+      "p95_ms": 0.7165,
+      "min_ms": 0.5106,
+      "max_ms": 1.1849
+    },
+    "trace_and_verify": {
+      "n": 200,
+      "mean_ms": 0.6741,
+      "median_ms": 0.6596,
+      "p95_ms": 0.8254,
+      "min_ms": 0.5717,
+      "max_ms": 1.0069
+    },
+    "full_pipeline_sqlite": {
+      "n": 200,
+      "mean_ms": 71.0051,
+      "median_ms": 63.3625,
+      "p95_ms": 67.8479,
+      "min_ms": 61.2292,
+      "max_ms": 1033.4249
+    }
+  },
+  "overhead_vs_baseline_ms": {
+    "trace_only": 0.6102,
+    "trace_and_verify": 0.6738,
+    "full_pipeline_sqlite": 71.0048
+  },
+  "trace_events_per_second": 6551.5,
+  "note": "Timings are machine-dependent wall-clock measurements, not guarantees."
+}

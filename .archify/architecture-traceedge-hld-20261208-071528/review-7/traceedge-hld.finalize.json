@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-12-08T01:57:19.757Z",
+  "specification": {
+    "path": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\candidate.json",
+    "sha256": "1451be36275a35627120238ff845013e5d33225c4f03ea4c52be9b639d5e3799",
+    "bytes": 6519
+  },
+  "artifact": {
+    "path": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\traceedge-hld.html",
+    "sha256": "41263773904ffc4f7b2d8b691d25dedc6de82a2191bbf03fe2c7223566fc8218",
+    "bytes": 974443
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "C:\\Users\\jksha\\AppData\\Local\\hermes\\node\\node.exe",
+        "C:\\Users\\jksha\\.config\\opencode\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "architecture",
+        "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\candidate.json",
+        "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\traceedge-hld.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "3e0c2623-b3ec-4d22-b73f-99a3048b3574",
+        "stage": "render",
+        "type": "architecture",
+        "input": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\candidate.json",
+        "output": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\traceedge-hld.html",
+        "error": "Architecture layout validation failed:\n- Label \"read evidence\" overlaps component \"ch\". To keep the label beside its connection, set /connections/10/labelAt to [279, 780].\n  label rect: [264, 680, 72, 14]\n  component \"ch\" rect: [151, 682, 134, 60]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox\n- [composition/label-route-clearance] showcase architecture label \"read evidence\" on connections[10] id \"eval-s3\" \"evaluator\" -> \"s3\" label \"read evidence\" is 0px from connections[6] id \"processor-s3\" \"processor\" -> \"s3\" label \"append raw WORM\" segment 1 [329.5, 598] -> [329.5, 840] (label rect [264, 680, 72, 14]; minimum 4px) — if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+        "diagnostics": [
+          {
+            "code": "architecture/connection-label-overlap",
+            "severity": "error",
+            "message": "Label \"read evidence\" overlaps component \"ch\". To keep the label beside its connection, set /connections/10/labelAt to [279, 780].\n  label rect: [264, 680, 72, 14]\n  component \"ch\" rect: [151, 682, 134, 60]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 10,
+              "id": "eval-s3",
+              "from": "evaluator",
+              "to": "s3",
+              "path": "/connections/10/labelAt"
+            },
+            "evidence": {
+              "labelRect": {
+                "x": 263.8,
+                "y": 680,
+                "width": 72.4,
+                "height": 14
+              },
+              "obstacle": {
+                "id": "ch",
+                "type": "database",
+                "label": "ClickHouse",
+                "x": 151,
+                "y": 682,
+                "width": 134,
+                "height": 60,
+                "pos": [
+                  151,
+                  682
+                ]
+              }
+            },
+            "supportedFixes": [
+              "set /connections/10/labelAt to [279, 780]"
+            ]
+          },
+          {
+            "code": "composition/label-route-clearance",
+            "severity": "error",
+            "message": "[composition/label-route-clearance] showcase architecture label \"read evidence\" on connections[10] id \"eval-s3\" \"evaluator\" -> \"s3\" label \"read evidence\" is 0px from connections[6] id \"processor-s3\" \"processor\" -> \"s3\" label \"append raw WORM\" segment 1 [329.5, 598] -> [329.5, 840] (label rect [264, 680, 72, 14]; minimum 4px) — if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 10,
+              "id": "eval-s3",
+              "from": "evaluator",
+              "to": "s3"
+            },
+            "evidence": {
+              "label": "read evidence",
+              "otherRelationship": {
+                "diagramType": "architecture",
+                "collection": "connections",
+                "index": 6,
+                "id": "processor-s3",
+                "from": "processor",
+                "to": "s3"
+              },
+              "segmentIndex": 1,
+              "clearancePx": 0,
+              "minimumPx": 4,
+              "labelRect": {
+                "relation": {
+                  "id": "eval-s3",
+                  "from": "evaluator",
+                  "to": "s3",
+                  "label": "read evidence",
+                  "labelAt": [
+                    300,
+                    690
+                  ]
+                },
+                "relationIndex": 10,
+                "label": "read evidence",
+                "x": 263.8,
+                "y": 680,
+                "width": 72.4,
+                "height": 14,
+                "lx": 300,
+                "ly": 690
+              },
+              "from": [
+                329.5,
+                598
+              ],
+              "to": [
+                329.5,
+                840
+              ]
+            },
+            "supportedFixes": [
+              "If the label position is optional, remove labelAt from connections[10] and validate again.",
+              "if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+            ]
+          }
+        ],
+        "provenance": "failed",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "architecture/connection-label-overlap",
+      "severity": "error",
+      "message": "Label \"read evidence\" overlaps component \"ch\". To keep the label beside its connection, set /connections/10/labelAt to [279, 780].\n  label rect: [264, 680, 72, 14]\n  component \"ch\" rect: [151, 682, 134, 60]\n  Suggested fix: move the label to an open area with labelAt and revalidate, shorten the label, move the component, or enlarge meta.viewBox",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 10,
+        "id": "eval-s3",
+        "from": "evaluator",
+        "to": "s3",
+        "path": "/connections/10/labelAt"
+      },
+      "evidence": {
+        "labelRect": {
+          "x": 263.8,
+          "y": 680,
+          "width": 72.4,
+          "height": 14
+        },
+        "obstacle": {
+          "id": "ch",
+          "type": "database",
+          "label": "ClickHouse",
+          "x": 151,
+          "y": 682,
+          "width": 134,
+          "height": 60,
+          "pos": [
+            151,
+            682
+          ]
+        }
+      },
+      "supportedFixes": [
+        "set /connections/10/labelAt to [279, 780]"
+      ]
+    },
+    {
+      "code": "composition/label-route-clearance",
+      "severity": "error",
+      "message": "[composition/label-route-clearance] showcase architecture label \"read evidence\" on connections[10] id \"eval-s3\" \"evaluator\" -> \"s3\" label \"read evidence\" is 0px from connections[6] id \"processor-s3\" \"processor\" -> \"s3\" label \"append raw WORM\" segment 1 [329.5, 598] -> [329.5, 840] (label rect [264, 680, 72, 14]; minimum 4px) — if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 10,
+        "id": "eval-s3",
+        "from": "evaluator",
+        "to": "s3"
+      },
+      "evidence": {
+        "label": "read evidence",
+        "otherRelationship": {
+          "diagramType": "architecture",
+          "collection": "connections",
+          "index": 6,
+          "id": "processor-s3",
+          "from": "processor",
+          "to": "s3"
+        },
+        "segmentIndex": 1,
+        "clearancePx": 0,
+        "minimumPx": 4,
+        "labelRect": {
+          "relation": {
+            "id": "eval-s3",
+            "from": "evaluator",
+            "to": "s3",
+            "label": "read evidence",
+            "labelAt": [
+              300,
+              690
+            ]
+          },
+          "relationIndex": 10,
+          "label": "read evidence",
+          "x": 263.8,
+          "y": 680,
+          "width": 72.4,
+          "height": 14,
+          "lx": 300,
+          "ly": 690
+        },
+        "from": [
+          329.5,
+          598
+        ],
+        "to": [
+          329.5,
+          840
+        ]
+      },
+      "supportedFixes": [
+        "If the label position is optional, remove labelAt from connections[10] and validate again.",
+        "if the authored labelAt are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\review-7\\traceedge-hld.finalize.json",
+    "summaryReceipt": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\review-7\\traceedge-hld.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-12-08T01:57:26.413Z",
+  "durationMs": 6655,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-08T01:52:19.595Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

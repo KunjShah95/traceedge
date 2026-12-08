@@ -1,0 +1,9 @@
+name: task_created
+version: 1
+target: task-001
+probe_budget_ms: 50
+read_only: true
+postconditions:
+  - "exists tasks[{target}]"
+  - 'equals tasks[{target}].title == "Prepare report"'
+  - "absent tasks[{target}].deleted_at"

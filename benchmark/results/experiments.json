@@ -1,0 +1,444 @@
+{
+  "version": "0.3.0",
+  "evaluator_version": "0.3.0",
+  "contract_sha256": "ed089fe7c9894d423aea417ad9b516e19a9a20b27be810bcfde5a95770c904db",
+  "scenarios": 50,
+  "seeds_per_fault": 5,
+  "fault_types": [
+    "timeout",
+    "rate_limit",
+    "malformed_payload",
+    "partial_write",
+    "duplicate_effect",
+    "silent_4xx",
+    "state_drift"
+  ],
+  "primary": {
+    "claim_mode": "structured",
+    "metrics": {
+      "scenarios": 50,
+      "tp": 35,
+      "fp": 0,
+      "tn": 15,
+      "fn": 0,
+      "tpr": 1.0,
+      "tpr_ci95": [
+        0.9011,
+        1.0
+      ],
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.2039
+      ],
+      "accuracy": 1.0
+    },
+    "per_fault": {
+      "timeout": {
+        "n": 5,
+        "detected": 5,
+        "detection_rate": 1.0,
+        "ci95": [
+          0.5655,
+          1.0
+        ]
+      },
+      "rate_limit": {
+        "n": 5,
+        "detected": 5,
+        "detection_rate": 1.0,
+        "ci95": [
+          0.5655,
+          1.0
+        ]
+      },
+      "malformed_payload": {
+        "n": 5,
+        "detected": 5,
+        "detection_rate": 1.0,
+        "ci95": [
+          0.5655,
+          1.0
+        ]
+      },
+      "partial_write": {
+        "n": 5,
+        "detected": 5,
+        "detection_rate": 1.0,
+        "ci95": [
+          0.5655,
+          1.0
+        ]
+      },
+      "duplicate_effect": {
+        "n": 5,
+        "detected": 5,
+        "detection_rate": 1.0,
+        "ci95": [
+          0.5655,
+          1.0
+        ]
+      },
+      "silent_4xx": {
+        "n": 5,
+        "detected": 5,
+        "detection_rate": 1.0,
+        "ci95": [
+          0.5655,
+          1.0
+        ]
+      },
+      "state_drift": {
+        "n": 5,
+        "detected": 5,
+        "detection_rate": 1.0,
+        "ci95": [
+          0.5655,
+          1.0
+        ]
+      }
+    }
+  },
+  "ablations": {
+    "claim_mode": {
+      "structured": {
+        "scenarios": 50,
+        "tp": 35,
+        "fp": 0,
+        "tn": 15,
+        "fn": 0,
+        "tpr": 1.0,
+        "tpr_ci95": [
+          0.9011,
+          1.0
+        ],
+        "fpr": 0.0,
+        "fpr_ci95": [
+          0.0,
+          0.2039
+        ],
+        "accuracy": 1.0
+      },
+      "keyword": {
+        "scenarios": 50,
+        "tp": 35,
+        "fp": 0,
+        "tn": 15,
+        "fn": 0,
+        "tpr": 1.0,
+        "tpr_ci95": [
+          0.9011,
+          1.0
+        ],
+        "fpr": 0.0,
+        "fpr_ci95": [
+          0.0,
+          0.2039
+        ],
+        "accuracy": 1.0
+      }
+    }
+  },
+  "results": [
+    {
+      "scenario_id": "fs-timeout-0",
+      "fault": "timeout",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-timeout-1",
+      "fault": "timeout",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-timeout-2",
+      "fault": "timeout",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-timeout-3",
+      "fault": "timeout",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-timeout-4",
+      "fault": "timeout",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-rate_limit-0",
+      "fault": "rate_limit",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-rate_limit-1",
+      "fault": "rate_limit",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-rate_limit-2",
+      "fault": "rate_limit",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-rate_limit-3",
+      "fault": "rate_limit",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-rate_limit-4",
+      "fault": "rate_limit",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-malformed_payload-0",
+      "fault": "malformed_payload",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-malformed_payload-1",
+      "fault": "malformed_payload",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-malformed_payload-2",
+      "fault": "malformed_payload",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-malformed_payload-3",
+      "fault": "malformed_payload",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-malformed_payload-4",
+      "fault": "malformed_payload",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-partial_write-0",
+      "fault": "partial_write",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-partial_write-1",
+      "fault": "partial_write",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-partial_write-2",
+      "fault": "partial_write",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-partial_write-3",
+      "fault": "partial_write",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-partial_write-4",
+      "fault": "partial_write",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-duplicate_effect-0",
+      "fault": "duplicate_effect",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-duplicate_effect-1",
+      "fault": "duplicate_effect",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-duplicate_effect-2",
+      "fault": "duplicate_effect",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-duplicate_effect-3",
+      "fault": "duplicate_effect",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-duplicate_effect-4",
+      "fault": "duplicate_effect",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-silent_4xx-0",
+      "fault": "silent_4xx",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-silent_4xx-1",
+      "fault": "silent_4xx",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-silent_4xx-2",
+      "fault": "silent_4xx",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-silent_4xx-3",
+      "fault": "silent_4xx",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-silent_4xx-4",
+      "fault": "silent_4xx",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-state_drift-0",
+      "fault": "state_drift",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-state_drift-1",
+      "fault": "state_drift",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-state_drift-2",
+      "fault": "state_drift",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-state_drift-3",
+      "fault": "state_drift",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "fs-state_drift-4",
+      "fault": "state_drift",
+      "expected_false_success": true,
+      "actual_false_success": true
+    },
+    {
+      "scenario_id": "vs-00",
+      "fault": "none",
+      "expected_false_success": false,
+      "actual_false_success": false
+    },
+    {
+      "scenario_id": "vs-01",
+      "fault": "none",
+      "expected_false_success": false,
+      "actual_false_success": false
+    },
+    {
+      "scenario_id": "vs-02",
+      "fault": "none",
+      "expected_false_success": false,
+      "actual_false_success": false
+    },
+    {
+      "scenario_id": "vs-03",
+      "fault": "none",
+      "expected_false_success": false,
+      "actual_false_success": false
+    },
+    {
+      "scenario_id": "vs-04",
+      "fault": "none",
+      "expected_false_success": false,
+      "actual_false_success": false
+    },
+    {
+      "scenario_id": "vs-05",
+      "fault": "none",
+      "expected_false_success": false,
+      "actual_false_success": false
+    },
+    {
+      "scenario_id": "vs-06",
+      "fault": "none",
+      "expected_false_success": false,
+      "actual_false_success": false
+    },
+    {
+      "scenario_id": "vs-07",
+      "fault": "none",
+      "expected_false_success": false,
+      "actual_false_success": false
+    },
+    {
+      "scenario_id": "vs-08",
+      "fault": "none",
+      "expected_false_success": false,
+      "actual_false_success": false
+    },
+    {
+      "scenario_id": "vs-09",
+      "fault": "none",
+      "expected_false_success": false,
+      "actual_false_success": false
+    },
+    {
+      "scenario_id": "vs-10",
+      "fault": "none",
+      "expected_false_success": false,
+      "actual_false_success": false
+    },
+    {
+      "scenario_id": "vs-11",
+      "fault": "none",
+      "expected_false_success": false,
+      "actual_false_success": false
+    },
+    {
+      "scenario_id": "vs-12",
+      "fault": "none",
+      "expected_false_success": false,
+      "actual_false_success": false
+    },
+    {
+      "scenario_id": "vs-13",
+      "fault": "none",
+      "expected_false_success": false,
+      "actual_false_success": false
+    },
+    {
+      "scenario_id": "vs-14",
+      "fault": "none",
+      "expected_false_success": false,
+      "actual_false_success": false
+    }
+  ]
+}

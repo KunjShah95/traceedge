@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "8fde2896-a667-4af3-b712-9d282435b64e",
+  "status": "current",
+  "command": "deliver",
+  "type": "erd",
+  "input": "C:\\TRACEBUILD\\.archify\\erd-traceedge-db-20261208-074700\\candidate.json",
+  "output": "C:\\TRACEBUILD\\.archify\\erd-traceedge-db-20261208-074700\\traceedge-db.html",
+  "specification": {
+    "sha256": "09e32412e3685b12a6d2b6b2f89281a4750381bbc4e94eda492c3d81afb2fcaa",
+    "bytes": 10985
+  },
+  "artifact": {
+    "sha256": "434563fb86806a58889c911f83bcffe6d65bc5e45523038ff4619edccaf964fc",
+    "bytes": 1010169
+  }
+}

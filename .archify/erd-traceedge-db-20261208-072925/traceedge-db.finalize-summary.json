@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "erd",
+  "quality": "standard",
+  "specification": {
+    "path": "C:\\TRACEBUILD\\.archify\\erd-traceedge-db-20261208-072925\\candidate.json",
+    "sha256": "afec38d13bd5551df914fba1956def5002a58ec0c32f1b64a39ffac22e414279",
+    "bytes": 8711
+  },
+  "artifact": {
+    "path": "C:\\TRACEBUILD\\.archify\\erd-traceedge-db-20261208-072925\\traceedge-db.html",
+    "sha256": "0fbcedf4b342d83b0908160eab3a76ae667940c8335e5a3b622fce56f85a65df",
+    "bytes": 991968
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\TRACEBUILD\\.archify\\erd-traceedge-db-20261208-072925\\traceedge-db.finalize.json",
+    "summaryReceipt": "C:\\TRACEBUILD\\.archify\\erd-traceedge-db-20261208-072925\\traceedge-db.finalize-summary.json",
+    "browserCheckReceipt": "C:\\TRACEBUILD\\.archify\\erd-traceedge-db-20261208-072925\\traceedge-db.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-08T01:52:19.595Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3363,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 3,
+      "routesOverSuggestedStretch": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "cassettes_traces",
+            "from": "cassettes",
+            "to": "traces",
+            "label": "records",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "bends": 3,
+          "stretch": 1.075
+        },
+        {
+          "relationship": {
+            "id": "scenarios_contracts",
+            "from": "fault_scenarios",
+            "to": "contracts",
+            "label": "verified by",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "bends": 4,
+          "stretch": 1.457
+        },
+        {
+          "relationship": {
+            "id": "results_evaluations",
+            "from": "scenario_results",
+            "to": "evaluations",
+            "label": "summarises",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "bends": 4,
+          "stretch": 1.233
+        }
+      ],
+      "truncated": false
+    },
+    "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+  }
+}

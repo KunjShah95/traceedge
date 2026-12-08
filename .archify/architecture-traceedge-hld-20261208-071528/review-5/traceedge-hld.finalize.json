@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-12-08T01:56:30.463Z",
+  "specification": {
+    "path": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\candidate.json",
+    "sha256": "26c62343a62cd5a9fe6e828ac2e578d5a279bc8f2767ea917d192f60468580b0",
+    "bytes": 6568
+  },
+  "artifact": {
+    "path": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\traceedge-hld.html",
+    "sha256": "41263773904ffc4f7b2d8b691d25dedc6de82a2191bbf03fe2c7223566fc8218",
+    "bytes": 974443
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "C:\\Users\\jksha\\AppData\\Local\\hermes\\node\\node.exe",
+        "C:\\Users\\jksha\\.config\\opencode\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "architecture",
+        "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\candidate.json",
+        "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\traceedge-hld.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "16ef8e05-6311-441e-8072-660480c193af",
+        "stage": "render",
+        "type": "architecture",
+        "input": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\candidate.json",
+        "output": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\traceedge-hld.html",
+        "error": "Architecture layout validation failed:\n- [composition/proper-crossing] showcase architecture connections[11] id \"eval-pg\" \"evaluator\" -> \"pg\" crosses connections[16] id \"ch-api\" \"ch\" -> \"api\" at [344, 712] (segments 0 and 1) — if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors.",
+        "diagnostics": [
+          {
+            "code": "composition/proper-crossing",
+            "severity": "error",
+            "message": "[composition/proper-crossing] showcase architecture connections[11] id \"eval-pg\" \"evaluator\" -> \"pg\" crosses connections[16] id \"ch-api\" \"ch\" -> \"api\" at [344, 712] (segments 0 and 1) — if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 11,
+              "id": "eval-pg",
+              "from": "evaluator",
+              "to": "pg"
+            },
+            "evidence": {
+              "otherRelationship": {
+                "diagramType": "architecture",
+                "collection": "connections",
+                "index": 16,
+                "id": "ch-api",
+                "from": "ch",
+                "to": "api"
+              },
+              "point": [
+                344,
+                712.0147186257615
+              ],
+              "segmentIndex": 0,
+              "otherSegmentIndex": 1
+            },
+            "supportedFixes": [
+              "if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors"
+            ]
+          }
+        ],
+        "provenance": "failed",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "composition/proper-crossing",
+      "severity": "error",
+      "message": "[composition/proper-crossing] showcase architecture connections[11] id \"eval-pg\" \"evaluator\" -> \"pg\" crosses connections[16] id \"ch-api\" \"ch\" -> \"api\" at [344, 712] (segments 0 and 1) — if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 11,
+        "id": "eval-pg",
+        "from": "evaluator",
+        "to": "pg"
+      },
+      "evidence": {
+        "otherRelationship": {
+          "diagramType": "architecture",
+          "collection": "connections",
+          "index": 16,
+          "id": "ch-api",
+          "from": "ch",
+          "to": "api"
+        },
+        "point": [
+          344,
+          712.0147186257615
+        ],
+        "segmentIndex": 0,
+        "otherSegmentIndex": 1
+      },
+      "supportedFixes": [
+        "if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via or fromSide/toSide so the connections use separate corridors"
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\review-5\\traceedge-hld.finalize.json",
+    "summaryReceipt": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\review-5\\traceedge-hld.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-12-08T01:56:31.234Z",
+  "durationMs": 770,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-08T01:52:19.595Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

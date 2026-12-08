@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 1,
+  "ok": false,
+  "command": "finalize",
+  "status": "fail",
+  "type": "architecture",
+  "quality": "showcase",
+  "startedAt": "2026-12-08T01:47:13.426Z",
+  "specification": {
+    "path": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\candidate.json",
+    "sha256": "13f03529a436178e7e6c61aa7f96dff842d7adfb9d5f64b52fcd8912a58b66d1",
+    "bytes": 5709
+  },
+  "artifact": {
+    "path": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\traceedge-hld.html",
+    "sha256": "2241aa991da09d5110087aaa2c10fd28878cd46f6c3594cf8e48dcfa4ec1d816",
+    "bytes": 974443
+  },
+  "stages": {
+    "validate": {
+      "status": "fail",
+      "exitCode": 1,
+      "durationMs": null,
+      "command": [
+        "C:\\Users\\jksha\\AppData\\Local\\hermes\\node\\node.exe",
+        "C:\\Users\\jksha\\.agents\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "architecture",
+        "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\candidate.json",
+        "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\traceedge-hld.html",
+        "--quality",
+        "showcase",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": false,
+        "command": "deliver",
+        "receiptId": "643f23d6-f7cf-4446-9e6c-0ed44598be0c",
+        "stage": "render",
+        "type": "architecture",
+        "input": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\candidate.json",
+        "output": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\traceedge-hld.html",
+        "error": "Architecture layout validation failed:\n- [clean-flow/edge-through-node] architecture connections[0] id \"agent-calls-env\" \"agents\" -> \"environment\" crosses component \"s3\" (unrelated to this relationship) on segment 0 [666, 126] -> [666, 532] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.\n- [clean-flow/edge-through-node] architecture connections[0] id \"agent-calls-env\" \"agents\" -> \"environment\" crosses component \"verifier\" (unrelated to this relationship) on segment 2 [795, 532] -> [795, 938] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.\n- [clean-flow/edge-through-node] architecture connections[8] id \"eval-verifier\" \"evaluator\" -> \"verifier\" crosses component \"attribution\" (unrelated to this relationship) on segment 1 [1142, 471] -> [820, 471] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.\n- [clean-flow/edge-through-node] architecture connections[8] id \"eval-verifier\" \"evaluator\" -> \"verifier\" crosses component \"replay\" (unrelated to this relationship) on segment 0 [1142, 260] -> [1142, 471] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.\n- Label \"redacted stream\" overlaps component \"collector\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [896, 240, 82, 14]\n  component \"collector\" rect: [851, 200, 172, 60]\n  Suggested fix: set labelAt [937, 274] or set labelDx 1 with labelDy 24 (below); or set labelAt [937, 192] or set labelDx 1 with labelDy -58 (above)",
+        "diagnostics": [
+          {
+            "code": "clean-flow/edge-through-node",
+            "severity": "error",
+            "message": "[clean-flow/edge-through-node] architecture connections[0] id \"agent-calls-env\" \"agents\" -> \"environment\" crosses component \"s3\" (unrelated to this relationship) on segment 0 [666, 126] -> [666, 532] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 0,
+              "id": "agent-calls-env",
+              "from": "agents",
+              "to": "environment"
+            },
+            "evidence": {
+              "obstacleKind": "component",
+              "obstacleId": "s3",
+              "segmentIndex": 0,
+              "from": [
+                665.6,
+                126
+              ],
+              "to": [
+                665.6,
+                532
+              ],
+              "clearancePx": 2
+            },
+            "supportedFixes": [
+              "adjust fromSide/toSide, set route/via, or move the component"
+            ]
+          },
+          {
+            "code": "clean-flow/edge-through-node",
+            "severity": "error",
+            "message": "[clean-flow/edge-through-node] architecture connections[0] id \"agent-calls-env\" \"agents\" -> \"environment\" crosses component \"verifier\" (unrelated to this relationship) on segment 2 [795, 532] -> [795, 938] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 0,
+              "id": "agent-calls-env",
+              "from": "agents",
+              "to": "environment"
+            },
+            "evidence": {
+              "obstacleKind": "component",
+              "obstacleId": "verifier",
+              "segmentIndex": 2,
+              "from": [
+                795,
+                532
+              ],
+              "to": [
+                795,
+                938
+              ],
+              "clearancePx": 2
+            },
+            "supportedFixes": [
+              "adjust fromSide/toSide, set route/via, or move the component"
+            ]
+          },
+          {
+            "code": "clean-flow/edge-through-node",
+            "severity": "error",
+            "message": "[clean-flow/edge-through-node] architecture connections[8] id \"eval-verifier\" \"evaluator\" -> \"verifier\" crosses component \"attribution\" (unrelated to this relationship) on segment 1 [1142, 471] -> [820, 471] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 8,
+              "id": "eval-verifier",
+              "from": "evaluator",
+              "to": "verifier"
+            },
+            "evidence": {
+              "obstacleKind": "component",
+              "obstacleId": "attribution",
+              "segmentIndex": 1,
+              "from": [
+                1141.5,
+                471
+              ],
+              "to": [
+                820,
+                471
+              ],
+              "clearancePx": 2
+            },
+            "supportedFixes": [
+              "adjust fromSide/toSide, set route/via, or move the component"
+            ]
+          },
+          {
+            "code": "clean-flow/edge-through-node",
+            "severity": "error",
+            "message": "[clean-flow/edge-through-node] architecture connections[8] id \"eval-verifier\" \"evaluator\" -> \"verifier\" crosses component \"replay\" (unrelated to this relationship) on segment 0 [1142, 260] -> [1142, 471] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+            "subject": {
+              "diagramType": "architecture",
+              "collection": "connections",
+              "index": 8,
+              "id": "eval-verifier",
+              "from": "evaluator",
+              "to": "verifier"
+            },
+            "evidence": {
+              "obstacleKind": "component",
+              "obstacleId": "replay",
+              "segmentIndex": 0,
+              "from": [
+                1141.5,
+                260
+              ],
+              "to": [
+                1141.5,
+                471
+              ],
+              "clearancePx": 2
+            },
+            "supportedFixes": [
+              "adjust fromSide/toSide, set route/via, or move the component"
+            ]
+          },
+          {
+            "code": "layout/constraint",
+            "severity": "error",
+            "message": "Label \"redacted stream\" overlaps component \"collector\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [896, 240, 82, 14]\n  component \"collector\" rect: [851, 200, 172, 60]\n  Suggested fix: set labelAt [937, 274] or set labelDx 1 with labelDy 24 (below); or set labelAt [937, 192] or set labelDx 1 with labelDy -58 (above)",
+            "subject": {
+              "diagramType": "architecture"
+            },
+            "evidence": {},
+            "supportedFixes": []
+          }
+        ],
+        "provenance": "failed",
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "execution": "embedded-in-deliver"
+    },
+    "deliver": {
+      "status": "not-run",
+      "execution": "blocked-by-validate"
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": false
+  },
+  "diagnostics": [
+    {
+      "code": "clean-flow/edge-through-node",
+      "severity": "error",
+      "message": "[clean-flow/edge-through-node] architecture connections[0] id \"agent-calls-env\" \"agents\" -> \"environment\" crosses component \"s3\" (unrelated to this relationship) on segment 0 [666, 126] -> [666, 532] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 0,
+        "id": "agent-calls-env",
+        "from": "agents",
+        "to": "environment"
+      },
+      "evidence": {
+        "obstacleKind": "component",
+        "obstacleId": "s3",
+        "segmentIndex": 0,
+        "from": [
+          665.6,
+          126
+        ],
+        "to": [
+          665.6,
+          532
+        ],
+        "clearancePx": 2
+      },
+      "supportedFixes": [
+        "adjust fromSide/toSide, set route/via, or move the component"
+      ]
+    },
+    {
+      "code": "clean-flow/edge-through-node",
+      "severity": "error",
+      "message": "[clean-flow/edge-through-node] architecture connections[0] id \"agent-calls-env\" \"agents\" -> \"environment\" crosses component \"verifier\" (unrelated to this relationship) on segment 2 [795, 532] -> [795, 938] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 0,
+        "id": "agent-calls-env",
+        "from": "agents",
+        "to": "environment"
+      },
+      "evidence": {
+        "obstacleKind": "component",
+        "obstacleId": "verifier",
+        "segmentIndex": 2,
+        "from": [
+          795,
+          532
+        ],
+        "to": [
+          795,
+          938
+        ],
+        "clearancePx": 2
+      },
+      "supportedFixes": [
+        "adjust fromSide/toSide, set route/via, or move the component"
+      ]
+    },
+    {
+      "code": "clean-flow/edge-through-node",
+      "severity": "error",
+      "message": "[clean-flow/edge-through-node] architecture connections[8] id \"eval-verifier\" \"evaluator\" -> \"verifier\" crosses component \"attribution\" (unrelated to this relationship) on segment 1 [1142, 471] -> [820, 471] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 8,
+        "id": "eval-verifier",
+        "from": "evaluator",
+        "to": "verifier"
+      },
+      "evidence": {
+        "obstacleKind": "component",
+        "obstacleId": "attribution",
+        "segmentIndex": 1,
+        "from": [
+          1141.5,
+          471
+        ],
+        "to": [
+          820,
+          471
+        ],
+        "clearancePx": 2
+      },
+      "supportedFixes": [
+        "adjust fromSide/toSide, set route/via, or move the component"
+      ]
+    },
+    {
+      "code": "clean-flow/edge-through-node",
+      "severity": "error",
+      "message": "[clean-flow/edge-through-node] architecture connections[8] id \"eval-verifier\" \"evaluator\" -> \"verifier\" crosses component \"replay\" (unrelated to this relationship) on segment 0 [1142, 260] -> [1142, 471] (2px clearance) — adjust fromSide/toSide, set route/via, or move the component.",
+      "subject": {
+        "diagramType": "architecture",
+        "collection": "connections",
+        "index": 8,
+        "id": "eval-verifier",
+        "from": "evaluator",
+        "to": "verifier"
+      },
+      "evidence": {
+        "obstacleKind": "component",
+        "obstacleId": "replay",
+        "segmentIndex": 0,
+        "from": [
+          1141.5,
+          260
+        ],
+        "to": [
+          1141.5,
+          471
+        ],
+        "clearancePx": 2
+      },
+      "supportedFixes": [
+        "adjust fromSide/toSide, set route/via, or move the component"
+      ]
+    },
+    {
+      "code": "layout/constraint",
+      "severity": "error",
+      "message": "Label \"redacted stream\" overlaps component \"collector\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [896, 240, 82, 14]\n  component \"collector\" rect: [851, 200, 172, 60]\n  Suggested fix: set labelAt [937, 274] or set labelDx 1 with labelDy 24 (below); or set labelAt [937, 192] or set labelDx 1 with labelDy -58 (above)",
+      "subject": {
+        "diagramType": "architecture"
+      },
+      "evidence": {},
+      "supportedFixes": []
+    }
+  ],
+  "evidence": {
+    "receipt": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\review-2\\traceedge-hld.finalize.json",
+    "summaryReceipt": "C:\\TRACEBUILD\\.archify\\architecture-traceedge-hld-20261208-071528\\review-2\\traceedge-hld.finalize-summary.json"
+  },
+  "visualReview": "not-requested",
+  "failedStage": "validate",
+  "finishedAt": "2026-12-08T01:47:14.994Z",
+  "durationMs": 1568,
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "summary": "Fixes the macOS Chrome disk leak in visual-check, speeds up Architecture routing ~28%, adds Thai locale, and ships Light-DOM Explainer and layout updates.",
+    "checkedAt": "2026-12-08T01:45:52.463Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.3.4 → 3.3.5. A previous check at 2026-12-08T01:45:52.463Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  }
+}

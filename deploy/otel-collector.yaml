@@ -1,0 +1,75 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 400
+    spike_limit_mib: 100
+
+  batch:
+    timeout: 5s
+    send_batch_size: 1024
+
+  # Deny-by-default redaction at the collector (the SDK redacts too).
+  # Delete known-sensitive attribute keys before anything is persisted.
+  transform:
+    trace_statements:
+      - context: span
+        statements:
+          - delete_key(attributes, "gen_ai.request.api_key")
+          - delete_key(attributes, "http.request.header.authorization")
+          - delete_key(attributes, "db.statement")
+          - replace_pattern(attributes["traceedge.payload_keys"], "api_key|password|token|secret", "redacted")
+
+  # Always keep error and verification spans; sample the rest.
+  tail_sampling:
+    decision_wait: 10s
+    num_traces: 50000
+    policies:
+      - name: errors
+        type: status_code
+        status_code: { status_codes: [ERROR] }
+      - name: verification
+        type: string_attribute
+        string_attribute:
+          key: traceedge.event_type
+          values: [verification]
+      - name: rest
+        type: probabilistic
+        probabilistic: { sampling_percentage: 10 }
+
+exporters:
+  debug:
+    verbosity: basic
+
+  kafka:
+    brokers: [redpanda:29092]
+    topic: traceedge-traces
+    encoding: otlp_proto
+
+  clickhouse:
+    endpoint: tcp://clickhouse:9000
+    database: traceedge
+    username: traceedge
+    password: traceedge
+    traces_table_name: otel_traces
+    timeout: 10s
+    create_schema: true
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+service:
+  extensions: [health_check]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, transform, tail_sampling, batch]
+      exporters: [kafka, clickhouse, debug]

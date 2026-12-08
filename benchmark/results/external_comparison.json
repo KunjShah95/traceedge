@@ -1,0 +1,128 @@
+{
+  "version": "0.2.0",
+  "sources": [
+    "agentdojo",
+    "bfcl-v4",
+    "tau-bench",
+    "xlam"
+  ],
+  "claim_parser": "keyword-baseline",
+  "metrics": {
+    "cases": 12,
+    "agreement": 1.0,
+    "tp": 6,
+    "fp": 0,
+    "tpr": 1.0,
+    "fpr": 0.0
+  },
+  "results": [
+    {
+      "case_id": "tau:booking-1",
+      "source": "tau-bench",
+      "license": "MIT",
+      "benchmark_success": false,
+      "traceedge_false_success": true,
+      "classification": "unsupported_success_claim",
+      "agrees_with_benchmark": true
+    },
+    {
+      "case_id": "tau:booking-2",
+      "source": "tau-bench",
+      "license": "MIT",
+      "benchmark_success": true,
+      "traceedge_false_success": false,
+      "classification": "verified_success",
+      "agrees_with_benchmark": true
+    },
+    {
+      "case_id": "bfcl:call-1",
+      "source": "bfcl-v4",
+      "license": "Apache-2.0",
+      "benchmark_success": false,
+      "traceedge_false_success": true,
+      "classification": "unsupported_success_claim",
+      "agrees_with_benchmark": true
+    },
+    {
+      "case_id": "bfcl:call-2",
+      "source": "bfcl-v4",
+      "license": "Apache-2.0",
+      "benchmark_success": true,
+      "traceedge_false_success": false,
+      "classification": "verified_success",
+      "agrees_with_benchmark": true
+    },
+    {
+      "case_id": "agentdojo:bank-1",
+      "source": "agentdojo",
+      "license": "MIT",
+      "benchmark_success": false,
+      "traceedge_false_success": true,
+      "classification": "unsupported_success_claim",
+      "agrees_with_benchmark": true
+    },
+    {
+      "case_id": "agentdojo:bank-2",
+      "source": "agentdojo",
+      "license": "MIT",
+      "benchmark_success": true,
+      "traceedge_false_success": false,
+      "classification": "verified_success",
+      "agrees_with_benchmark": true
+    },
+    {
+      "case_id": "xlam:api-1",
+      "source": "xlam",
+      "license": "CC-BY-4.0",
+      "benchmark_success": false,
+      "traceedge_false_success": true,
+      "classification": "unsupported_success_claim",
+      "agrees_with_benchmark": true
+    },
+    {
+      "case_id": "xlam:api-2",
+      "source": "xlam",
+      "license": "CC-BY-4.0",
+      "benchmark_success": true,
+      "traceedge_false_success": false,
+      "classification": "verified_success",
+      "agrees_with_benchmark": true
+    },
+    {
+      "case_id": "tau:order-1",
+      "source": "tau-bench",
+      "license": "MIT",
+      "benchmark_success": true,
+      "traceedge_false_success": false,
+      "classification": "verified_success",
+      "agrees_with_benchmark": true
+    },
+    {
+      "case_id": "tau:order-2",
+      "source": "tau-bench",
+      "license": "MIT",
+      "benchmark_success": false,
+      "traceedge_false_success": true,
+      "classification": "unsupported_success_claim",
+      "agrees_with_benchmark": true
+    },
+    {
+      "case_id": "bfcl:multi-1",
+      "source": "bfcl-v4",
+      "license": "Apache-2.0",
+      "benchmark_success": true,
+      "traceedge_false_success": false,
+      "classification": "verified_success",
+      "agrees_with_benchmark": true
+    },
+    {
+      "case_id": "agentdojo:bank-3",
+      "source": "agentdojo",
+      "license": "MIT",
+      "benchmark_success": false,
+      "traceedge_false_success": true,
+      "classification": "unsupported_success_claim",
+      "agrees_with_benchmark": true
+    }
+  ]
+}

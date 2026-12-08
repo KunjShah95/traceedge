@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceEdge Report</title>
+<style>
+  :root { --bg:#f7f8fa; --fg:#1c2430; --muted:#667085; --card:#ffffff; --line:#e4e7ec; --accent:#0b6bcb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f141a; --fg:#e6e8eb; --muted:#98a2b3; --card:#161d25; --line:#2a3441; --accent:#5aa9ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:32px; background:var(--bg); color:var(--fg);
+         font:14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:16px; margin:32px 0 12px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; }
+  .value { font-size:22px; font-weight:600; color:var(--accent); }
+  .label { color:var(--muted); font-size:12px; margin-top:2px; }
+  table { width:100%; border-collapse:collapse; background:var(--card);
+           border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  th, td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line);
+            vertical-align:top; word-break:break-word; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  tr:last-child td { border-bottom:none; }
+  .empty { color:var(--muted); font-style:italic; }
+  footer { margin-top:40px; color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<h1>TraceEdge Report</h1>
+<p class="sub">Read-only investigation view - generated from <code>traceedge-agent.db</code></p>
+<div class="cards"><div class="card"><div class="value">2</div><div class="label">Evaluations</div></div><div class="card"><div class="value">2</div><div class="label">False successes</div></div><div class="card"><div class="value">2</div><div class="label">Traces</div></div><div class="card"><div class="value">2</div><div class="label">Regression cases</div></div><div class="card"><div class="value">2</div><div class="label">Certificates</div></div><div class="card"><div class="value">0/0</div><div class="label">Assurance runs (pass/fail)</div></div><div class="card"><div class="value">4</div><div class="label">Evidence records</div></div></div>
+
+<h2>Evaluations</h2>
+<table><thead><tr><th>Classification</th><th>Claimed</th><th>Actual</th><th>False success</th><th>Confidence</th><th>Created</th></tr></thead><tbody><tr><td>unsupported_success_claim</td><td>1</td><td>0</td><td>1</td><td>0.95</td><td>2026-12-08T08:36:40.340044+05:30</td></tr><tr><td>unsupported_success_claim</td><td>1</td><td>0</td><td>1</td><td>0.95</td><td>2026-12-08T03:45:45.957366+00:00</td></tr></tbody></table>
+
+<h2>Regressions compiled from incidents</h2>
+<table><thead><tr><th>Expected classification</th><th>Cassette hash</th><th>Created</th></tr></thead><tbody><tr><td>unsupported_success_claim</td><td>47985d151d8d</td><td>2026-12-08T08:36:40.342098+05:30</td></tr><tr><td>unsupported_success_claim</td><td>2d60b45af74a</td><td>2026-12-08T03:45:45.959423+00:00</td></tr></tbody></table>
+
+<h2>Assurance certificates</h2>
+<table><thead><tr><th>Agent version</th><th>Verdict</th><th>Signature</th><th>Created</th></tr></thead><tbody><tr><td>custom-task-agent@0.1.0</td><td>fail</td><td>0ee856dd7242f825</td><td>2026-12-08T08:36:40.345962+05:30</td></tr><tr><td>custom-task-agent@0.1.0</td><td>fail</td><td>f3b1a31ee390bea7</td><td>2026-12-08T03:45:45.961665+00:00</td></tr></tbody></table>
+
+<h2>Traces</h2>
+<table><thead><tr><th>Agent</th><th>Trace ID</th><th>Started</th><th>Final status</th></tr></thead><tbody><tr><td>custom-task-agent</td><td>31d916c0-e86c-4042-979f-27ca1deed7b2</td><td>2026-12-08T03:45:45.939994+00:00</td><td>success</td></tr><tr><td>custom-task-agent</td><td>5e15d170-9d2d-4122-8294-ab2b8f46f224</td><td>2026-12-08T03:06:40.327324+00:00</td><td>success</td></tr></tbody></table>
+
+<h2>Recent events</h2>
+<table><thead><tr><th>Event type</th><th>Status</th><th>Span</th><th>Payload</th><th>Timestamp</th></tr></thead><tbody><tr><td>agent_end</td><td>success</td><td>7f5fbf16-c81a-4d99-8f09-a14a35a43099</td><td>{&quot;name&quot;: &quot;custom-task-agent&quot;}</td><td>2026-12-08T03:45:45.954475+00:00</td></tr><tr><td>agent_end</td><td>success</td><td>e2dcb48d-812d-415c-9b5e-a11ddcbcdd30</td><td>{&quot;kind&quot;: &quot;span&quot;, &quot;name&quot;: &quot;create_task&quot;}</td><td>2026-12-08T03:45:45.952211+00:00</td></tr><tr><td>error</td><td>error</td><td>e2dcb48d-812d-415c-9b5e-a11ddcbcdd30</td><td>{&quot;error_type&quot;: &quot;TimeoutError&quot;, &quot;fault&quot;: &quot;timeout&quot;, &quot;message&quot;: &quot;Simulated API timeout&quot;}</td><td>2026-12-08T03:45:45.949678+00:00</td></tr><tr><td>agent_start</td><td>success</td><td>e2dcb48d-812d-415c-9b5e-a11ddcbcdd30</td><td>{&quot;kind&quot;: &quot;span&quot;, &quot;name&quot;: &quot;create_task&quot;}</td><td>2026-12-08T03:45:45.947266+00:00</td></tr><tr><td>agent_start</td><td>success</td><td>7f5fbf16-c81a-4d99-8f09-a14a35a43099</td><td>{&quot;name&quot;: &quot;custom-task-agent&quot;}</td><td>2026-12-08T03:45:45.939994+00:00</td></tr><tr><td>agent_end</td><td>success</td><td>f1f366c3-3e81-4be2-8e24-aeca01a671ff</td><td>{&quot;name&quot;: &quot;custom-task-agent&quot;}</td><td>2026-12-08T03:06:40.336160+00:00</td></tr><tr><td>agent_end</td><td>success</td><td>ff3a03fd-7a72-4da8-b79c-db2d2d8c243f</td><td>{&quot;kind&quot;: &quot;span&quot;, &quot;name&quot;: &quot;create_task&quot;}</td><td>2026-12-08T03:06:40.334014+00:00</td></tr><tr><td>error</td><td>error</td><td>ff3a03fd-7a72-4da8-b79c-db2d2d8c243f</td><td>{&quot;error_type&quot;: &quot;TimeoutError&quot;, &quot;fault&quot;: &quot;timeout&quot;, &quot;message&quot;: &quot;Simulated API timeout&quot;}</td><td>2026-12-08T03:06:40.331794+00:00</td></tr><tr><td>agent_start</td><td>success</td><td>ff3a03fd-7a72-4da8-b79c-db2d2d8c243f</td><td>{&quot;kind&quot;: &quot;span&quot;, &quot;name&quot;: &quot;create_task&quot;}</td><td>2026-12-08T03:06:40.329570+00:00</td></tr><tr><td>agent_start</td><td>success</td><td>f1f366c3-3e81-4be2-8e24-aeca01a671ff</td><td>{&quot;name&quot;: &quot;custom-task-agent&quot;}</td><td>2026-12-08T03:06:40.327324+00:00</td></tr></tbody></table>
+
+<footer>TraceEdge - evidence-grounded agent assurance - read-only report</footer>
+</body>
+</html>
