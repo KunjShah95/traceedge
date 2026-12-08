@@ -133,11 +133,13 @@ These are synthetic and format-compatible benchmarks, not claims about productio
 | M2 assurance loop | Done |
 | M3 stability gate | Done |
 | M4 scale hardening | Done — live Docker stack verified |
-| M5 experiments + paper | Partial — 50 scenarios, CIs, ablations done; RQ5 overhead and paper pending |
-| M6 dashboard + release | Partial — read-only dashboard done; SDK 0.2 tag pending |
+| M5 experiments + paper | Partial — 50 scenarios, CIs, ablations, RQ5 overhead done; paper pending |
+| M6 dashboard + release | Done — read-only dashboard; SDK **0.2.0** tagged `v0.2.0` (design-partner feedback pending) |
 | M7 fine-tuning | Future, not committed |
 
-69 tests passing in an isolated `uv` virtual environment.
+70 tests passing in an isolated `uv` virtual environment.
+
+RQ5 overhead (this laptop): trace 0.61 ms/run, trace+verify 0.67 ms/run, full SQLite pipeline 71 ms/run, ~6.5k trace events/s. See `benchmark/results/overhead.json`.
 
 ## Contributing
 
