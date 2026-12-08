@@ -11,3 +11,5 @@ htmlcov/
 dist/
 build/
 traceedge-report.html
+docs/
+.archify
