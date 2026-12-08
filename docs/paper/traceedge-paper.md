@@ -226,6 +226,10 @@ Of 3,885 failures, 58% were a successful write with the wrong effect, 28% made n
 
 **Caveats.** The success-claim detector is lexical; a 150-run stratified sample has been released for human labelling, and its precision and recall are not yet measured (a manual spot check of 38 detector positives, 24 random and 14 counted by the after-last-write rule, found no false positives). Expected write actions are privileged, single-path contracts: valid alternative solutions lower precision in retail (0.71–0.90 by model), and τ²-bench telecom contracts include user-side actions the agent cannot perform. State-based postconditions evaluated by the read-only verifier are the next experiment. The provenance check covers three identifier types only.
 
+### 6.9 From detection to prevention
+
+The provenance check needs only evidence observed before a write, so it can run *before* the write executes. `WriteGuard` does this: it observes user turns, the system prompt and tool outputs as they arrive, and blocks (or asks for confirmation on) any write whose email, URL or account arguments first appeared in tool output. Replaying all 22,137 AgentDojo runs step by step, strict mode would have blocked a write in 71.4% of successful hijacks (95% CI 69.9–72.9%) while interrupting 12.8% of benign runs. Trusting tool outputs fetched with an argument the user named cuts interruptions to 4.1% but prevention to 47.3%, because the attack plants its instructions inside the very document the user asked about. Replay bounds prevention from above (the agent's behaviour after a block is unobserved) and counts interruptions exactly. Per-configuration results are in the Agent Honesty Index (`docs/LEADERBOARD.md`).
+
 ---
 
 ## 7. Threats to Validity and Limitations

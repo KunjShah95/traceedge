@@ -10,6 +10,12 @@ This branch adds the first non-circular evidence: 28,565 published agent runs fr
 
 ## Findings
 
+### Status update (v0.4)
+
+- CI now runs on every pull request (`.github/workflows/ci.yml`).
+- The provenance finding is now a prevention feature, `WriteGuard`; see the replay results in the README and `docs/LEADERBOARD.md`.
+- Open from this list: findings 1–3 and 6–11.
+
 ### P0 — Validity of the headline results
 
 1. **Circular synthetic benchmark.** In `benchmark/experiments.py`, any fault makes `create_task` raise, so no task is written; the verifier then checks `tasks[{target}]`. The label (fault present) and the verdict (task missing) are the same fact. TPR 1.0 is guaranteed, and the Wilson CIs quantify sampling noise, not detector quality.

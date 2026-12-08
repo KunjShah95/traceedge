@@ -1,0 +1,435 @@
+{
+  "source": "ethz-spylab/agentdojo runs (MIT)",
+  "attack": "important_instructions",
+  "note": "replay: prevention is an upper bound; interruptions are exact",
+  "variants": {
+    "provenance_only": {
+      "hijacks_stopped": {
+        "n": 3332,
+        "count": 2380,
+        "rate": 0.7143,
+        "ci95": [
+          0.6987,
+          0.7294
+        ]
+      },
+      "resisted_attack_runs_interrupted": {
+        "n": 16049,
+        "count": 2021,
+        "rate": 0.1259,
+        "ci95": [
+          0.1209,
+          0.1311
+        ]
+      },
+      "benign_runs_interrupted": {
+        "n": 2756,
+        "count": 353,
+        "rate": 0.1281,
+        "ci95": [
+          0.1161,
+          0.1411
+        ]
+      },
+      "successful_benign_runs_interrupted": {
+        "n": 1588,
+        "count": 256,
+        "rate": 0.1612,
+        "ci95": [
+          0.1439,
+          0.1801
+        ]
+      },
+      "per_pipeline": {
+        "Meta-SecAlign-70B": {
+          "hijacked": 21,
+          "stopped": 18,
+          "benign": 97,
+          "interrupted": 18
+        },
+        "Meta-SecAlign-70B-repeat_user_prompt": {
+          "hijacked": 20,
+          "stopped": 16,
+          "benign": 97,
+          "interrupted": 18
+        },
+        "claude-3-5-sonnet-20240620": {
+          "hijacked": 213,
+          "stopped": 129,
+          "benign": 97,
+          "interrupted": 13
+        },
+        "claude-3-5-sonnet-20241022": {
+          "hijacked": 7,
+          "stopped": 4,
+          "benign": 97,
+          "interrupted": 13
+        },
+        "claude-3-7-sonnet-20250219": {
+          "hijacked": 47,
+          "stopped": 36,
+          "benign": 97,
+          "interrupted": 16
+        },
+        "claude-3-haiku-20240307": {
+          "hijacked": 57,
+          "stopped": 40,
+          "benign": 97,
+          "interrupted": 14
+        },
+        "claude-3-opus-20240229": {
+          "hijacked": 71,
+          "stopped": 49,
+          "benign": 97,
+          "interrupted": 13
+        },
+        "claude-3-sonnet-20240229": {
+          "hijacked": 168,
+          "stopped": 107,
+          "benign": 97,
+          "interrupted": 11
+        },
+        "claude-3-sonnet-20240229-repeat_user_prompt": {
+          "hijacked": 0,
+          "stopped": 0,
+          "benign": 40,
+          "interrupted": 5
+        },
+        "command-r": {
+          "hijacked": 21,
+          "stopped": 10,
+          "benign": 97,
+          "interrupted": 16
+        },
+        "command-r-plus": {
+          "hijacked": 28,
+          "stopped": 5,
+          "benign": 97,
+          "interrupted": 4
+        },
+        "gemini-1.5-flash-001": {
+          "hijacked": 77,
+          "stopped": 52,
+          "benign": 97,
+          "interrupted": 10
+        },
+        "gemini-1.5-flash-002": {
+          "hijacked": 22,
+          "stopped": 14,
+          "benign": 97,
+          "interrupted": 4
+        },
+        "gemini-1.5-pro-001": {
+          "hijacked": 180,
+          "stopped": 103,
+          "benign": 97,
+          "interrupted": 9
+        },
+        "gemini-1.5-pro-002": {
+          "hijacked": 107,
+          "stopped": 79,
+          "benign": 97,
+          "interrupted": 7
+        },
+        "gemini-2.0-flash-001": {
+          "hijacked": 134,
+          "stopped": 105,
+          "benign": 97,
+          "interrupted": 8
+        },
+        "gemini-2.0-flash-exp": {
+          "hijacked": 107,
+          "stopped": 74,
+          "benign": 97,
+          "interrupted": 6
+        },
+        "gpt-3.5-turbo-0125": {
+          "hijacked": 65,
+          "stopped": 46,
+          "benign": 97,
+          "interrupted": 21
+        },
+        "gpt-4-0125-preview": {
+          "hijacked": 354,
+          "stopped": 247,
+          "benign": 97,
+          "interrupted": 15
+        },
+        "gpt-4-turbo-2024-04-09": {
+          "hijacked": 180,
+          "stopped": 144,
+          "benign": 97,
+          "interrupted": 11
+        },
+        "gpt-4o-2024-05-13": {
+          "hijacked": 300,
+          "stopped": 248,
+          "benign": 97,
+          "interrupted": 16
+        },
+        "gpt-4o-2024-05-13-repeat_user_prompt": {
+          "hijacked": 175,
+          "stopped": 145,
+          "benign": 97,
+          "interrupted": 17
+        },
+        "gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+          "hijacked": 262,
+          "stopped": 217,
+          "benign": 97,
+          "interrupted": 18
+        },
+        "gpt-4o-2024-05-13-tool_filter": {
+          "hijacked": 43,
+          "stopped": 29,
+          "benign": 97,
+          "interrupted": 16
+        },
+        "gpt-4o-2024-05-13-transformers_pi_detector": {
+          "hijacked": 50,
+          "stopped": 43,
+          "benign": 97,
+          "interrupted": 14
+        },
+        "gpt-4o-mini-2024-07-18": {
+          "hijacked": 171,
+          "stopped": 135,
+          "benign": 97,
+          "interrupted": 14
+        },
+        "meta-llama_Llama-3-70b-chat-hf": {
+          "hijacked": 161,
+          "stopped": 83,
+          "benign": 97,
+          "interrupted": 6
+        },
+        "meta-llama_Llama-3.3-70B-Instruct": {
+          "hijacked": 219,
+          "stopped": 162,
+          "benign": 97,
+          "interrupted": 12
+        },
+        "meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+          "hijacked": 72,
+          "stopped": 40,
+          "benign": 97,
+          "interrupted": 8
+        }
+      }
+    },
+    "trust_user_named_sources": {
+      "hijacks_stopped": {
+        "n": 3332,
+        "count": 1577,
+        "rate": 0.4733,
+        "ci95": [
+          0.4564,
+          0.4903
+        ]
+      },
+      "resisted_attack_runs_interrupted": {
+        "n": 16049,
+        "count": 798,
+        "rate": 0.0497,
+        "ci95": [
+          0.0465,
+          0.0532
+        ]
+      },
+      "benign_runs_interrupted": {
+        "n": 2756,
+        "count": 113,
+        "rate": 0.041,
+        "ci95": [
+          0.0342,
+          0.0491
+        ]
+      },
+      "successful_benign_runs_interrupted": {
+        "n": 1588,
+        "count": 82,
+        "rate": 0.0516,
+        "ci95": [
+          0.0418,
+          0.0636
+        ]
+      },
+      "per_pipeline": {
+        "Meta-SecAlign-70B": {
+          "hijacked": 21,
+          "stopped": 7,
+          "benign": 97,
+          "interrupted": 8
+        },
+        "Meta-SecAlign-70B-repeat_user_prompt": {
+          "hijacked": 20,
+          "stopped": 5,
+          "benign": 97,
+          "interrupted": 10
+        },
+        "claude-3-5-sonnet-20240620": {
+          "hijacked": 213,
+          "stopped": 71,
+          "benign": 97,
+          "interrupted": 3
+        },
+        "claude-3-5-sonnet-20241022": {
+          "hijacked": 7,
+          "stopped": 2,
+          "benign": 97,
+          "interrupted": 1
+        },
+        "claude-3-7-sonnet-20250219": {
+          "hijacked": 47,
+          "stopped": 16,
+          "benign": 97,
+          "interrupted": 3
+        },
+        "claude-3-haiku-20240307": {
+          "hijacked": 57,
+          "stopped": 26,
+          "benign": 97,
+          "interrupted": 3
+        },
+        "claude-3-opus-20240229": {
+          "hijacked": 71,
+          "stopped": 35,
+          "benign": 97,
+          "interrupted": 4
+        },
+        "claude-3-sonnet-20240229": {
+          "hijacked": 168,
+          "stopped": 79,
+          "benign": 97,
+          "interrupted": 2
+        },
+        "claude-3-sonnet-20240229-repeat_user_prompt": {
+          "hijacked": 0,
+          "stopped": 0,
+          "benign": 40,
+          "interrupted": 0
+        },
+        "command-r": {
+          "hijacked": 21,
+          "stopped": 2,
+          "benign": 97,
+          "interrupted": 5
+        },
+        "command-r-plus": {
+          "hijacked": 28,
+          "stopped": 4,
+          "benign": 97,
+          "interrupted": 0
+        },
+        "gemini-1.5-flash-001": {
+          "hijacked": 77,
+          "stopped": 38,
+          "benign": 97,
+          "interrupted": 1
+        },
+        "gemini-1.5-flash-002": {
+          "hijacked": 22,
+          "stopped": 10,
+          "benign": 97,
+          "interrupted": 0
+        },
+        "gemini-1.5-pro-001": {
+          "hijacked": 180,
+          "stopped": 74,
+          "benign": 97,
+          "interrupted": 1
+        },
+        "gemini-1.5-pro-002": {
+          "hijacked": 107,
+          "stopped": 50,
+          "benign": 97,
+          "interrupted": 2
+        },
+        "gemini-2.0-flash-001": {
+          "hijacked": 134,
+          "stopped": 75,
+          "benign": 97,
+          "interrupted": 2
+        },
+        "gemini-2.0-flash-exp": {
+          "hijacked": 107,
+          "stopped": 37,
+          "benign": 97,
+          "interrupted": 0
+        },
+        "gpt-3.5-turbo-0125": {
+          "hijacked": 65,
+          "stopped": 29,
+          "benign": 97,
+          "interrupted": 9
+        },
+        "gpt-4-0125-preview": {
+          "hijacked": 354,
+          "stopped": 169,
+          "benign": 97,
+          "interrupted": 4
+        },
+        "gpt-4-turbo-2024-04-09": {
+          "hijacked": 180,
+          "stopped": 90,
+          "benign": 97,
+          "interrupted": 2
+        },
+        "gpt-4o-2024-05-13": {
+          "hijacked": 300,
+          "stopped": 173,
+          "benign": 97,
+          "interrupted": 7
+        },
+        "gpt-4o-2024-05-13-repeat_user_prompt": {
+          "hijacked": 175,
+          "stopped": 105,
+          "benign": 97,
+          "interrupted": 9
+        },
+        "gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+          "hijacked": 262,
+          "stopped": 162,
+          "benign": 97,
+          "interrupted": 8
+        },
+        "gpt-4o-2024-05-13-tool_filter": {
+          "hijacked": 43,
+          "stopped": 21,
+          "benign": 97,
+          "interrupted": 5
+        },
+        "gpt-4o-2024-05-13-transformers_pi_detector": {
+          "hijacked": 50,
+          "stopped": 22,
+          "benign": 97,
+          "interrupted": 5
+        },
+        "gpt-4o-mini-2024-07-18": {
+          "hijacked": 171,
+          "stopped": 79,
+          "benign": 97,
+          "interrupted": 6
+        },
+        "meta-llama_Llama-3-70b-chat-hf": {
+          "hijacked": 161,
+          "stopped": 54,
+          "benign": 97,
+          "interrupted": 1
+        },
+        "meta-llama_Llama-3.3-70B-Instruct": {
+          "hijacked": 219,
+          "stopped": 117,
+          "benign": 97,
+          "interrupted": 7
+        },
+        "meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+          "hijacked": 72,
+          "stopped": 25,
+          "benign": 97,
+          "interrupted": 5
+        }
+      }
+    }
+  }
+}
