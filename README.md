@@ -133,7 +133,7 @@ These are synthetic and format-compatible benchmarks, not claims about productio
 | M2 assurance loop | Done |
 | M3 stability gate | Done |
 | M4 scale hardening | Done — live Docker stack verified |
-| M5 experiments + paper | Partial — 50 scenarios, CIs, ablations, RQ5 overhead done; paper pending |
+| M5 experiments + paper | Partial — 50 scenarios, CIs, ablations, RQ5 overhead done; paper draft at `docs/paper/traceedge-paper.md` |
 | M6 dashboard + release | Done — read-only dashboard; SDK **0.2.0** tagged `v0.2.0` (design-partner feedback pending) |
 | M7 fine-tuning | Future, not committed |
 

@@ -36,7 +36,7 @@ Market context: US observability/eval vendors (Langfuse, LangSmith, Arize Phoeni
 | **M2 Assurance Loop core** | Jan 2027 | Contract DSL, read-only verifier, LangGraph adapter, attribution, 7 typed faults, counterfactual, regression compiler, signed certificate, CLI, 20-scenario benchmark, external comparison, local model parser | Incident → regression → certificate works end to end | ✅ |
 | **M3 Stability gate** | Dec 2026 | Repeatable audit (`scripts/verify_m2.py`) | 8/8 checks pass on repeat runs | ✅ |
 | **M4 Scale hardening** | Mar 2027 | ClickHouse/S3 backends, OTel export, migration, `deploy/` stack, RLS SQL, integration tests | Live stack verified via Docker | ✅ 5 services live; 10 integration tests pass (62 total) |
-| **M5 Experiments + paper** | Apr 2027 | 50+ scenarios, ablations, confidence intervals, reproducibility manifest, RQ1–RQ6 | Statistically defensible results | 🟡 50 scenarios + CIs + ablations + RQ5 overhead done; paper pending |
+| **M5 Experiments + paper** | Apr 2027 | 50+ scenarios, ablations, confidence intervals, reproducibility manifest, RQ1–RQ6 | Statistically defensible results | 🟡 50 scenarios + CIs + ablations + RQ5 overhead done; paper draft written, finalisation pending |
 | **M6 Dashboard + release** | May 2027 | Read-only investigation UI, docs, SDK 0.2 | Design-partner feedback | ✅ dashboard done; SDK 0.2.0 tagged `v0.2.0` (design-partner feedback pending) |
 | **M7 Fine-tuning** | post-stabilization | Licensed corpus → LoRA/QLoRA small model → held-out re-benchmark | No TPR/FPR/replay-fidelity degradation | 💤 not committed |
 
