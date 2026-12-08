@@ -1,4 +1,11 @@
 from traceedge.adapters import LangGraphAdapter, OllamaClaimParser, TracedGraph, instrument
+from importlib.metadata import PackageNotFoundError, version
+
+try:
+    __version__ = version("traceedge")
+except PackageNotFoundError:  # pragma: no cover - source checkout
+    __version__ = "0.2.0"
+
 from traceedge.agents import CustomTaskAgent, TaskEnvironment, run_agent_demo
 from traceedge.assurance import AssuranceCertificate, AssuranceIssuer
 from traceedge.attribution import AttributionEngine, AttributionResult
@@ -26,6 +33,7 @@ from traceedge.tracer import Tracer
 from traceedge.verifier import ProbeResult, ReadOnlyVerifier, VerifierIdentity
 
 __all__ = [
+    "__version__",
     "AgentEvent",
     "AssuranceCertificate",
     "AssuranceIssuer",

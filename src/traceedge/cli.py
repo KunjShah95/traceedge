@@ -148,6 +148,11 @@ def cmd_inject(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="traceedge", description="TraceEdge assurance CLI")
+    try:
+        cli_version = version("traceedge")
+    except PackageNotFoundError:  # pragma: no cover - source checkout
+        cli_version = "0.2.0"
+    parser.add_argument("--version", action="version", version=f"traceedge {cli_version}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("doctor", help="show environment status").set_defaults(func=cmd_doctor)
