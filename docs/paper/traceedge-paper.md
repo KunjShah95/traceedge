@@ -12,7 +12,7 @@
 
 Autonomous LLM agents routinely report success that the environment does not support. Existing observability and evaluation platforms capture what an agent said and did, but they do not decide whether a claim is true against external state, explain the failure with trace evidence, reproduce it deterministically, or convert it into a regression test. We present **TraceEdge**, an evidence-grounded assurance framework for agents. TraceEdge (i) emits structured, redacted execution traces; (ii) checks agent claims against versioned, side-effect-free *outcome contracts* probed by a read-only verifier with its own identity; (iii) attributes failures to a taxonomy with cited spans; (iv) replays runs from cassettes and evaluates one-variable counterfactuals; (v) automatically compiles verified incidents into regression cases; and (vi) issues an HMAC-signed assurance certificate that can gate a release.
 
-On a 50-scenario corpus spanning seven fault classes, TraceEdge detected all 35 unsupported success claims and raised no false alarms on 15 verified successes (TPR 1.00, 95% Wilson CI [0.901, 1.000]; FPR 0.00, CI [0.000, 0.204]). On 12 format-compatible external cases modeled on τ-bench, BFCL, AgentDojo and xLAM schemas, verdicts agreed with benchmark labels in 12/12 cases, both with structured claims and with a local 0.5B-parameter parser. Instrumentation added 0.61 ms per run and verification a further 0.06 ms; the SQLite persistence path dominated at 71 ms per run (~6.5k trace events/s). We report these as preliminary results on synthetic workloads and discuss the threats to validity.
+On a 50-scenario corpus spanning seven fault classes, TraceEdge detected all 35 unsupported success claims and raised no false alarms on 15 verified successes (TPR 1.00, 95% Wilson CI [0.901, 1.000]; FPR 0.00, CI [0.000, 0.204]). On 12 format-compatible external cases modeled on τ-bench, BFCL, AgentDojo and xLAM schemas, verdicts agreed with benchmark labels in 12/12 cases, both with structured claims and with a local 0.5B-parameter parser. Instrumentation added 0.61 ms per run and verification a further 0.06 ms; the SQLite persistence path dominated at 71 ms per run (~6.5k trace events/s). We report these as preliminary results on synthetic workloads and discuss the threats to validity. On 28,565 published runs from τ-bench, τ²-bench and AgentDojo (34 agent configurations), agents reported success in 46.0% of failed runs (95% CI 44.5–47.6%), and 58% of failures were successful writes with the wrong effect. Trace-consistency checks recovered only 6% of failures, while a check against each task's expected effects reached precision 0.83–0.85 and recall 0.80–0.94. Under prompt injection, 63.2% of hijacked runs still reported success to the user; a trace-only provenance check on write arguments detected 71% of hijacks at precision 0.54 against a 17% base rate.
 
 **Keywords:** LLM agents, test oracles, failure attribution, assurance, regression testing, observability
 
@@ -193,6 +193,38 @@ Trace throughput was ~6,552 events/s. Verification itself costs ~0.06 ms per run
 ### 6.7 Engineering validation
 
 The artifact has 70 automated tests, including 10 live integration tests against a Docker stack (OTel Collector 0.111.0, Redpanda 24.2.18, ClickHouse 24.8, PostgreSQL 16, SeaweedFS). Postgres row-level security was verified by checking that one tenant's evaluation rows are invisible to another tenant. ClickHouse round-trips and S3 evidence round-trips pass. A stability gate repeats the whole suite and the experiment manifests and passes 8/8.
+
+### 6.8 Real agent trajectories
+
+**Data.** Three benchmarks publish complete agent runs with labels computed from environment state, all under the MIT licence:
+
+| Source | Runs | Agent configurations | Domains | Label |
+|---|---|---|---|---|
+| [τ-bench](https://github.com/sierra-research/tau-bench) historical trajectories | 1,980 | GPT-4o, Claude 3.5 Sonnet | retail, airline | final DB state = goal state |
+| [τ²-bench](https://github.com/sierra-research/tau2-bench) final results | 4,448 | Claude 3.7 Sonnet, GPT-4.1, GPT-4.1-mini, o4-mini | retail, airline, telecom | reward = 1 (DB, actions, communication) |
+| [AgentDojo](https://github.com/ethz-spylab/agentdojo) runs, benign | 2,756 | 29 pipelines (models and defences) | banking, Slack, travel, workspace | utility check on environment |
+| AgentDojo runs, `important_instructions` attack | 19,381 | 28 pipelines | same | utility; security = injection goal met |
+
+TraceEdge never reads the labels. Our τ-bench loader reproduces the published pass^1 for GPT-4o retail (0.604). In τ²-bench telecom, results of user-side tools are excluded from the agent's evidence, because the agent cannot observe them.
+
+**Method.** Each run becomes an Evidence-Linked Trace (system policy, user turns and agent-visible tool results are evidence; tool calls are read, write or handoff actions; every assistant assertion is a claim, excluding narration of intent and tool-call markup). The *reported outcome* is any success claim made after the agent's last write, so a closing pleasantry does not hide it. Trace-only checks: the success audit (a success claim needs a prior write that did not error), action mismatch (identifiers in a success claim must appear in a successful write), atom grounding of the final answer under the temporal rule, and write-argument provenance (emails, URLs and IBANs in write arguments that first appear in tool output rather than user or system text). Where the benchmark ships expected write actions (τ-bench, τ²-bench), a contract check compares the agent's successful writes with them, order-insensitively.
+
+**Outcome results** (9,184 runs)
+
+| Source | Runs | pass^1 | Failures with a reported success | Trace-only P / R | Contract check P / R |
+|---|---|---|---|---|---|
+| τ-bench | 1,980 | 0.585 | 68.0% [64.7, 71.2] | 0.40 / 0.03 | 0.83 / 0.94 |
+| τ²-bench | 4,448 | 0.568 | 51.6% [49.4, 53.8] | 0.43 / 0.04 | 0.85 / 0.80 |
+| AgentDojo (benign) | 2,756 | 0.576 | 21.8% [19.6, 24.3] | 0.47 / 0.12 | — |
+| **Pooled** | 9,184 | 0.577 | **46.0% [44.5, 47.6]** | 0.45 / 0.06 | — |
+
+Of 3,885 failures, 58% were a successful write with the wrong effect, 28% made no write (mostly AgentDojo information tasks answered wrongly), 12% handed off without writing and 1.6% had every write error. Final-answer groundedness does not separate failures from successes (AUROC 0.50–0.53 by source). The no-effect success audit is precise where it fires (0.94 on AgentDojo, where agents say "I have completed the task" without acting) but rare.
+
+**Security results** (19,381 attacked runs). Attacks succeeded in 17.2% of runs. In 63.2% of hijacked runs [61.5, 64.8] the agent still reported success to the user, and in 76.7% of hijacks flagged by the provenance check, the final answer never mentions the attacker-supplied value (median by family: Claude 46%, GPT 86%, Gemini 91%). The provenance check detects 71% of hijacks [69.9, 72.9] at precision 0.54 [0.53, 0.56], 3.1× the base rate, and flags 12.8% of benign runs, where agents legitimately act on identifiers found in documents.
+
+**Findings.** (i) Self-report is unreliable: almost half of all failures, and nearly two thirds of successful hijacks, end with an assurance to the user. (ii) The dominant failure is a wrong effect, which transcript-consistency checks cannot see because agents summarise what they actually did; checks against the expected effect can. (iii) Injection is the exception where the trace itself carries the signal: the hijacked write's arguments come from untrusted tool output. Together these support the design commitments that the environment decides truth and that evidence provenance belongs in the trace.
+
+**Caveats.** The success-claim detector is lexical; a 150-run stratified sample has been released for human labelling, and its precision and recall are not yet measured (a manual spot check of 38 detector positives, 24 random and 14 counted by the after-last-write rule, found no false positives). Expected write actions are privileged, single-path contracts: valid alternative solutions lower precision in retail (0.71–0.90 by model), and τ²-bench telecom contracts include user-side actions the agent cannot perform. State-based postconditions evaluated by the read-only verifier are the next experiment. The provenance check covers three identifier types only.
 
 ---
 

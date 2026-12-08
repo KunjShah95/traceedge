@@ -30,14 +30,14 @@ Market context: US observability/eval vendors (Langfuse, LangSmith, Arize Phoeni
 
 ## 3. Milestones
 
-| Milestone | Window | Scope | Exit criterion | Status |
+| Milestone | Planned window | Scope | Exit criterion | Status |
 |---|---|---|---|---|
 | **M1 Vertical slice** | Dec 2026 | OTel-style SDK, context propagation, SQLite storage, evaluator, cassette replay | False success detected, replay reproducible, tests green | ✅ |
-| **M2 Assurance Loop core** | Jan 2027 | Contract DSL, read-only verifier, LangGraph adapter, attribution, 7 typed faults, counterfactual, regression compiler, signed certificate, CLI, 20-scenario benchmark, external comparison, local model parser | Incident → regression → certificate works end to end | ✅ |
+| **M2 Assurance Loop core** | Jan 2027 | Contract DSL, read-only verifier, LangGraph adapter, attribution, 7 typed faults, counterfactual, regression compiler, signed certificate, CLI, 20-scenario benchmark, external comparison, local model parser | Incident → regression → certificate works end to end | ✅ Dec 2026 (ahead of plan) |
 | **M3 Stability gate** | Dec 2026 | Repeatable audit (`scripts/verify_m2.py`) | 8/8 checks pass on repeat runs | ✅ |
-| **M4 Scale hardening** | Mar 2027 | ClickHouse/S3 backends, OTel export, migration, `deploy/` stack, RLS SQL, integration tests | Live stack verified via Docker | ✅ 5 services live; 10 integration tests pass (62 total) |
-| **M5 Experiments + paper** | Apr 2027 | 50+ scenarios, ablations, confidence intervals, reproducibility manifest, RQ1–RQ6 | Statistically defensible results | 🟡 50 scenarios + CIs + ablations + RQ5 overhead done; paper draft written, finalisation pending |
-| **M6 Dashboard + release** | May 2027 | Read-only investigation UI, docs, SDK 0.2 | Design-partner feedback | ✅ dashboard done; SDK 0.2.0 tagged `v0.2.0` (design-partner feedback pending) |
+| **M4 Scale hardening** | Mar 2027 | ClickHouse/S3 backends, OTel export, migration, `deploy/` stack, RLS SQL, integration tests | Live stack verified via Docker | ✅ Dec 2026; 5 services live; 10 Docker-only integration tests (skip without the stack) |
+| **M5 Experiments + paper** | Apr 2027 | 50+ scenarios, ablations, confidence intervals, reproducibility manifest, RQ1–RQ6 | Statistically defensible results | 🟡 synthetic suite + CIs + ablations + RQ5 done; real-run evaluation (28,565 runs, 3 benchmarks) done; claim-detector human validation and state-based τ-bench contracts pending |
+| **M6 Dashboard + release** | May 2027 | Read-only investigation UI, docs, SDK 0.2 | Design-partner feedback | ✅ Dec 2026; dashboard done; SDK 0.3.0 (design-partner feedback pending) |
 | **M7 Fine-tuning** | post-stabilization | Licensed corpus → LoRA/QLoRA small model → held-out re-benchmark | No TPR/FPR/replay-fidelity degradation | 💤 not committed |
 
 ---
@@ -60,7 +60,7 @@ Market context: US observability/eval vendors (Langfuse, LangSmith, Arize Phoeni
 | Incident → regression compiler | FR-21 | ✅ |
 | Regression suite across versions | FR-22 | ✅ |
 | Signed assurance certificate | FR-23 | ✅ (HMAC, tamper test) |
-| Assurance gate (CLI exit code) | FR-24 | ✅ CLI `demo` returns non-zero on false success |
+| Assurance gate (CLI exit code) | FR-24 | ✅ `traceedge ground` exits 2 on gated flags (`demo` exits 0 when it catches the injected false success) |
 | External benchmark adapter | FR-28 | ✅ 12 synthetic format-compatible cases |
 | Local-model claim parser (Ollama) | FR-29 | ✅ `qwen2.5:0.5b` |
 | Benchmark comparison manifest | FR-30 | ✅ 100% label agreement |
@@ -71,7 +71,10 @@ Market context: US observability/eval vendors (Langfuse, LangSmith, Arize Phoeni
 | Redpanda durable log | NFR-02 | 🟡 compose config ready |
 | Multi-tenancy enforcement | FR-19 | 🟡 schema ready, RLS live test pending |
 | Air-gap mode | NFR-13 | 🟡 local parser + no-egress design |
-| Read-only dashboard | FR-16/17 | ⬜ |
+| Read-only dashboard | FR-16/17 | ✅ |
+| Claim-level grounding (temporal rule, success audit, action mismatch) | new | ✅ `traceedge.grounding` |
+| Real-run evaluation (τ-bench, τ²-bench, AgentDojo; 28,565 runs) | new | ✅ `benchmark/real_runs.py` |
+| Injection provenance check | new | ✅ `write_args_from_tool_output` flag |
 
 ---
 
@@ -104,8 +107,11 @@ Reproducibility manifest: dataset hashes, seed, model version, contract hash, co
 
 ## 7. Immediate next actions
 
-1. ⬜ Start Docker Desktop and run `deploy/docker-compose.yml`; verify the 2 skipped ClickHouse integration tests.
-2. ⬜ Implement `PostgresMetadataStore` (contracts, evaluations, regressions, certificates).
-3. ⬜ Real licensed corpus pipeline from the GitHub sources in `docs/SOURCES.md`.
-4. ⬜ Expand benchmark to 50+ scenarios for M5.
-5. ⬜ Build the read-only dashboard (M6).
+Prioritised from [docs/REVIEW.md](docs/REVIEW.md):
+
+1. ⬜ Human-label `benchmark/results/real_runs_audit_sample.jsonl` (150 rows) and report claim-detector precision and recall with CIs.
+2. ⬜ State-based τ-bench contracts for one domain, replayed in the τ-bench environment — TraceEdge's own verifier on real runs.
+3. ⬜ Rebuild the synthetic corpus around real failure modes (wrong arguments, missing write, extra write).
+4. ⬜ Per-node LangGraph instrumentation and one live agent run end to end.
+5. ⬜ Ed25519 certificates with key IDs; calibrate or rename fixed confidence values.
+6. ⬜ Start Docker Desktop and run `deploy/docker-compose.yml`; verify the skipped integration tests.

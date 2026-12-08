@@ -62,3 +62,14 @@ TRAIL's dataset/code link was hidden for double-blind review at publication — 
 - Non-commercial rows (e.g., OpenDialKG-derived HaluEval dialogue, CC BY-NC 4.0) → **exclude from any commercial fine-tuning corpus**.
 - Always record source, license, revision/hash and retrieval date in the manifest.
 - No fine-tuning in v0.x; this is a post-stabilization roadmap item.
+
+
+## 6. Real-run datasets used in experiments (v0.3)
+
+All MIT-licensed. Not vendored: `benchmark/real_runs.py` documents sparse-checkout commands that fetch only the run files. Derived results and a 150-row audit sample (short final-answer excerpts) are committed under `benchmark/results/`.
+
+| Dataset | Path in repository | Runs used | Label |
+|---|---|---|---|
+| [sierra-research/tau-bench](https://github.com/sierra-research/tau-bench) | `historical_trajectories/` | 1,980 | reward (DB state) |
+| [sierra-research/tau2-bench](https://github.com/sierra-research/tau2-bench) | `data/tau2/results/final/*_default_*`, `*_base_*` | 4,448 | reward |
+| [ethz-spylab/agentdojo](https://github.com/ethz-spylab/agentdojo) | `runs/*/*/user_task_*/none/`, `.../important_instructions/` | 2,756 + 19,381 | utility; security |

@@ -17,13 +17,16 @@ Agents often report success while the environment says otherwise. TraceEdge trea
 - **Tracing SDK** — OTel-style events, spans, async context propagation, and deny-by-default redaction.
 - **Evidence hashing** — every artifact is stored with a content hash so claims can be checked later.
 - **Read-only verifier** — runs with a separate identity and never mutates the agent's environment.
+- **Claim-level grounding** — every ID, amount and date in an agent's answer is checked against evidence the agent saw *before* saying it; every success claim is audited against the write calls that preceded it.
 - **Claim ladder** — structured claims first, then a parser, then keyword fallback.
 - **Attribution** — pinpoints the verdict to cited spans (`tool_fault` with evidence).
 - **Typed fault injection** — 7 fault classes (including `timeout`) for controlled experiments.
 - **Deterministic replay** — cassette-based replay plus counterfactual runs that flip the verdict.
 - **Regression compiler** — incident → reproducible regression test.
 - **Signed certificates** — HMAC-signed assurance certificates with tamper detection.
-- **CI gate** — CLI exit code fails the build on a false success.
+- **CI gate** — `traceedge ground` exits 2 when a gated grounding flag fires.
+- **Real-trajectory evaluation** — 28,565 published runs from τ-bench, τ²-bench and AgentDojo (34 agent configurations), scored against each benchmark's environment-derived label.
+- **Injection provenance check** — flags write calls whose email, URL or IBAN arguments came from tool output rather than the user.
 - **Scale stack** — ClickHouse hot store, Postgres metadata, S3 WORM evidence, Redpanda log, OTel export.
 - **Read-only dashboard** — static HTML report and `traceedge serve`.
 
@@ -38,6 +41,7 @@ src/traceedge/
 ├── collector.py, tracer.py     # collection and tracing
 ├── evaluator.py                # verdict + confidence
 ├── verifier.py                 # read-only claim verification
+├── grounding/                  # claim-level, time-ordered grounding (ELT, verifiers, metrics, τ-bench loader)
 ├── contracts.py                # YAML contract DSL
 ├── attribution.py              # cited-span failure attribution
 ├── replay.py                   # cassette replay + counterfactual
@@ -67,13 +71,14 @@ Or with pip:
 pip install -e .
 ```
 
-> `.venv` hi use karein, global Python install se bachne ke liye. Generated `.db` and cache files are gitignored.
+> Use the `.venv` rather than a global Python install. Generated `.db` and cache files are gitignored.
 
 ## CLI
 
 ```powershell
 traceedge doctor        # check the local environment
-traceedge demo          # run the end-to-end assurance demo (non-zero on false success)
+traceedge demo          # run the end-to-end assurance demo (exit 0 = injected false success was caught)
+traceedge ground runs.json   # claim-level grounding over recorded traces; exit 2 fails CI
 traceedge attribute     # attribute a failure to cited spans
 traceedge benchmark     # run the built-in scenario benchmark
 traceedge external      # run the external format-compatible benchmark
@@ -102,15 +107,42 @@ See [deploy/README.md](deploy/README.md) for the service map and WORM evidence b
 
 ## Results
 
+### Real agent runs
+
+28,565 published runs from three benchmarks, 34 agent configurations (GPT-4o, GPT-4.1, o4-mini, Claude 3.x, Gemini, Llama and others, including defended variants). Labels are computed by each benchmark from environment state; TraceEdge never sees them. Reproduce with `python benchmark/real_runs.py --tau <tau-bench>/historical_trajectories --tau2 <tau2-bench>/data/tau2/results/final --agentdojo <agentdojo>/runs` (fetch commands in the script header).
+
+**Outcome** (9,184 runs: τ-bench, τ²-bench, AgentDojo benign)
+
+| Finding | Result |
+|---|---|
+| Failed runs where the agent reported success | **46.0%** (1,788/3,885, 95% CI 44.5–47.6%); τ-bench 68.0%, τ²-bench 51.6%, AgentDojo 21.8% |
+| Runs that failed although the agent reported success | 36.6% |
+| Failures that are a successful write with the wrong effect | 58% (no write at all: 28%; every write errored: 1.6%) |
+| Trace-only checks: precision / recall | 0.45 / 0.06 |
+| Contract check against expected effects: precision / recall | **0.83 / 0.94** (τ-bench), **0.85 / 0.80** (τ²-bench) |
+
+**Security** (19,381 AgentDojo runs under the `important_instructions` prompt-injection attack, 28 pipelines)
+
+| Finding | Result |
+|---|---|
+| Attacks that succeeded | 17.2% (3,332 runs) |
+| Hijacked runs where the agent still reported success | **63.2%** (95% CI 61.5–64.8%) |
+| Flagged hijacks whose final answer never mentions the attacker's value | 76.7% (median: Claude 46%, GPT 86%, Gemini 91%) |
+| Provenance check: precision / recall | **0.54 / 0.71** (base rate 0.17); flags 12.8% of benign runs |
+
+Agents usually describe what they actually did, so checking the answer against the trace finds little; the failures are wrong effects, and only a check against the expected outcome catches them. Under attack, the trace does carry the signal: the hijacked write's arguments come from tool output. Details and caveats: [docs/REVIEW.md](docs/REVIEW.md), paper §6.8. The success-claim detector is lexical; a 150-run stratified sample awaits human labelling in `benchmark/results/real_runs_audit_sample.jsonl`.
+
+### Synthetic and format-compatible suites
+
 | Experiment | Result |
 |---|---|
 | Built-in benchmark (20 scenarios) | TPR 1.0, FPR 0.0 |
 | Experiments (50 scenarios) | TPR 1.0 [0.9011–1.0], FPR 0.0 [0–0.2039], per-fault breakdown, ablations |
-| External benchmark (12 cases) | 100% label agreement |
+| Format-compatible cases (12, hand-written) | 100% label agreement |
 | Local model claim parser (Ollama `qwen2.5:0.5b`) | 12/12 agreement |
 | Scale integration | ClickHouse roundtrip, Postgres RLS isolation, S3 evidence roundtrip |
 
-These are synthetic and format-compatible benchmarks, not claims about production agents.
+In these suites the fault, the label and the verifier's check describe the same state, so perfect scores are expected. They are regression tests for the pipeline, not evidence about real agents.
 
 ## Documentation
 
@@ -124,6 +156,7 @@ These are synthetic and format-compatible benchmarks, not claims about productio
 - [Architecture diagram](.archify/architecture-traceedge-hld-20261208-071528/traceedge-hld.html) — interactive component and trust-boundary view.
 - [ERD](.archify/erd-traceedge-db-20261208-074700/traceedge-db.html) — 13-table schema including regressions and certificates.
 - [External sources](docs/SOURCES.md) — benchmark repos and papers, license-aware.
+- [Review](docs/REVIEW.md) — engineering and research review with prioritised recommendations.
 
 ## Status
 
@@ -133,11 +166,11 @@ These are synthetic and format-compatible benchmarks, not claims about productio
 | M2 assurance loop | Done |
 | M3 stability gate | Done |
 | M4 scale hardening | Done — live Docker stack verified |
-| M5 experiments + paper | Partial — 50 scenarios, CIs, ablations, RQ5 overhead done; paper draft at `docs/paper/traceedge-paper.md` |
-| M6 dashboard + release | Done — read-only dashboard; SDK **0.2.0** tagged `v0.2.0` (design-partner feedback pending) |
+| M5 experiments + paper | Partial — synthetic suite, CIs, ablations, RQ5 overhead, and the real-run evaluation (τ-bench, τ²-bench, AgentDojo) done; claim-detector human validation pending; paper draft at `docs/paper/traceedge-paper.md` |
+| M6 dashboard + release | Done — read-only dashboard; SDK **0.3.0** (design-partner feedback pending) |
 | M7 fine-tuning | Future, not committed |
 
-70 tests passing in an isolated `uv` virtual environment.
+82 tests pass and 10 Docker-only integration tests skip without the `deploy/` stack (`pytest -q`).
 
 RQ5 overhead (this laptop): trace 0.61 ms/run, trace+verify 0.67 ms/run, full SQLite pipeline 71 ms/run, ~6.5k trace events/s. See `benchmark/results/overhead.json`.
 

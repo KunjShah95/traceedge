@@ -2,6 +2,26 @@
 
 All notable changes to TraceEdge. Format based on Keep a Changelog; versions follow semantic versioning.
 
+## 0.3.0 - 2026-12-08
+
+Real-data release: claim-level grounding and the first evaluation on published agent runs.
+
+### Added
+- **`traceedge.grounding`**: Evidence-Linked Trace model; claim and atom extraction (IDs, amounts, dates, numbers) that ignores intent narration and tool-call markup; `LexicalAtomVerifier` with exact, derived-arithmetic and user-stated labels; `GroundingEngine` with the temporal rule, success-claim audit against prior writes, and success-claim/action identifier mismatch; pluggable sentence scorer for NLI or LLM-judge cascades.
+- **Metrics**: pass^k and pass^k per task (τ-bench definition), detector precision/recall/F1 with Wilson CIs, AUROC.
+- **Adapters** (`grounding.datasets`): loaders for τ-bench, τ²-bench (dual-control aware: user-side tool results are hidden from the agent's evidence) and AgentDojo (benign and attacked runs); `events_to_trace` for native `AgentEvent`s.
+- **Injection provenance check**: `write_args_from_tool_output` flags write arguments (emails, URLs, IBANs) first seen in tool output.
+- **CLI**: `traceedge ground` — grounding over recorded traces, JSON reports, exit 2 on gated flags (real CI gate).
+- **Experiment**: `benchmark/real_runs.py` over 28,565 published runs (9,184 outcome-labelled, 19,381 under prompt injection), with failure modes, contract attribution, per-pipeline security results and a 150-row stratified audit sample.
+- **Review**: `docs/REVIEW.md`.
+
+### Fixed
+- Docs claimed `traceedge demo` exits non-zero on a false success; it exits 0 when it catches one. Docs corrected; `ground` provides the gate.
+- Inconsistent test counts, dashboard status and milestone windows across README, ROADMAP and CHANGELOG.
+
+### Quality
+- 82 tests pass; 10 Docker-only integration tests skip without the stack. The provider-import guard now covers `grounding/`.
+
 ## 0.2.0 - 2026-12-08
 
 Assurance Loop release: from observing agent runs to certifying releases.
@@ -27,7 +47,7 @@ Assurance Loop release: from observing agent runs to certifying releases.
 - Postgres host port is 55432 to avoid a native host Postgres.
 
 ### Quality
-- 69 tests passing, including 10 live integration tests against the Docker stack.
+- 60 tests passing plus 10 Docker-only integration tests (run against the live stack).
 - Stability gate: 8/8 checks on repeat runs.
 
 ## 0.1.0 - 2026-12-08
