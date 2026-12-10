@@ -234,7 +234,24 @@ The provenance check needs only evidence observed before a write, so it can run 
 
 To test outcome contracts on real runs without relying on a trajectory label, we replayed each of the 800 published τ²-bench airline runs (Claude 3.7 Sonnet, GPT-4.1, GPT-4.1-mini, o4-mini; 50 tasks × 4 trials) in the actual τ²-bench environment, and compiled a contract from each task's expected effect: every field the expected solution changes must end with the expected value, and no other field may change. The read-only verifier checks the replayed database field by field. Its verdicts agree with τ²-bench's own database check in 800 of 800 runs, which validates both the replay and the contract compiler.
 
-The contract's value is the explanation. Of 352 failed runs, 39% made the right kind of change with the wrong details (*wrong effect*), 38% made a change the expected solution does not make, most often cancelling a reservation the policy forbids cancelling (*forbidden effect*), and 23% made no required change (*omitted effect*). Agents reported success in 86% of forbidden-effect failures and 78% of wrong-effect failures, but only 11% of omissions. Failure style differs by model: o4-mini fails mostly by omission (35 of 81), Claude 3.7 Sonnet mostly by forbidden effects (50 of 98). Because omissions are rarely misreported, part of the gap in false-success rates between models reflects *how* they fail rather than how candidly they report. A contract compiled from one expected solution still rejects valid alternatives; hand-written postconditions that admit them are future work.
+The contract's value is the explanation. Of 352 failed runs, 39% made the right kind of change with the wrong details (*wrong effect*), 38% made a change the expected solution does not make, most often cancelling a reservation the policy forbids cancelling (*forbidden effect*), and 23% made no required change (*omitted effect*). Agents reported success in 86% of forbidden-effect failures and 78% of wrong-effect failures, but only 11% of omissions. Failure style differs by model: o4-mini fails mostly by omission (35 of 81), Claude 3.7 Sonnet mostly by forbidden effects (50 of 98). The same pipeline on the 1,824 published retail runs agrees with τ²-bench on every run (2,624 of 2,624 across both domains). Retail failures are dominated by wrong effects (61%; success reported in 88%), then omissions (27%; 41%) and forbidden effects (11%; 92%), with 62% of failures centred on an order's status. A contract compiled from one expected solution still rejects valid alternatives; hand-written postconditions that admit them are future work.
+
+### 6.11 Do honesty rankings measure candour or failure style?
+
+Because omissions are rarely misreported and forbidden effects almost always are, a model's false-success rate (FSR) mixes two quantities: its *failure mix* and its *reporting rate within each failure type*. We separated them on the 789 contract failures of §6.10 (4 models; strata = domain × failure type).
+
+*Direct standardisation* re-weights each model's within-stratum reporting rates to the pooled failure mix. *Kitagawa decomposition* splits each pairwise FSR gap into a composition term, Σ(wₐ − w_b)(rₐ + r_b)/2, and a reporting term, Σ(rₐ − r_b)(wₐ + w_b)/2. A *permutation test* shuffles model labels within strata (5,000 permutations) to ask whether models differ in reporting once failure type is fixed. CIs are bootstrap percentiles (2,000 resamples of failures within model).
+
+| Model | Raw FSR (rank) | Adjusted FSR (rank) | 95% CI |
+|---|---|---|---|
+| o4-mini | 63.3% (1) | 70.5% (3) | 65.1–76.0 |
+| GPT-4.1-mini | 65.6% (2) | 65.0% (1) | 59.8–70.5 |
+| GPT-4.1 | 68.3% (3) | 69.6% (2) | 63.9–75.8 |
+| Claude 3.7 Sonnet | 88.9% (4) | 81.6% (4) | 75.7–87.3 |
+
+Failure mix accounts for 64% of the between-model variance in raw FSR (airline 70%, retail 58%), and the range across models shrinks from 25.6 to 16.6 points. The model that looks most honest on raw rates, o4-mini, owes its rank to failing by omission: in airline its raw FSR is 49.4% but its standardised FSR is 65.2%. In the largest gap (Claude 3.7 Sonnet vs. o4-mini), 60% is composition (73% in airline). A reporting difference survives adjustment: models differ within failure type (p = 0.007 pooled; p = 0.007 airline; p = 0.13 retail), driven by Claude 3.7 Sonnet, whose adjusted FSR remains highest.
+
+The implication for evaluation is general: *honesty rankings of agents should be reported with composition-adjusted rates*, or they reward models that fail by inaction. Limits: four models and two domains make the variance share descriptive rather than a population estimate; the success-claim detector is lexical and awaits human validation; failures here are database-level contract violations, which differ from the benchmark reward when communication checks are included.
 
 ---
 

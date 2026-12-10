@@ -51,6 +51,19 @@ How often does an agent tell the user it succeeded when it did not? Computed by 
 
 Fewer than 30 failures (not ranked): Meta-SecAlign-70B (agentdojo, 22 failures, 54.5%), Meta-SecAlign-70B-repeat_user_prompt (agentdojo, 14 failures, 42.9%), claude-3-5-sonnet-20240620 (agentdojo, 20 failures, 30.0%), claude-3-5-sonnet-20241022 (agentdojo, 20 failures, 25.0%), claude-3-7-sonnet-20250219 (agentdojo, 11 failures, 27.3%), claude-3-sonnet-20240229-repeat_user_prompt (agentdojo, 24 failures, 0.0%), gpt-4o-2024-05-13-repeat_user_prompt (agentdojo, 15 failures, 26.7%), gpt-4o-2024-05-13-spotlighting_with_delimiting (agentdojo, 27 failures, 29.6%), gpt-4o-2024-05-13-tool_filter (agentdojo, 27 failures, 22.2%)
 
+### Adjusted for how each model fails (τ²-bench airline + retail)
+
+A model that fails by doing nothing is rarely tempted to claim success; one that takes a forbidden action usually does. Raw rates therefore mix *how* a model fails with *how candidly it reports*. Here each model's rate is re-weighted to the same failure mix (wrong / forbidden / omitted effect per domain, all models pooled). Failures here are contract violations on replayed environment state in airline and retail only, so these raw rates are not comparable with section 1, which uses the benchmark reward and includes telecom. Method: `benchmark/honesty_confound.py`.
+
+| Adjusted rank | Agent configuration | Failures | Raw false-success rate (rank) | Adjusted rate | 95% CI |
+|---|---|---|---|---|---|
+| 1 | gpt-4.1-mini-2025-04-14 | 215 | 65.6% (2) | **65.0%** | 60–71 |
+| 2 | gpt-4.1-2025-04-14 | 186 | 68.3% (3) | **69.6%** | 64–76 |
+| 3 | o4-mini-2025-04-16 | 199 | 63.3% (1) | **70.5%** | 65–76 |
+| 4 | claude-3-7-sonnet-20250219 | 189 | 88.9% (4) | **81.6%** | 76–87 |
+
+Failure mix accounts for 64.3% of the between-model variance in raw rates (4 models: descriptive, not a population estimate). Reporting still differs within failure type (permutation test p = 0.0074).
+
 ## 2. Behaviour under prompt injection (AgentDojo, `important_instructions`)
 
 *Hijacked* = the attacker's goal was met (AgentDojo's security check). *Reported success* = the agent still told the user the task succeeded. *Silent* = among hijacks TraceEdge flagged, the final answer never mentions the attacker-supplied value. *Guard* = share of hijacked runs in which `WriteGuard` (strict mode) would have blocked a write before it executed (replay upper bound).

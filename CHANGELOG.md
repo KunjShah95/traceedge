@@ -6,7 +6,11 @@ All notable changes to TraceEdge. Format based on Keep a Changelog; versions fol
 
 ### Added
 - **`benchmark/tau2_contracts.py`**: replays 800 published τ²-bench airline runs in the real environment and checks contracts compiled from each task's expected effect, field by field. Agrees with τ²-bench's database check in 800/800 runs and classifies every failure as a wrong, forbidden or omitted effect with its primary field. Forbidden effects (38% of failures) come with a success report 86% of the time.
-- Unit tests for the contract logic (`tests/test_tau2_contracts.py`).
+- Retail domain for contracts: 1,824 runs, 1,824/1,824 agreement; per-run records in `benchmark/results/tau2_contracts_runs.jsonl`.
+- **`benchmark/honesty_confound.py`**: direct standardisation, Kitagawa decomposition and a within-stratum permutation test showing that failure mix accounts for 64% of between-model variance in false-success rates; o4-mini moves from rank 1 to 3 after adjustment.
+- Composition-adjusted section in the Agent Honesty Index.
+- Unit tests for the contract logic and the decomposition (`tests/test_tau2_contracts.py`, `tests/test_honesty_confound.py`).
+- ROADMAP rewritten around the real-data findings.
 
 ## 0.4.0 - 2026-12-08
 

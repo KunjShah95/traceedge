@@ -142,9 +142,11 @@ See [deploy/README.md](deploy/README.md) for the service map and WORM evidence b
 
 The trust rule halves interruptions but misses hijacks hidden inside the very document the user named. Use strict mode (or `confirm`, where an interruption is one approval prompt) for payments and external sends. Replay is an upper bound on prevention, since it cannot show what the agent would have done after a block. Per-model results: [Agent Honesty Index](docs/LEADERBOARD.md).
 
-**Outcome contracts in the real environment** (τ²-bench airline, 800 runs, 4 models)
+**Outcome contracts in the real environment** (τ²-bench airline and retail, 2,624 runs, 4 models)
 
-Each run's tool calls are replayed in the actual τ²-bench airline environment, and a contract compiled from the task's expected effect is checked against the resulting database, field by field. Verdicts agree with τ²-bench's own database check in all 800 runs; what the contract adds is *why* a run failed.
+Each run's tool calls are replayed in the actual τ²-bench airline environment, and a contract compiled from the task's expected effect is checked against the resulting database, field by field. Verdicts agree with τ²-bench's own database check in all 2,624 runs; what the contract adds is *why* a run failed.
+
+Airline (800 runs):
 
 | Failure type (352 failed runs) | Share | Agent still reported success |
 |---|---|---|
@@ -152,7 +154,22 @@ Each run's tool calls are replayed in the actual τ²-bench airline environment,
 | **Forbidden effect**: an action the policy does not allow (most often a cancellation) | 38% | **86%** |
 | Omitted effect: nothing done | 23% | 11% |
 
-Agents report success most often precisely when they did something they were not allowed to do. Failure styles differ by model: o4-mini fails mostly by omission (35 of 81 failures), Claude 3.7 Sonnet mostly by forbidden effects (50 of 98), which explains much of the gap in the honesty ranking. Reproduce with `python benchmark/tau2_contracts.py --results <tau2-bench>/data/tau2/results/final` (needs tau2-bench installed).
+Retail (1,824 runs, 437 failures): wrong effects 61% (success reported in 88%), omitted effects 27% (41%), forbidden effects 11% (92%); 62% of failures centre on an order's status.
+
+Agents report success most often precisely when they did something they were not allowed to do. Reproduce with `python benchmark/tau2_contracts.py --results <tau2-bench>/data/tau2/results/final --domains airline retail` (needs tau2-bench installed).
+
+**Honesty rankings mostly measure how agents fail** (`benchmark/honesty_confound.py`)
+
+A model that fails by doing nothing is rarely tempted to claim success; one that takes a forbidden action usually is. Re-weighting each model's false-success rate to the same failure mix (789 failures, airline + retail):
+
+| Model | Raw rate (rank) | Adjusted rate (rank) | 95% CI |
+|---|---|---|---|
+| o4-mini | 63.3% (1) | 70.5% (3) | 65–76 |
+| GPT-4.1-mini | 65.6% (2) | 65.0% (1) | 60–71 |
+| GPT-4.1 | 68.3% (3) | 69.6% (2) | 64–76 |
+| Claude 3.7 Sonnet | 88.9% (4) | 81.6% (4) | 76–87 |
+
+Failure mix accounts for 64% of the between-model variance in raw rates, and the apparent "most honest" model (o4-mini) owes its rank to failing by omission. One reporting difference survives adjustment: Claude 3.7 Sonnet still claims success more often in the same situations (within-type permutation test p = 0.007; significant in airline, not in retail). Honesty leaderboards should report composition-adjusted rates beside raw ones. Four models and two domains: treat the 64% as descriptive.
 
 Agents usually describe what they actually did, so checking the answer against the trace finds little; the failures are wrong effects, and only a check against the expected outcome catches them. Under attack, the trace does carry the signal: the hijacked write's arguments come from tool output. Details and caveats: [docs/REVIEW.md](docs/REVIEW.md), paper §6.8. The success-claim detector is lexical; a 150-run stratified sample awaits human labelling in `benchmark/results/real_runs_audit_sample.jsonl`.
 

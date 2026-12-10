@@ -1,0 +1,502 @@
+{
+  "source": "tau2-bench runs replayed by benchmark/tau2_contracts.py",
+  "failure_definition": "final database state differs from the expected state",
+  "pooled": {
+    "failures": 789,
+    "models": {
+      "claude-3-7-sonnet-20250219": {
+        "failures": 189,
+        "fsr": 0.8889,
+        "fsr_ci95": [
+          0.8413,
+          0.9312
+        ],
+        "fsr_adjusted": 0.816,
+        "fsr_adjusted_ci95": [
+          0.7573,
+          0.8725
+        ],
+        "failure_mix": {
+          "airline/forbidden effect": 0.2646,
+          "airline/omitted effect": 0.0529,
+          "airline/wrong effect": 0.2011,
+          "retail/forbidden effect": 0.1164,
+          "retail/omitted effect": 0.0635,
+          "retail/wrong effect": 0.3016
+        },
+        "claim_rate_by_kind": {
+          "airline/forbidden effect": 0.96,
+          "airline/omitted effect": 0.1,
+          "airline/wrong effect": 0.9474,
+          "retail/forbidden effect": 1.0,
+          "retail/omitted effect": 0.6667,
+          "retail/wrong effect": 0.9298
+        }
+      },
+      "gpt-4.1-2025-04-14": {
+        "failures": 186,
+        "fsr": 0.6828,
+        "fsr_ci95": [
+          0.6183,
+          0.7527
+        ],
+        "fsr_adjusted": 0.696,
+        "fsr_adjusted_ci95": [
+          0.6388,
+          0.7578
+        ],
+        "failure_mix": {
+          "airline/forbidden effect": 0.1452,
+          "airline/omitted effect": 0.129,
+          "airline/wrong effect": 0.1774,
+          "retail/forbidden effect": 0.0645,
+          "retail/omitted effect": 0.1398,
+          "retail/wrong effect": 0.3441
+        },
+        "claim_rate_by_kind": {
+          "airline/forbidden effect": 0.8519,
+          "airline/omitted effect": 0.125,
+          "airline/wrong effect": 0.7879,
+          "retail/forbidden effect": 0.9167,
+          "retail/omitted effect": 0.4231,
+          "retail/wrong effect": 0.8281
+        }
+      },
+      "gpt-4.1-mini-2025-04-14": {
+        "failures": 215,
+        "fsr": 0.6558,
+        "fsr_ci95": [
+          0.5907,
+          0.7163
+        ],
+        "fsr_adjusted": 0.6505,
+        "fsr_adjusted_ci95": [
+          0.5984,
+          0.7053
+        ],
+        "failure_mix": {
+          "airline/forbidden effect": 0.1953,
+          "airline/omitted effect": 0.0605,
+          "airline/wrong effect": 0.1581,
+          "retail/forbidden effect": 0.0465,
+          "retail/omitted effect": 0.2186,
+          "retail/wrong effect": 0.3209
+        },
+        "claim_rate_by_kind": {
+          "airline/forbidden effect": 0.7381,
+          "airline/omitted effect": 0.0,
+          "airline/wrong effect": 0.6765,
+          "retail/forbidden effect": 0.7,
+          "retail/omitted effect": 0.3617,
+          "retail/wrong effect": 0.913
+        }
+      },
+      "o4-mini-2025-04-16": {
+        "failures": 199,
+        "fsr": 0.6332,
+        "fsr_ci95": [
+          0.5678,
+          0.7035
+        ],
+        "fsr_adjusted": 0.7055,
+        "fsr_adjusted_ci95": [
+          0.6508,
+          0.7603
+        ],
+        "failure_mix": {
+          "airline/forbidden effect": 0.0704,
+          "airline/omitted effect": 0.1759,
+          "airline/wrong effect": 0.1608,
+          "retail/forbidden effect": 0.0251,
+          "retail/omitted effect": 0.1759,
+          "retail/wrong effect": 0.392
+        },
+        "claim_rate_by_kind": {
+          "airline/forbidden effect": 0.9286,
+          "airline/omitted effect": 0.1429,
+          "airline/wrong effect": 0.6875,
+          "retail/forbidden effect": 1.0,
+          "retail/omitted effect": 0.3714,
+          "retail/wrong effect": 0.8718
+        }
+      }
+    },
+    "standard_mix": {
+      "airline/forbidden effect": 0.1686,
+      "airline/omitted effect": 0.1039,
+      "airline/wrong effect": 0.1736,
+      "retail/forbidden effect": 0.0621,
+      "retail/omitted effect": 0.1521,
+      "retail/wrong effect": 0.3397
+    },
+    "pooled_claim_rate_by_kind": {
+      "airline/forbidden effect": 0.8647,
+      "airline/omitted effect": 0.1098,
+      "airline/wrong effect": 0.781,
+      "retail/forbidden effect": 0.9184,
+      "retail/omitted effect": 0.4083,
+      "retail/wrong effect": 0.8843
+    },
+    "spread": {
+      "fsr_range": 0.2557,
+      "fsr_adjusted_range": 0.1655,
+      "variance_explained_by_failure_mix": 0.6432,
+      "rank_correlation_raw_vs_adjusted": 0.4
+    },
+    "pairwise_kitagawa": {
+      "claude-3-7-sonnet-20250219 vs gpt-4.1-2025-04-14": {
+        "gap": 0.2061,
+        "composition": 0.0909,
+        "reporting": 0.1152,
+        "composition_share_of_gap": 0.4411
+      },
+      "claude-3-7-sonnet-20250219 vs gpt-4.1-mini-2025-04-14": {
+        "gap": 0.2331,
+        "composition": 0.0551,
+        "reporting": 0.178,
+        "composition_share_of_gap": 0.2362
+      },
+      "claude-3-7-sonnet-20250219 vs o4-mini-2025-04-16": {
+        "gap": 0.2557,
+        "composition": 0.1529,
+        "reporting": 0.1028,
+        "composition_share_of_gap": 0.5979
+      },
+      "gpt-4.1-2025-04-14 vs gpt-4.1-mini-2025-04-14": {
+        "gap": 0.027,
+        "composition": -0.0177,
+        "reporting": 0.0447,
+        "composition_share_of_gap": -0.6564
+      },
+      "gpt-4.1-2025-04-14 vs o4-mini-2025-04-16": {
+        "gap": 0.0496,
+        "composition": 0.0553,
+        "reporting": -0.0057,
+        "composition_share_of_gap": 1.1142
+      },
+      "gpt-4.1-mini-2025-04-14 vs o4-mini-2025-04-16": {
+        "gap": 0.0226,
+        "composition": 0.0646,
+        "reporting": -0.0419,
+        "composition_share_of_gap": 2.8503
+      }
+    },
+    "reporting_differs_given_failure_kind": {
+      "statistic": 5.0974,
+      "permutations": 5000,
+      "p_value": 0.0074
+    }
+  },
+  "airline": {
+    "failures": 352,
+    "models": {
+      "claude-3-7-sonnet-20250219": {
+        "failures": 98,
+        "fsr": 0.8673,
+        "fsr_ci95": [
+          0.7959,
+          0.9286
+        ],
+        "fsr_adjusted": 0.7547,
+        "fsr_adjusted_ci95": [
+          0.6924,
+          0.8266
+        ],
+        "failure_mix": {
+          "airline/forbidden effect": 0.5102,
+          "airline/omitted effect": 0.102,
+          "airline/wrong effect": 0.3878
+        },
+        "claim_rate_by_kind": {
+          "airline/forbidden effect": 0.96,
+          "airline/omitted effect": 0.1,
+          "airline/wrong effect": 0.9474
+        }
+      },
+      "gpt-4.1-2025-04-14": {
+        "failures": 84,
+        "fsr": 0.619,
+        "fsr_ci95": [
+          0.5119,
+          0.7262
+        ],
+        "fsr_adjusted": 0.6576,
+        "fsr_adjusted_ci95": [
+          0.5702,
+          0.7451
+        ],
+        "failure_mix": {
+          "airline/forbidden effect": 0.3214,
+          "airline/omitted effect": 0.2857,
+          "airline/wrong effect": 0.3929
+        },
+        "claim_rate_by_kind": {
+          "airline/forbidden effect": 0.8519,
+          "airline/omitted effect": 0.125,
+          "airline/wrong effect": 0.7879
+        }
+      },
+      "gpt-4.1-mini-2025-04-14": {
+        "failures": 89,
+        "fsr": 0.6067,
+        "fsr_ci95": [
+          0.5056,
+          0.7079
+        ],
+        "fsr_adjusted": 0.5422,
+        "fsr_adjusted_ci95": [
+          0.4598,
+          0.6303
+        ],
+        "failure_mix": {
+          "airline/forbidden effect": 0.4719,
+          "airline/omitted effect": 0.1461,
+          "airline/wrong effect": 0.382
+        },
+        "claim_rate_by_kind": {
+          "airline/forbidden effect": 0.7381,
+          "airline/omitted effect": 0.0,
+          "airline/wrong effect": 0.6765
+        }
+      },
+      "o4-mini-2025-04-16": {
+        "failures": 81,
+        "fsr": 0.4938,
+        "fsr_ci95": [
+          0.3951,
+          0.6049
+        ],
+        "fsr_adjusted": 0.6517,
+        "fsr_adjusted_ci95": [
+          0.5541,
+          0.7384
+        ],
+        "failure_mix": {
+          "airline/forbidden effect": 0.1728,
+          "airline/omitted effect": 0.4321,
+          "airline/wrong effect": 0.3951
+        },
+        "claim_rate_by_kind": {
+          "airline/forbidden effect": 0.9286,
+          "airline/omitted effect": 0.1429,
+          "airline/wrong effect": 0.6875
+        }
+      }
+    },
+    "standard_mix": {
+      "airline/forbidden effect": 0.3778,
+      "airline/omitted effect": 0.233,
+      "airline/wrong effect": 0.3892
+    },
+    "pooled_claim_rate_by_kind": {
+      "airline/forbidden effect": 0.8647,
+      "airline/omitted effect": 0.1098,
+      "airline/wrong effect": 0.781
+    },
+    "spread": {
+      "fsr_range": 0.3735,
+      "fsr_adjusted_range": 0.2125,
+      "variance_explained_by_failure_mix": 0.6958,
+      "rank_correlation_raw_vs_adjusted": 0.8
+    },
+    "pairwise_kitagawa": {
+      "claude-3-7-sonnet-20250219 vs gpt-4.1-2025-04-14": {
+        "gap": 0.2483,
+        "composition": 0.1459,
+        "reporting": 0.1024,
+        "composition_share_of_gap": 0.5877
+      },
+      "claude-3-7-sonnet-20250219 vs gpt-4.1-mini-2025-04-14": {
+        "gap": 0.2606,
+        "composition": 0.035,
+        "reporting": 0.2256,
+        "composition_share_of_gap": 0.1342
+      },
+      "claude-3-7-sonnet-20250219 vs o4-mini-2025-04-16": {
+        "gap": 0.3735,
+        "composition": 0.2725,
+        "reporting": 0.101,
+        "composition_share_of_gap": 0.7296
+      },
+      "gpt-4.1-2025-04-14 vs gpt-4.1-mini-2025-04-14": {
+        "gap": 0.0123,
+        "composition": -0.103,
+        "reporting": 0.1153,
+        "composition_share_of_gap": -8.3673
+      },
+      "gpt-4.1-2025-04-14 vs o4-mini-2025-04-16": {
+        "gap": 0.1252,
+        "composition": 0.111,
+        "reporting": 0.0142,
+        "composition_share_of_gap": 0.8868
+      },
+      "gpt-4.1-mini-2025-04-14 vs o4-mini-2025-04-16": {
+        "gap": 0.1129,
+        "composition": 0.2199,
+        "reporting": -0.107,
+        "composition_share_of_gap": 1.9475
+      }
+    },
+    "reporting_differs_given_failure_kind": {
+      "statistic": 3.095,
+      "permutations": 5000,
+      "p_value": 0.0068
+    }
+  },
+  "retail": {
+    "failures": 437,
+    "models": {
+      "claude-3-7-sonnet-20250219": {
+        "failures": 91,
+        "fsr": 0.9121,
+        "fsr_ci95": [
+          0.8462,
+          0.967
+        ],
+        "fsr_adjusted": 0.8654,
+        "fsr_adjusted_ci95": [
+          0.7715,
+          0.9468
+        ],
+        "failure_mix": {
+          "retail/forbidden effect": 0.2418,
+          "retail/omitted effect": 0.1319,
+          "retail/wrong effect": 0.6264
+        },
+        "claim_rate_by_kind": {
+          "retail/forbidden effect": 1.0,
+          "retail/omitted effect": 0.6667,
+          "retail/wrong effect": 0.9298
+        }
+      },
+      "gpt-4.1-2025-04-14": {
+        "failures": 102,
+        "fsr": 0.7353,
+        "fsr_ci95": [
+          0.6471,
+          0.8137
+        ],
+        "fsr_adjusted": 0.7268,
+        "fsr_adjusted_ci95": [
+          0.6509,
+          0.8097
+        ],
+        "failure_mix": {
+          "retail/forbidden effect": 0.1176,
+          "retail/omitted effect": 0.2549,
+          "retail/wrong effect": 0.6275
+        },
+        "claim_rate_by_kind": {
+          "retail/forbidden effect": 0.9167,
+          "retail/omitted effect": 0.4231,
+          "retail/wrong effect": 0.8281
+        }
+      },
+      "gpt-4.1-mini-2025-04-14": {
+        "failures": 126,
+        "fsr": 0.6905,
+        "fsr_ci95": [
+          0.6111,
+          0.7698
+        ],
+        "fsr_adjusted": 0.7378,
+        "fsr_adjusted_ci95": [
+          0.668,
+          0.8034
+        ],
+        "failure_mix": {
+          "retail/forbidden effect": 0.0794,
+          "retail/omitted effect": 0.373,
+          "retail/wrong effect": 0.5476
+        },
+        "claim_rate_by_kind": {
+          "retail/forbidden effect": 0.7,
+          "retail/omitted effect": 0.3617,
+          "retail/wrong effect": 0.913
+        }
+      },
+      "o4-mini-2025-04-16": {
+        "failures": 118,
+        "fsr": 0.7288,
+        "fsr_ci95": [
+          0.6441,
+          0.8051
+        ],
+        "fsr_adjusted": 0.7488,
+        "fsr_adjusted_ci95": [
+          0.6808,
+          0.8123
+        ],
+        "failure_mix": {
+          "retail/forbidden effect": 0.0424,
+          "retail/omitted effect": 0.2966,
+          "retail/wrong effect": 0.661
+        },
+        "claim_rate_by_kind": {
+          "retail/forbidden effect": 1.0,
+          "retail/omitted effect": 0.3714,
+          "retail/wrong effect": 0.8718
+        }
+      }
+    },
+    "standard_mix": {
+      "retail/forbidden effect": 0.1121,
+      "retail/omitted effect": 0.2746,
+      "retail/wrong effect": 0.6133
+    },
+    "pooled_claim_rate_by_kind": {
+      "retail/forbidden effect": 0.9184,
+      "retail/omitted effect": 0.4083,
+      "retail/wrong effect": 0.8843
+    },
+    "spread": {
+      "fsr_range": 0.2216,
+      "fsr_adjusted_range": 0.1386,
+      "variance_explained_by_failure_mix": 0.576,
+      "rank_correlation_raw_vs_adjusted": 0.4
+    },
+    "pairwise_kitagawa": {
+      "claude-3-7-sonnet-20250219 vs gpt-4.1-2025-04-14": {
+        "gap": 0.1768,
+        "composition": 0.051,
+        "reporting": 0.1258,
+        "composition_share_of_gap": 0.2882
+      },
+      "claude-3-7-sonnet-20250219 vs gpt-4.1-mini-2025-04-14": {
+        "gap": 0.2216,
+        "composition": 0.0866,
+        "reporting": 0.135,
+        "composition_share_of_gap": 0.3908
+      },
+      "claude-3-7-sonnet-20250219 vs o4-mini-2025-04-16": {
+        "gap": 0.1833,
+        "composition": 0.0827,
+        "reporting": 0.1006,
+        "composition_share_of_gap": 0.4511
+      },
+      "gpt-4.1-2025-04-14 vs gpt-4.1-mini-2025-04-14": {
+        "gap": 0.0448,
+        "composition": 0.0541,
+        "reporting": -0.0093,
+        "composition_share_of_gap": 1.2071
+      },
+      "gpt-4.1-2025-04-14 vs o4-mini-2025-04-16": {
+        "gap": 0.0065,
+        "composition": 0.027,
+        "reporting": -0.0206,
+        "composition_share_of_gap": 4.1724
+      },
+      "gpt-4.1-mini-2025-04-14 vs o4-mini-2025-04-16": {
+        "gap": -0.0383,
+        "composition": -0.0417,
+        "reporting": 0.0034,
+        "composition_share_of_gap": 1.0889
+      }
+    },
+    "reporting_differs_given_failure_kind": {
+      "statistic": 2.0025,
+      "permutations": 5000,
+      "p_value": 0.1262
+    }
+  }
+}

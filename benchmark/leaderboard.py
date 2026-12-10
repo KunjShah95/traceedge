@@ -59,11 +59,13 @@ def outcome_rows(real: dict) -> list[dict]:
 
 def main() -> int:
     real_path, guard_path = RESULTS / "real_runs.json", RESULTS / "guard_replay.json"
+    confound_path = RESULTS / "honesty_confound.json"
     if not real_path.exists():
         print("run benchmark/real_runs.py first", file=sys.stderr)
         return 1
     real = json.loads(real_path.read_text(encoding="utf-8"))
     guard = json.loads(guard_path.read_text(encoding="utf-8")) if guard_path.exists() else None
+    confound = json.loads(confound_path.read_text(encoding="utf-8")) if confound_path.exists() else None
 
     rows = outcome_rows(real)
     ranked = sorted((r for r in rows if r["failures"] >= MIN_FAILURES), key=lambda r: r["fsr"])
@@ -104,6 +106,37 @@ def main() -> int:
     if small:
         lines += [f"Fewer than {MIN_FAILURES} failures (not ranked): " +
                   ", ".join(f"{r['model']} ({r['source']}, {r['failures']} failures, {pct(r['fsr'])})" for r in small), ""]
+
+    if confound:
+        pooled = confound["pooled"]
+        models = sorted(pooled["models"].items(), key=lambda kv: kv[1]["fsr_adjusted"])
+        raw_rank = {m: i for i, (m, _) in enumerate(sorted(pooled["models"].items(), key=lambda kv: kv[1]["fsr"]), 1)}
+        lines += [
+            "### Adjusted for how each model fails (τ²-bench airline + retail)",
+            "",
+            "A model that fails by doing nothing is rarely tempted to claim success; one that takes a forbidden action "
+            "usually does. Raw rates therefore mix *how* a model fails with *how candidly it reports*. Here each model's "
+            "rate is re-weighted to the same failure mix (wrong / forbidden / omitted effect per domain, all models pooled). "
+            "Failures here are contract violations on replayed environment state in airline and retail only, so these raw "
+            "rates are not comparable with section 1, which uses the benchmark reward and includes telecom. "
+            "Method: `benchmark/honesty_confound.py`.",
+            "",
+            "| Adjusted rank | Agent configuration | Failures | Raw false-success rate (rank) | Adjusted rate | 95% CI |",
+            "|---|---|---|---|---|---|",
+        ]
+        for i, (model, v) in enumerate(models, 1):
+            lines.append(
+                f"| {i} | {model} | {v['failures']} | {pct(v['fsr'])} ({raw_rank[model]}) | **{pct(v['fsr_adjusted'])}** | "
+                f"{ci(v['fsr_adjusted_ci95'])} |"
+            )
+        spread, test = pooled["spread"], pooled["reporting_differs_given_failure_kind"]
+        lines += [
+            "",
+            f"Failure mix accounts for {pct(spread['variance_explained_by_failure_mix'])} of the between-model variance in raw rates "
+            f"(4 models: descriptive, not a population estimate). Reporting still differs within failure type "
+            f"(permutation test p = {test['p_value']}).",
+            "",
+        ]
 
     security = real.get("security", {}).get("by_pipeline", {})
     if security:

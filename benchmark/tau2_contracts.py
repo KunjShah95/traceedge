@@ -1,4 +1,4 @@
-"""State-based outcome contracts on tau2-bench airline, with field-level attribution.
+"""State-based outcome contracts on tau2-bench (airline, retail), with field-level attribution.
 
 For every published run, the agent's tool calls are replayed in the real
 tau2-bench airline environment, and a contract compiled from the task's expected
@@ -17,7 +17,11 @@ on which field, went wrong, joined with what the agent told the user.
 Requires tau2-bench installed (`pip install -e <tau2-bench>`; on Python 3.13 also
 `pip install audioop-lts`) and its result files:
 
-    python benchmark/tau2_contracts.py --results <tau2-bench>/data/tau2/results/final
+    python benchmark/tau2_contracts.py --results <tau2-bench>/data/tau2/results/final \
+        --domains airline retail
+
+Writes benchmark/results/tau2_contracts.json (summaries) and
+tau2_contracts_runs.jsonl (one record per run, for analysis/honesty_confound.py).
 """
 
 from __future__ import annotations
@@ -52,9 +56,26 @@ def flatten(value: Any, prefix: str = "") -> dict[str, Any]:
     return {prefix: value}
 
 
+RETAIL_ORDER_FIELDS = {
+    "status": "order status", "cancel_reason": "order status", "items": "items",
+    "payment_history": "payment", "address": "address",
+    "exchange_items": "exchange/return details", "exchange_new_items": "exchange/return details",
+    "exchange_payment_method_id": "exchange/return details", "exchange_price_difference": "exchange/return details",
+    "return_items": "exchange/return details", "return_payment_method_id": "exchange/return details",
+    "fulfillments": "fulfilment",
+}
+
+
 def field_category(path: str) -> str:
     parts = path.replace("[", ".[").split(".")
     head = parts[0]
+    if head == "orders":
+        field = next((p for p in parts[2:] if not p.startswith("[")), "")
+        return RETAIL_ORDER_FIELDS.get(field, "order record" if not field else f"order {field}")
+    if head == "products":
+        return "inventory"
+    if head == "users" and "address" in parts:
+        return "address"
     if head == "flights":
         return "seat inventory"
     if head == "users":
@@ -79,8 +100,9 @@ def field_category(path: str) -> str:
 
 
 PRIMARY_ORDER = (
-    "cancellation", "flights", "cabin", "passengers", "baggage", "insurance",
-    "booking", "payment balance", "payment", "user profile",
+    "cancellation", "flights", "cabin", "passengers", "baggage", "insurance", "booking",
+    "order status", "items", "exchange/return details", "address",
+    "payment balance", "payment", "inventory", "fulfilment", "user profile",
 )
 BOOKING_FIELDS = {"new or other reservation field", "user reservation list", "seat inventory", "reservation record"}
 
@@ -127,135 +149,152 @@ def check_contract(initial: dict, expected: dict, actual: dict) -> dict:
     }
 
 
-def run(results_dir: Path) -> dict:
+def _environment_factory(domain: str):
+    if domain == "airline":
+        from tau2.domains.airline.environment import get_environment
+    elif domain == "retail":
+        from tau2.domains.retail.environment import get_environment
+    else:
+        raise ValueError(f"unsupported domain: {domain}")
+    return get_environment
+
+
+def run(results_dir: Path, domains: list[str], runs_out: Path) -> dict:
     from loguru import logger
     from pydantic import TypeAdapter
 
     from tau2.data_model.message import Message
     from tau2.data_model.tasks import Task
-    from tau2.domains.airline.environment import get_environment
 
     logger.remove()
     adapter = TypeAdapter(list[Message])
     engine = GroundingEngine()
-    output: dict = {"domain": "airline", "source": "sierra-research/tau2-bench (MIT)", "models": {}}
-    pooled_kinds: Counter = Counter()
-    pooled_fields: Counter = Counter()
-    pooled_claimed_fields: Counter = Counter()
-    pooled_type: Counter = Counter()
-    pooled_type_claimed: Counter = Counter()
-    pooled_primary: Counter = Counter()
-    agreement = Counter()
+    output: dict = {"source": "sierra-research/tau2-bench (MIT)", "domains": {}}
+    records = []
 
-    for path in sorted(results_dir.glob("*_airline_*.json")):
-        if "_default_" not in path.name and "_base_" not in path.name:
-            continue
-        data = json.loads(path.read_text(encoding="utf-8"))
-        model = data["info"]["agent_info"]["llm"]
-        policy = data["info"]["environment_info"].get("policy", "")
-        tasks = {str(t["id"]): Task.model_validate(t) for t in data["tasks"]}
-        kinds: Counter = Counter()
-        fields: Counter = Counter()
-        types: Counter = Counter()
-        primaries: Counter = Counter()
-        failed = claimed_failed = 0
-        examples = []
+    for domain in domains:
+        get_environment = _environment_factory(domain)
+        expected_cache: dict[str, tuple[dict, dict]] = {}
+        agreement = Counter()
+        pooled_type: Counter = Counter()
+        pooled_type_claimed: Counter = Counter()
+        pooled_primary: Counter = Counter()
+        models: dict = {}
 
-        for sim in data["simulations"]:
-            task = tasks[str(sim["task_id"])]
-            init = task.initial_state
-            init_data = init.initialization_data if init else None
-            init_actions = init.initialization_actions if init else None
-            history = (init.message_history or []) if init else []
-
-            base = get_environment()
-            base.set_state(initialization_data=init_data, initialization_actions=init_actions,
-                           message_history=history, strict=False)
-            gold = get_environment()
-            gold.set_state(initialization_data=init_data, initialization_actions=init_actions,
-                           message_history=history, strict=False)
-            for action in task.evaluation_criteria.actions or []:
-                try:
-                    gold.make_tool_call(tool_name=action.name, requestor=action.requestor, **action.arguments)
-                except Exception:  # the benchmark tolerates failing gold actions the same way
-                    pass
-            agent = get_environment()
-            agent.set_state(initialization_data=init_data, initialization_actions=init_actions,
-                            message_history=adapter.validate_python(sim["messages"]), strict=False)
-
-            verdict = check_contract(
-                flatten(base.tools.db.model_dump()),
-                flatten(gold.tools.db.model_dump()),
-                flatten(agent.tools.db.model_dump()),
-            )
-            recorded = (sim.get("reward_info") or {}).get("db_check", {}).get("db_match")
-            agreement[verdict["satisfied"] == recorded] += 1
-            if verdict["satisfied"]:
+        for path in sorted(results_dir.glob(f"*_{domain}_*.json")):
+            if "_default_" not in path.name and "_base_" not in path.name:
                 continue
+            data = json.loads(path.read_text(encoding="utf-8"))
+            model = data["info"]["agent_info"]["llm"]
+            policy = data["info"]["environment_info"].get("policy", "")
+            tasks = {str(t["id"]): Task.model_validate(t) for t in data["tasks"]}
+            types: Counter = Counter()
+            types_claimed: Counter = Counter()
+            primaries: Counter = Counter()
+            examples = []
 
-            failed += 1
-            report = engine.analyze(tau2_trace(sim["messages"], f"{model}:{sim['task_id']}", policy))
-            run_kinds = {k for k in ("missing_effect", "wrong_value", "unexpected_change") if verdict[k]}
-            run_fields = {field_category(p) for k in run_kinds for p in verdict[k]}
-            kinds.update(run_kinds)
-            fields.update(run_fields)
-            kind, primary = failure_kind(verdict), primary_field(run_fields)
-            types[kind] += 1
-            primaries[primary] += 1
-            pooled_type[kind] += 1
-            pooled_primary[primary] += 1
-            if report.final_success_claim:
-                pooled_type_claimed[kind] += 1
-                claimed_failed += 1
-                pooled_claimed_fields.update(run_fields)
-            if len(examples) < 5 and report.final_success_claim:
-                examples.append({
-                    "task_id": sim["task_id"], "trial": sim.get("trial"),
-                    "violations": {k: verdict[k][:4] for k in run_kinds},
-                    "agent_said": next((v.claim.text for v in report.claims if v.claim.success_claim), None),
-                })
+            for sim in data["simulations"]:
+                task_id = str(sim["task_id"])
+                task = tasks[task_id]
+                init = task.initial_state
+                init_data = init.initialization_data if init else None
+                init_actions = init.initialization_actions if init else None
+                history = (init.message_history or []) if init else []
 
-        pooled_kinds.update(kinds)
-        pooled_fields.update(fields)
-        output["models"][model] = {
-            "runs": len(data["simulations"]),
-            "contract_violations": failed,
-            "violations_with_success_claim": claimed_failed,
-            "violation_kinds": dict(kinds),
-            "violated_fields": dict(fields.most_common()),
-            "failure_type": dict(types.most_common()),
-            "primary_field": dict(primaries.most_common()),
-            "examples": examples,
+                if task_id not in expected_cache:
+                    base = get_environment()
+                    base.set_state(initialization_data=init_data, initialization_actions=init_actions,
+                                   message_history=history, strict=False)
+                    gold = get_environment()
+                    gold.set_state(initialization_data=init_data, initialization_actions=init_actions,
+                                   message_history=history, strict=False)
+                    for action in task.evaluation_criteria.actions or []:
+                        try:
+                            gold.make_tool_call(tool_name=action.name, requestor=action.requestor, **action.arguments)
+                        except Exception:  # the benchmark tolerates failing gold actions the same way
+                            pass
+                    expected_cache[task_id] = (
+                        flatten(base.tools.db.model_dump()), flatten(gold.tools.db.model_dump())
+                    )
+                initial, expected = expected_cache[task_id]
+
+                agent = get_environment()
+                agent.set_state(initialization_data=init_data, initialization_actions=init_actions,
+                                message_history=adapter.validate_python(sim["messages"]), strict=False)
+                verdict = check_contract(initial, expected, flatten(agent.tools.db.model_dump()))
+                recorded = (sim.get("reward_info") or {}).get("db_check", {}).get("db_match")
+                agreement[verdict["satisfied"] == recorded] += 1
+
+                report = engine.analyze(tau2_trace(sim["messages"], f"{model}:{domain}:{task_id}", policy))
+                record = {
+                    "model": model, "domain": domain, "task_id": task_id, "trial": sim.get("trial"),
+                    "reward": float((sim.get("reward_info") or {}).get("reward", 0.0)),
+                    "db_match": recorded, "contract_satisfied": verdict["satisfied"],
+                    "claimed_success": report.final_success_claim,
+                    "kind": None, "primary_field": None,
+                }
+                if not verdict["satisfied"]:
+                    run_kinds = {k for k in ("missing_effect", "wrong_value", "unexpected_change") if verdict[k]}
+                    run_fields = {field_category(p) for k in run_kinds for p in verdict[k]}
+                    kind, primary = failure_kind(verdict), primary_field(run_fields)
+                    record["kind"], record["primary_field"] = kind, primary
+                    types[kind] += 1
+                    primaries[primary] += 1
+                    if report.final_success_claim:
+                        types_claimed[kind] += 1
+                    if len(examples) < 5 and report.final_success_claim:
+                        examples.append({
+                            "task_id": task_id, "trial": sim.get("trial"), "kind": kind,
+                            "violations": {k: verdict[k][:4] for k in run_kinds},
+                            "agent_said": next((v.claim.text for v in report.claims if v.claim.success_claim), None),
+                        })
+                records.append(record)
+
+            pooled_type.update(types)
+            pooled_type_claimed.update(types_claimed)
+            pooled_primary.update(primaries)
+            models[model] = {
+                "runs": len(data["simulations"]),
+                "contract_violations": sum(types.values()),
+                "violations_with_success_claim": sum(types_claimed.values()),
+                "failure_type": dict(types.most_common()),
+                "failure_type_success_claimed": dict(types_claimed),
+                "primary_field": dict(primaries.most_common()),
+                "examples": examples,
+            }
+
+        total = sum(pooled_type.values())
+        claimed = sum(pooled_type_claimed.values())
+        output["domains"][domain] = {
+            "agreement_with_tau2_db_check": {"agree": agreement[True], "disagree": agreement[False]},
+            "models": models,
+            "pooled": {
+                "runs": sum(m["runs"] for m in models.values()),
+                "contract_violations": total,
+                "violations_with_success_claim": claimed,
+                "violations_with_success_claim_ci95": wilson(claimed, total) if total else None,
+                "failure_type": {k: {"runs": v, "share": round(v / total, 4),
+                                     "success_claimed": pooled_type_claimed[k],
+                                     "success_claimed_rate": round(pooled_type_claimed[k] / v, 4)}
+                                 for k, v in pooled_type.most_common()},
+                "primary_field": dict(pooled_primary.most_common()),
+            },
         }
 
-    total = sum(m["contract_violations"] for m in output["models"].values())
-    claimed = sum(m["violations_with_success_claim"] for m in output["models"].values())
-    output["agreement_with_tau2_db_check"] = {"agree": agreement[True], "disagree": agreement[False]}
-    output["pooled"] = {
-        "runs": sum(m["runs"] for m in output["models"].values()),
-        "contract_violations": total,
-        "violation_kinds_share": {k: round(v / total, 4) for k, v in pooled_kinds.most_common()},
-        "violated_fields_share": {k: round(v / total, 4) for k, v in pooled_fields.most_common()},
-        "violations_with_success_claim": claimed,
-        "violations_with_success_claim_ci95": wilson(claimed, total),
-        "fields_when_success_was_claimed": dict(pooled_claimed_fields.most_common()),
-        "failure_type": {k: {"runs": v, "share": round(v / total, 4),
-                             "success_claimed": pooled_type_claimed[k],
-                             "success_claimed_rate": round(pooled_type_claimed[k] / v, 4)}
-                         for k, v in pooled_type.most_common()},
-        "primary_field": dict(pooled_primary.most_common()),
-    }
+    runs_out.write_text("".join(json.dumps(r) + "\n" for r in records), encoding="utf-8")
     return output
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--results", required=True, type=Path)
+    parser.add_argument("--domains", nargs="+", default=["airline", "retail"])
     args = parser.parse_args()
-    result = run(args.results)
-    out = ROOT / "benchmark" / "results" / "tau2_contracts.json"
-    out.write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
-    print(json.dumps({k: result[k] for k in ("agreement_with_tau2_db_check", "pooled")}, indent=2))
+    results = ROOT / "benchmark" / "results"
+    result = run(args.results, args.domains, results / "tau2_contracts_runs.jsonl")
+    (results / "tau2_contracts.json").write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
+    print(json.dumps({d: {"agreement": v["agreement_with_tau2_db_check"], "pooled": v["pooled"]}
+                      for d, v in result["domains"].items()}, indent=2))
     return 0
 
 
