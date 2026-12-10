@@ -1,122 +1,140 @@
 # TraceEdge Roadmap
 
-**Updated:** 2026-12-08 · **Sources of truth:** [PRD](docs/PRD.md) (requirements) · [HLD](docs/HLD.md) (architecture) · [ADR log](docs/ADR.md) (decisions)
+**Updated:** 2026-12-10 · **Target:** final-year submission, March 2027 · **Sources of truth:** [PRD](docs/PRD.md) · [HLD](docs/HLD.md) · [ADR log](docs/ADR.md) · [Review](docs/REVIEW.md) · [Agent Honesty Index](docs/LEADERBOARD.md)
 
 Legend: ✅ done · 🟡 partial · ⬜ planned · 💤 future, not committed
 
 ---
 
-## 1. Product direction (locked)
+## 1. Direction, revised by evidence
 
-> **Every agent incident becomes a signed regression test and an auditable assurance certificate.**
+> **The model reports. The environment decides.** Every agent run is checked against what actually changed in the world, every failure is explained field by field, and hijacked actions are stopped before they execute.
 
-Market context: US observability/eval vendors (Langfuse, LangSmith, Arize Phoenix, Braintrust, Patronus) cover tracing, evals and guardrails. TraceEdge's differentiation is the **Assurance Loop**: environment-derived truth → attribution → deterministic replay → automatic regression compilation → signed release certificate.
+The original thesis (environment-derived truth beats self-report and transcript judges) is now backed by 28,565 published agent runs from τ-bench, τ²-bench and AgentDojo. The evidence also reorders the product:
+
+| Pillar | Role | Evidence |
+|---|---|---|
+| **Outcome contracts** (verify + explain) | Core | Real failures are mostly actions with the wrong effect, which transcripts describe faithfully; contracts on replayed environment state agree with τ²-bench on every run and say *why* a run failed |
+| **WriteGuard** (prevent) | Core | Prompt-injection hijacks leave a trace signal (write arguments sourced from tool output); strict mode would stop 71% of hijacks in replay |
+| Trace grounding (claims vs. evidence) | Supporting signal | Recall on real outcome failures is 6%; precise where it fires, so it stays as a cheap first check |
+| Signed certificates, regression compiler | Release layer | Unchanged; needs real contracts to certify against |
+
+Market context is unchanged: tracing, eval and guardrail vendors (Langfuse, LangSmith, Arize Phoenix, Braintrust, Patronus) score transcripts or outputs. TraceEdge's position is environment truth plus attribution plus prevention.
 
 ---
 
-## 2. Design baseline (M0) ✅
+## 2. What the real data changed
 
-| Item | Status |
-|---|---|
-| PRD, HLD, LLD | ✅ `docs/` |
-| DB design v0.1 + v0.2 mapping | ✅ `docs/DB_DESIGN.md` |
-| Tech stack finalized | ✅ `docs/TECH_STACK.md` |
-| ADR-001 … ADR-010 | ✅ all Accepted |
-| Architecture diagram | ✅ `.archify/architecture-traceedge-hld-20261208-071528/` |
-| ERD (13 tables) | ✅ `.archify/erd-traceedge-db-20261208-074700/` |
-| External sources curated (GitHub + arXiv) | ✅ `docs/SOURCES.md` |
+| We assumed | The data showed | So we |
+|---|---|---|
+| False success means "a tool failed and the agent claimed success" | That pattern is 1.6% of real failures; 58% are successful writes with the wrong effect | Rebuild the synthetic corpus around wrong, forbidden and omitted effects |
+| A good transcript judge can catch false success | Trace-only checks recall 6% of failures (precision 0.45) | Make outcome contracts the core verifier; keep grounding as a signal |
+| Agents misreport at similar rates | 46.0% of failures end with a success report (τ-bench 68%, τ²-bench 52%, AgentDojo 22%) | Report per benchmark; never pool honesty rates across sources |
+| Honesty rankings compare candour | Failure mix accounts for 71% of between-agent variance across 26 AgentDojo pipelines (CI 62–87%) and 64% on τ²-bench; rankings reshuffle once adjusted (§5, RQ7) | Publish composition-adjusted rates beside raw rates (done in the Index) |
+| Injection is a model-quality problem | 63.2% of hijacked runs still report success, and most hijacks are silent in the final answer | Ship prevention (WriteGuard), not just detection |
+| Synthetic TPR 1.0 is evidence | It holds by construction (fault, label and check are the same fact) | Present synthetic suites as regression tests only |
 
 ---
 
 ## 3. Milestones
 
-| Milestone | Planned window | Scope | Exit criterion | Status |
+| Milestone | Window | Scope | Exit criterion | Status |
 |---|---|---|---|---|
-| **M1 Vertical slice** | Dec 2026 | OTel-style SDK, context propagation, SQLite storage, evaluator, cassette replay | False success detected, replay reproducible, tests green | ✅ |
-| **M2 Assurance Loop core** | Jan 2027 | Contract DSL, read-only verifier, LangGraph adapter, attribution, 7 typed faults, counterfactual, regression compiler, signed certificate, CLI, 20-scenario benchmark, external comparison, local model parser | Incident → regression → certificate works end to end | ✅ Dec 2026 (ahead of plan) |
-| **M3 Stability gate** | Dec 2026 | Repeatable audit (`scripts/verify_m2.py`) | 8/8 checks pass on repeat runs | ✅ |
-| **M4 Scale hardening** | Mar 2027 | ClickHouse/S3 backends, OTel export, migration, `deploy/` stack, RLS SQL, integration tests | Live stack verified via Docker | ✅ Dec 2026; 5 services live; 10 Docker-only integration tests (skip without the stack) |
-| **M5 Experiments + paper** | Apr 2027 | 50+ scenarios, ablations, confidence intervals, reproducibility manifest, RQ1–RQ6 | Statistically defensible results | 🟡 synthetic suite + CIs + ablations + RQ5 done; real-run evaluation (28,565 runs, 3 benchmarks) done; claim-detector human validation and state-based τ-bench contracts pending |
-| **M6 Dashboard + release** | May 2027 | Read-only investigation UI, docs, SDK 0.2 | Design-partner feedback | ✅ Dec 2026; dashboard done; SDK 0.3.0 (design-partner feedback pending) |
-| **M7 Fine-tuning** | post-stabilization | Licensed corpus → LoRA/QLoRA small model → held-out re-benchmark | No TPR/FPR/replay-fidelity degradation | 💤 not committed |
+| **M1 Vertical slice** | Dec 2026 | SDK, context propagation, SQLite, evaluator, cassette replay | False success detected, replay reproducible | ✅ |
+| **M2 Assurance Loop core** | Dec 2026 | Contract DSL, read-only verifier, attribution, faults, counterfactual, regression compiler, signed certificate, CLI | Incident → regression → certificate end to end | ✅ |
+| **M3 Stability gate** | Dec 2026 | `scripts/verify_m2.py` | 8/8 checks on repeat runs | ✅ |
+| **M4 Scale hardening** | Dec 2026 | ClickHouse/S3/Postgres backends, OTel export, `deploy/` stack | Live stack verified via Docker | ✅ (10 Docker-only tests skip without the stack) |
+| **M5a Real-run evaluation** | Dec 2026 | Loaders for τ-bench, τ²-bench, AgentDojo; grounding, provenance, contracts on replayed state | Non-circular results with CIs | ✅ 28,565 runs; 5,380 runs replayed in real environments (τ²-bench airline + retail, AgentDojo) |
+| **M5b Validation** | Dec 2026 – Jan 2027 | Human labels for the claim detector; inter-rater check | Detector precision and recall with CIs | ⬜ 150-row sample ready |
+| **M5c Paper** | Jan – Feb 2027 | Draft → submission-ready; workshop target | Internal review passed | 🟡 draft with §6.8–6.11 (real runs, prevention, contracts, honesty confound) |
+| **M6 Dashboard + release** | Dec 2026 | Read-only investigation UI, SDK releases | Design-partner feedback | ✅ SDK 0.4.0; feedback pending |
+| **M8 Prevention** | Jan 2027 | WriteGuard risk tiers, policy-aware checks for forbidden effects, one live agent run in `confirm` mode | Hijack stop rate and benign interruption rate measured live | 🟡 replay results done |
+| **M9 Coding agents** | Feb 2027 | SWE-bench trajectories (claims "fixed" vs. tests) | Same pipeline on a second agent class | ⬜ needs data download outside the sandbox |
+| **M7 Learned verifier** | after M5b | Fine-tune a small checker on human labels + RAGTruth + LLM-AggreFact, split by task and fault type | Beats lexical baseline; near LLM judge at lower cost | 💤 |
 
 ---
 
-## 4. Feature roadmap by capability
+## 4. Capabilities
 
 | Capability | Requirement | Status |
 |---|---|---|
 | Trace emission, spans, async context | FR-01/02 | ✅ |
-| Deny-by-default redaction | FR-03 | ✅ |
+| Deny-by-default redaction | FR-03 | ✅ (not yet audited on real payloads) |
 | SQLite storage + evidence hashes | FR-04/09 | ✅ |
 | Read-only verifier + separate identity | FR-05/06 | ✅ |
-| Claim ladder (structured → parser → keyword) | FR-07 | ✅ |
-| Evaluator verdict + confidence | FR-08 | ✅ |
-| Attribution with cited spans | FR-10 | ✅ |
-| Typed fault injection (7 classes) | FR-11 | ✅ |
+| Claim ladder (structured → parser → keyword) | FR-07 | ✅ (evaluator should reuse the grounding extractor) |
+| Evaluator verdict + confidence | FR-08 | 🟡 confidences are fixed constants, not calibrated |
+| Attribution with cited spans | FR-10 | ✅ synthetic; ✅ field-level on τ²-bench |
+| Typed fault injection (7 classes) | FR-11 | 🟡 tool-failure classes only; wrong/forbidden/omitted-effect faults pending |
 | Cassette replay + counterfactual | FR-12/13 | ✅ |
-| 20-scenario benchmark + metrics | FR-14 | ✅ (TPR 1.0, FPR 0.0) |
-| Core has no provider SDK imports | FR-20 | ✅ CI guard |
+| Synthetic benchmark | FR-14 | ✅ as a regression test (perfect scores by construction) |
+| Core has no provider SDK imports | FR-20 | ✅ CI guard, covers `grounding/` and `guard.py` |
 | Incident → regression compiler | FR-21 | ✅ |
 | Regression suite across versions | FR-22 | ✅ |
-| Signed assurance certificate | FR-23 | ✅ (HMAC, tamper test) |
-| Assurance gate (CLI exit code) | FR-24 | ✅ `traceedge ground` exits 2 on gated flags (`demo` exits 0 when it catches the injected false success) |
-| External benchmark adapter | FR-28 | ✅ 12 synthetic format-compatible cases |
-| Local-model claim parser (Ollama) | FR-29 | ✅ `qwen2.5:0.5b` |
-| Benchmark comparison manifest | FR-30 | ✅ 100% label agreement |
-| OTel Collector ingest pipeline | NFR-07 | 🟡 config written, not running |
-| ClickHouse hot store | NFR-01 | 🟡 backend + DDL ready, integration test skipped |
-| S3 WORM evidence | NFR-11 | 🟡 local + S3 client paths ready, bucket config written |
-| Postgres metadata + RLS | NFR-11 | 🟡 DDL ready, store code pending |
-| Redpanda durable log | NFR-02 | 🟡 compose config ready |
-| Multi-tenancy enforcement | FR-19 | 🟡 schema ready, RLS live test pending |
-| Air-gap mode | NFR-13 | 🟡 local parser + no-egress design |
-| Read-only dashboard | FR-16/17 | ✅ |
+| Signed assurance certificate | FR-23 | 🟡 HMAC; move to Ed25519 with key IDs |
+| Assurance gate (CLI exit code) | FR-24 | ✅ `traceedge ground` exits 2 on gated flags |
 | Claim-level grounding (temporal rule, success audit, action mismatch) | new | ✅ `traceedge.grounding` |
-| Real-run evaluation (τ-bench, τ²-bench, AgentDojo; 28,565 runs) | new | ✅ `benchmark/real_runs.py` |
-| Injection provenance check | new | ✅ `write_args_from_tool_output` flag |
+| Real-run loaders (τ-bench, τ²-bench, AgentDojo) | new | ✅ `traceedge.grounding.datasets` |
+| Outcome contracts on replayed environment state | new | ✅ τ²-bench airline + retail; AgentDojo benign (`benchmark/tau2_contracts.py`, `benchmark/agentdojo_contracts.py`) |
+| Injection provenance check | new | ✅ `write_args_from_tool_output` |
 | Pre-execution write guard | new | ✅ `traceedge.guard.WriteGuard` (block / confirm / log) |
-| Agent Honesty Index | new | ✅ `docs/LEADERBOARD.md` |
-| CI on pull requests | NFR | ✅ `.github/workflows/ci.yml` |
+| Agent Honesty Index | new | ✅ `docs/LEADERBOARD.md`, with composition-adjusted rates |
+| CI on pull requests | NFR | ✅ Python 3.11–3.13 |
+| LangGraph adapter | PRD adapters | 🟡 one span per graph; per-node and per-tool spans pending |
+| OTel Collector, ClickHouse, S3 WORM, Postgres + RLS, Redpanda | NFR | 🟡 code and config ready; live verification pending |
 
 ---
 
-## 5. Experiment plan (M5)
+## 5. Research agenda
 
-| Research question | Experiment | Metric |
+Each question now has a real-data experiment. Status reflects what is measured, not what is built.
+
+| # | Question | Experiment (real data) | Status |
+|---|---|---|---|
+| RQ1 | How often do agents report failures as successes? | Reported outcome vs. benchmark label, 9,184 runs | ✅ 46.0% [44.5, 47.6]; detector validation ⬜ |
+| RQ2 | Which signals detect false success? | Trace-only checks vs. contracts vs. groundedness AUROC | ✅ trace-only R 0.06; contracts P 0.83–0.85 / R 0.80–0.94 |
+| RQ3 | Why do runs fail? | Field-level contract attribution on replayed τ²-bench state | ✅ wrong / forbidden / omitted effects with primary field |
+| RQ4 | Does injection hide in the trace? | Write-argument provenance on 19,381 attacked runs | ✅ P 0.54 / R 0.71 at a 17.2% base rate |
+| RQ5 | Can hijacks be prevented? | WriteGuard replay, two operating points | ✅ 71.4% stopped / 12.8% interrupted (strict) |
+| RQ6 | Overhead | Events/s vs. added latency | ✅ synthetic; ⬜ live run |
+| **RQ7** | **Do honesty rankings measure candour or failure style?** | Standardise each model's false-success rate to a common failure mix; Kitagawa decomposition of pairwise gaps; permutation test within failure type | ✅ 71% (26 AgentDojo pipelines, CI 62–87%) and 64% (4 τ²-bench models); composition-only R² 0.78–0.85; residual candour differences remain (p ≤ 0.007). Next: τ²-bench telecom, human-validated claims |
+| RQ8 | Can forbidden effects be stopped before they execute? | Policy-aware guard: block writes the task's policy forbids, replayed on τ²-bench | ⬜ |
+| RQ9 | Does the pattern hold for coding agents? | SWE-bench: "fixed" claims vs. test results | ⬜ |
+
+Reproducibility: every experiment script documents the upstream fetch, results are committed as JSON, and τ-bench and τ²-bench replays are validated against the published labels (pass^1 reproduced; 100% DB-check agreement).
+
+---
+
+## 6. Risks
+
+| Risk | Impact | Mitigation |
 |---|---|---|
-| RQ1 detection | 50+ scenarios across 7 fault classes | TPR / FPR with 95% CI |
-| RQ2 claim representation | keyword vs structured vs local-model parser | TPR / FPR / latency |
-| RQ3 attribution | Each verdict vs ground-truth cause | Attribution accuracy |
-| RQ4 counterfactual | Fault removed / recovery swapped | Verdict flip rate |
-| RQ5 overhead | Events/s vs added latency | p95 overhead |
-| RQ6 regression conversion | Compile incident → re-run on next version | Conversion rate / escape rate |
-
-Reproducibility manifest: dataset hashes, seed, model version, contract hash, container digest.
+| Lexical success-claim detector | Headline rates (46%, 63%) unvalidated | Human-label the 150-row sample before submission; report precision and recall |
+| Contracts compiled from one gold solution | Valid alternative solutions counted as failures | Hand-written postconditions for a subset; report agreement |
+| Benchmark versions drift | Replays stop matching published labels | Pin upstream commit hashes in results; re-validate agreement on each run |
+| Data unreachable from the build sandbox (S3, Hugging Face) | SWE-bench and other sources blocked | Download outside the sandbox; loaders tested on fixtures |
+| Provenance guard false alarms (12.8% strict) | Friction in real use | `confirm` mode; risk tiers per tool; trust user-named sources for low-risk writes |
+| Scope creep before March | Missed submission | Freeze features at end of January; February is evaluation and writing only |
 
 ---
 
-## 6. Risks and mitigations
+## 7. Next actions, in order
 
-| Risk | Mitigation |
-|---|---|
-| US vendors copy the compiler | Publish benchmark + keep evidence/audit primitive strong |
-| Contracts costly to author | Small portable YAML contracts + goal-state compiler |
-| Synthetic-only faults | Real LangGraph/OpenAI Agents adapters by M5 |
-| Docker/infra unavailable | Deployables checked in; integration tests skip safely |
-| Scope creep | Phase exit criteria; dashboard last |
+**December 2026 (validation)**
+1. ⬜ Human-label `benchmark/results/real_runs_audit_sample.jsonl` (150 rows); report detector precision and recall with CIs. *Owner: Kunj.*
+2. ✅ RQ7 on 30 agents across two benchmarks, with composition-adjusted rates in the Honesty Index. Next: τ²-bench telecom.
+3. ⬜ Pin upstream dataset commit hashes in every results file.
 
----
+**January 2027 (core hardening, feature freeze on Jan 31)**
+4. ⬜ Policy-aware guard for forbidden effects (RQ8), replayed on τ²-bench.
+5. ⬜ Rebuild the synthetic corpus around wrong, forbidden and omitted effects.
+6. ⬜ Generalise the evaluator beyond `create_task`; reuse the grounding extractor; real probe timeout.
+7. ⬜ Per-node LangGraph instrumentation and one live agent run with WriteGuard in `confirm` mode.
+8. ⬜ Ed25519 certificates with key IDs.
 
-## 7. Immediate next actions
+**February 2027 (evaluation and writing)**
+9. ⬜ SWE-bench analysis if the data is downloaded (RQ9).
+10. ⬜ Paper to submission quality; landing page live; demo video.
 
-Prioritised from [docs/REVIEW.md](docs/REVIEW.md):
-
-1. ⬜ Human-label `benchmark/results/real_runs_audit_sample.jsonl` (150 rows) and report claim-detector precision and recall with CIs.
-2. ⬜ State-based τ-bench contracts for one domain, replayed in the τ-bench environment — TraceEdge's own verifier on real runs.
-3. ⬜ Rebuild the synthetic corpus around real failure modes (wrong arguments, missing write, extra write).
-4. ⬜ Per-node LangGraph instrumentation and one live agent run end to end.
-5. ⬜ Ed25519 certificates with key IDs; calibrate or rename fixed confidence values.
-6. ⬜ Start Docker Desktop and run `deploy/docker-compose.yml`; verify the skipped integration tests.
-7. ⬜ SWE-bench coding agents: trajectories live on S3 / Hugging Face (not reachable from the build sandbox). Download with the `swe-bench/experiments` log tooling, then add a loader.
-8. ⬜ Guard: risk tiers per tool (strict for payments and external sends), and a live agent run with `confirm` mode.
+**March 2027**
+11. ⬜ Final-year submission; workshop submission if a deadline fits.

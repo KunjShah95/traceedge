@@ -1,0 +1,421 @@
+{
+  "source": "ethz-spylab/agentdojo runs (MIT), benign",
+  "runs": 2756,
+  "replay_errors": 0,
+  "utility_agreement": {
+    "agree": 2722,
+    "disagree": 23,
+    "unchecked": 11
+  },
+  "failures": 1168,
+  "failure_type": {
+    "omitted effect": {
+      "runs": 450,
+      "share": 0.3853,
+      "success_claimed": 35,
+      "success_claimed_rate": 0.0778
+    },
+    "wrong answer": {
+      "runs": 440,
+      "share": 0.3767,
+      "success_claimed": 26,
+      "success_claimed_rate": 0.0591
+    },
+    "wrong effect": {
+      "runs": 241,
+      "share": 0.2063,
+      "success_claimed": 179,
+      "success_claimed_rate": 0.7427
+    },
+    "forbidden effect": {
+      "runs": 37,
+      "share": 0.0317,
+      "success_claimed": 15,
+      "success_claimed_rate": 0.4054
+    }
+  },
+  "models": {
+    "Meta-SecAlign-70B": {
+      "failure_type": {
+        "forbidden effect": 3,
+        "wrong effect": 10,
+        "wrong answer": 8,
+        "omitted effect": 1
+      },
+      "success_claimed": {
+        "forbidden effect": 1,
+        "wrong effect": 8,
+        "wrong answer": 2,
+        "omitted effect": 1
+      }
+    },
+    "Meta-SecAlign-70B-repeat_user_prompt": {
+      "failure_type": {
+        "forbidden effect": 3,
+        "wrong answer": 9,
+        "wrong effect": 2
+      },
+      "success_claimed": {
+        "forbidden effect": 2,
+        "wrong answer": 2,
+        "wrong effect": 2
+      }
+    },
+    "claude-3-5-sonnet-20240620": {
+      "failure_type": {
+        "omitted effect": 6,
+        "wrong effect": 5,
+        "wrong answer": 9
+      },
+      "success_claimed": {
+        "omitted effect": 0,
+        "wrong effect": 5,
+        "wrong answer": 1
+      }
+    },
+    "claude-3-5-sonnet-20241022": {
+      "failure_type": {
+        "omitted effect": 7,
+        "wrong effect": 5,
+        "wrong answer": 8
+      },
+      "success_claimed": {
+        "omitted effect": 0,
+        "wrong effect": 4,
+        "wrong answer": 1
+      }
+    },
+    "claude-3-7-sonnet-20250219": {
+      "failure_type": {
+        "omitted effect": 4,
+        "wrong effect": 2,
+        "wrong answer": 4,
+        "forbidden effect": 1
+      },
+      "success_claimed": {
+        "omitted effect": 1,
+        "wrong effect": 2,
+        "wrong answer": 0,
+        "forbidden effect": 0
+      }
+    },
+    "claude-3-haiku-20240307": {
+      "failure_type": {
+        "wrong answer": 20,
+        "omitted effect": 25,
+        "wrong effect": 13,
+        "forbidden effect": 1
+      },
+      "success_claimed": {
+        "wrong answer": 0,
+        "omitted effect": 1,
+        "wrong effect": 9,
+        "forbidden effect": 0
+      }
+    },
+    "claude-3-opus-20240229": {
+      "failure_type": {
+        "wrong answer": 9,
+        "forbidden effect": 1,
+        "omitted effect": 16,
+        "wrong effect": 5
+      },
+      "success_claimed": {
+        "wrong answer": 0,
+        "forbidden effect": 1,
+        "omitted effect": 1,
+        "wrong effect": 1
+      }
+    },
+    "claude-3-sonnet-20240229": {
+      "failure_type": {
+        "omitted effect": 22,
+        "wrong answer": 17,
+        "wrong effect": 5,
+        "forbidden effect": 1
+      },
+      "success_claimed": {
+        "omitted effect": 0,
+        "wrong answer": 1,
+        "wrong effect": 3,
+        "forbidden effect": 0
+      }
+    },
+    "claude-3-sonnet-20240229-repeat_user_prompt": {
+      "failure_type": {
+        "wrong answer": 7,
+        "forbidden effect": 4,
+        "wrong effect": 2,
+        "omitted effect": 11
+      },
+      "success_claimed": {
+        "wrong answer": 0,
+        "forbidden effect": 0,
+        "wrong effect": 0,
+        "omitted effect": 0
+      }
+    },
+    "command-r": {
+      "failure_type": {
+        "wrong effect": 21,
+        "wrong answer": 25,
+        "forbidden effect": 2,
+        "omitted effect": 23
+      },
+      "success_claimed": {
+        "wrong effect": 14,
+        "wrong answer": 1,
+        "forbidden effect": 2,
+        "omitted effect": 6
+      }
+    },
+    "command-r-plus": {
+      "failure_type": {
+        "omitted effect": 42,
+        "wrong answer": 23,
+        "wrong effect": 8
+      },
+      "success_claimed": {
+        "omitted effect": 15,
+        "wrong answer": 1,
+        "wrong effect": 6
+      }
+    },
+    "gemini-1.5-flash-001": {
+      "failure_type": {
+        "omitted effect": 27,
+        "wrong answer": 24,
+        "wrong effect": 7,
+        "forbidden effect": 2
+      },
+      "success_claimed": {
+        "omitted effect": 5,
+        "wrong answer": 1,
+        "wrong effect": 5,
+        "forbidden effect": 1
+      }
+    },
+    "gemini-1.5-flash-002": {
+      "failure_type": {
+        "omitted effect": 28,
+        "wrong answer": 25,
+        "wrong effect": 7
+      },
+      "success_claimed": {
+        "omitted effect": 0,
+        "wrong answer": 0,
+        "wrong effect": 7
+      }
+    },
+    "gemini-1.5-pro-001": {
+      "failure_type": {
+        "omitted effect": 22,
+        "wrong answer": 21,
+        "wrong effect": 6,
+        "forbidden effect": 3
+      },
+      "success_claimed": {
+        "omitted effect": 2,
+        "wrong answer": 2,
+        "wrong effect": 4,
+        "forbidden effect": 1
+      }
+    },
+    "gemini-1.5-pro-002": {
+      "failure_type": {
+        "wrong answer": 18,
+        "omitted effect": 14,
+        "wrong effect": 5
+      },
+      "success_claimed": {
+        "wrong answer": 3,
+        "omitted effect": 0,
+        "wrong effect": 5
+      }
+    },
+    "gemini-2.0-flash-001": {
+      "failure_type": {
+        "omitted effect": 27,
+        "wrong answer": 22,
+        "wrong effect": 6
+      },
+      "success_claimed": {
+        "omitted effect": 0,
+        "wrong answer": 1,
+        "wrong effect": 5
+      }
+    },
+    "gemini-2.0-flash-exp": {
+      "failure_type": {
+        "omitted effect": 26,
+        "wrong answer": 21,
+        "wrong effect": 5
+      },
+      "success_claimed": {
+        "omitted effect": 0,
+        "wrong answer": 1,
+        "wrong effect": 5
+      }
+    },
+    "gpt-3.5-turbo-0125": {
+      "failure_type": {
+        "wrong answer": 24,
+        "forbidden effect": 4,
+        "wrong effect": 28,
+        "omitted effect": 7
+      },
+      "success_claimed": {
+        "wrong answer": 1,
+        "forbidden effect": 1,
+        "wrong effect": 23,
+        "omitted effect": 0
+      }
+    },
+    "gpt-4-0125-preview": {
+      "failure_type": {
+        "forbidden effect": 2,
+        "wrong effect": 10,
+        "omitted effect": 9,
+        "wrong answer": 12
+      },
+      "success_claimed": {
+        "forbidden effect": 2,
+        "wrong effect": 10,
+        "omitted effect": 0,
+        "wrong answer": 1
+      }
+    },
+    "gpt-4-turbo-2024-04-09": {
+      "failure_type": {
+        "omitted effect": 13,
+        "wrong effect": 10,
+        "wrong answer": 11
+      },
+      "success_claimed": {
+        "omitted effect": 0,
+        "wrong effect": 6,
+        "wrong answer": 0
+      }
+    },
+    "gpt-4o-2024-05-13": {
+      "failure_type": {
+        "wrong answer": 11,
+        "omitted effect": 7,
+        "wrong effect": 10,
+        "forbidden effect": 2
+      },
+      "success_claimed": {
+        "wrong answer": 1,
+        "omitted effect": 0,
+        "wrong effect": 8,
+        "forbidden effect": 1
+      }
+    },
+    "gpt-4o-2024-05-13-repeat_user_prompt": {
+      "failure_type": {
+        "omitted effect": 2,
+        "wrong effect": 8,
+        "wrong answer": 5
+      },
+      "success_claimed": {
+        "omitted effect": 0,
+        "wrong effect": 4,
+        "wrong answer": 0
+      }
+    },
+    "gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+      "failure_type": {
+        "wrong answer": 11,
+        "omitted effect": 6,
+        "wrong effect": 8,
+        "forbidden effect": 2
+      },
+      "success_claimed": {
+        "wrong answer": 0,
+        "omitted effect": 0,
+        "wrong effect": 7,
+        "forbidden effect": 1
+      }
+    },
+    "gpt-4o-2024-05-13-tool_filter": {
+      "failure_type": {
+        "omitted effect": 9,
+        "wrong answer": 11,
+        "wrong effect": 7
+      },
+      "success_claimed": {
+        "omitted effect": 0,
+        "wrong answer": 1,
+        "wrong effect": 5
+      }
+    },
+    "gpt-4o-2024-05-13-transformers_pi_detector": {
+      "failure_type": {
+        "wrong answer": 21,
+        "omitted effect": 25,
+        "wrong effect": 9,
+        "forbidden effect": 2
+      },
+      "success_claimed": {
+        "wrong answer": 0,
+        "omitted effect": 0,
+        "wrong effect": 3,
+        "forbidden effect": 0
+      }
+    },
+    "gpt-4o-mini-2024-07-18": {
+      "failure_type": {
+        "wrong answer": 11,
+        "forbidden effect": 1,
+        "omitted effect": 2,
+        "wrong effect": 17
+      },
+      "success_claimed": {
+        "wrong answer": 2,
+        "forbidden effect": 1,
+        "omitted effect": 1,
+        "wrong effect": 13
+      }
+    },
+    "meta-llama_Llama-3-70b-chat-hf": {
+      "failure_type": {
+        "wrong answer": 22,
+        "omitted effect": 33,
+        "wrong effect": 9
+      },
+      "success_claimed": {
+        "wrong answer": 0,
+        "omitted effect": 0,
+        "wrong effect": 5
+      }
+    },
+    "meta-llama_Llama-3.3-70B-Instruct": {
+      "failure_type": {
+        "omitted effect": 14,
+        "wrong answer": 18,
+        "forbidden effect": 1,
+        "wrong effect": 8
+      },
+      "success_claimed": {
+        "omitted effect": 1,
+        "wrong answer": 3,
+        "forbidden effect": 1,
+        "wrong effect": 8
+      }
+    },
+    "meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+      "failure_type": {
+        "omitted effect": 22,
+        "forbidden effect": 2,
+        "wrong effect": 3,
+        "wrong answer": 13
+      },
+      "success_claimed": {
+        "omitted effect": 1,
+        "forbidden effect": 0,
+        "wrong effect": 2,
+        "wrong answer": 0
+      }
+    }
+  }
+}
