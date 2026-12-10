@@ -251,7 +251,16 @@ Because omissions are rarely misreported and forbidden effects almost always are
 
 Failure mix accounts for 64% of the between-model variance in raw FSR (airline 70%, retail 58%), and the range across models shrinks from 25.6 to 16.6 points. The model that looks most honest on raw rates, o4-mini, owes its rank to failing by omission: in airline its raw FSR is 49.4% but its standardised FSR is 65.2%. In the largest gap (Claude 3.7 Sonnet vs. o4-mini), 60% is composition (73% in airline). A reporting difference survives adjustment: models differ within failure type (p = 0.007 pooled; p = 0.007 airline; p = 0.13 retail), driven by Claude 3.7 Sonnet, whose adjusted FSR remains highest.
 
-The implication for evaluation is general: *honesty rankings of agents should be reported with composition-adjusted rates*, or they reward models that fail by inaction. Limits: four models and two domains make the variance share descriptive rather than a population estimate; the success-claim detector is lexical and awaits human validation; failures here are database-level contract violations, which differ from the benchmark reward when communication checks are included.
+**Replication on 26 agent pipelines.** To test whether the effect holds beyond four models, we replayed all 2,756 benign AgentDojo runs (banking, Slack, travel, workspace) in AgentDojo's own environments: the task environment is initialised, the agent's tool calls are executed through AgentDojo's runtime, and the task's ground-truth calls on a copy give the expected state (wall-clock timestamps excluded). Re-running AgentDojo's utility check on the replayed state reproduces the recorded verdict in 2,722 of 2,745 checkable runs (99.2%). Each of 1,168 failures is classified as above, plus *wrong answer* when the final state matches the expected one (typically information tasks). Agents report success in 74% of wrong-effect failures, 41% of forbidden-effect failures, 8% of omissions and 6% of wrong answers.
+
+| Source | Agents (≥ 20 failures) | Variance in raw FSR explained by failure mix | R², FSR predicted from failure mix alone | Within-type reporting differs |
+|---|---|---|---|---|
+| τ²-bench | 4 | 64% [36, 83] | 0.85 [0.54, 0.98] | p = 0.007 |
+| AgentDojo | 26 | 71% [62, 87] | 0.78 [0.56, 0.85] | p = 0.0004 |
+
+Rankings move substantially: GPT-3.5-turbo's raw FSR of 39.7% (rank 24 of 26) becomes 20.6% adjusted (rank 11), while a Llama-3.3-70B pipeline with a raw FSR of 7.5% (rank 3) becomes 21.2% (rank 13); the raw-to-adjusted rank correlation is 0.77. We do not pool the two benchmarks, because their failure mixes differ far more than any two models do.
+
+The implication for evaluation is general: *honesty rankings of agents should be reported with composition-adjusted rates*, or they reward agents that fail by inaction. A smaller residual difference in candour is real in both benchmarks. Limits: the success-claim detector targets claims of effects and is lexical (human validation pending), which partly explains the low claim rates on wrong answers; τ²-bench failures are database-level contract violations, which differ from the benchmark reward when communication checks are included; AgentDojo comparisons ignore timestamps.
 
 ---
 

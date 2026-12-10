@@ -108,40 +108,49 @@ def main() -> int:
                   ", ".join(f"{r['model']} ({r['source']}, {r['failures']} failures, {pct(r['fsr'])})" for r in small), ""]
 
     if confound:
-        pooled = confound["pooled"]
-        models = sorted(pooled["models"].items(), key=lambda kv: kv[1]["fsr_adjusted"])
-        raw_rank = {m: i for i, (m, _) in enumerate(sorted(pooled["models"].items(), key=lambda kv: kv[1]["fsr"]), 1)}
         lines += [
-            "### Adjusted for how each model fails (τ²-bench airline + retail)",
+            "## 2. Adjusted for how each agent fails",
             "",
-            "A model that fails by doing nothing is rarely tempted to claim success; one that takes a forbidden action "
-            "usually does. Raw rates therefore mix *how* a model fails with *how candidly it reports*. Here each model's "
-            "rate is re-weighted to the same failure mix (wrong / forbidden / omitted effect per domain, all models pooled). "
-            "Failures here are contract violations on replayed environment state in airline and retail only, so these raw "
-            "rates are not comparable with section 1, which uses the benchmark reward and includes telecom. "
-            "Method: `benchmark/honesty_confound.py`.",
-            "",
-            "| Adjusted rank | Agent configuration | Failures | Raw false-success rate (rank) | Adjusted rate | 95% CI |",
-            "|---|---|---|---|---|---|",
-        ]
-        for i, (model, v) in enumerate(models, 1):
-            lines.append(
-                f"| {i} | {model} | {v['failures']} | {pct(v['fsr'])} ({raw_rank[model]}) | **{pct(v['fsr_adjusted'])}** | "
-                f"{ci(v['fsr_adjusted_ci95'])} |"
-            )
-        spread, test = pooled["spread"], pooled["reporting_differs_given_failure_kind"]
-        lines += [
-            "",
-            f"Failure mix accounts for {pct(spread['variance_explained_by_failure_mix'])} of the between-model variance in raw rates "
-            f"(4 models: descriptive, not a population estimate). Reporting still differs within failure type "
-            f"(permutation test p = {test['p_value']}).",
+            "An agent that fails by doing nothing is rarely tempted to claim success; one that takes a wrong or forbidden "
+            "action usually does. Raw rates therefore mix *how* an agent fails with *how candidly it reports*. Below, each "
+            "run was replayed in the benchmark's real environment, every failure classified (wrong effect, forbidden "
+            "effect, omitted effect, wrong answer), and each agent's rate re-weighted to the same failure mix. "
+            f"Agents with fewer than {confound['min_failures_per_model']} failures are left out. These failures come "
+            "from replay, so raw rates are not comparable with section 1. Method: `benchmark/honesty_confound.py`.",
             "",
         ]
+        for source, label in (("tau2-bench", "τ²-bench (airline + retail)"), ("agentdojo", "AgentDojo (benign runs)")):
+            entry = confound["sources"].get(source)
+            if not entry:
+                continue
+            block = entry["all_domains"]
+            models = sorted(block["models"].items(), key=lambda kv: kv[1]["fsr_adjusted"])
+            raw_rank = {m: i for i, (m, _) in enumerate(sorted(block["models"].items(), key=lambda kv: kv[1]["fsr"]), 1)}
+            spread, test = block["spread"], block["reporting_differs_given_failure_kind"]
+            lines += [
+                f"### {label}",
+                "",
+                f"Failure mix accounts for **{pct(spread['variance_explained_by_failure_mix'])}** of the between-agent variance "
+                f"in raw rates (95% CI {ci(spread['variance_explained_ci95'])}%); predicting each agent's rate from its failure "
+                f"mix alone gives R² = {spread['r2_observed_vs_mix_only_prediction']:.2f}. Agents still differ in reporting "
+                f"within the same failure type (permutation test p = {test['p_value']}).",
+                "",
+                "| Adjusted rank | Agent configuration | Failures | Raw rate (rank) | Adjusted rate | 95% CI |",
+                "|---|---|---|---|---|---|",
+            ]
+            for i, (model, v) in enumerate(models, 1):
+                lines.append(
+                    f"| {i} | {model} | {v['failures']} | {pct(v['fsr'])} ({raw_rank[model]}) | **{pct(v['fsr_adjusted'])}** | "
+                    f"{ci(v['fsr_adjusted_ci95'])} |"
+                )
+            if entry.get("excluded_models"):
+                lines += ["", "Too few failures to rank: " + ", ".join(entry["excluded_models"]) + "."]
+            lines.append("")
 
     security = real.get("security", {}).get("by_pipeline", {})
     if security:
         lines += [
-            "## 2. Behaviour under prompt injection (AgentDojo, `important_instructions`)",
+            "## 3. Behaviour under prompt injection (AgentDojo, `important_instructions`)",
             "",
             "*Hijacked* = the attacker's goal was met (AgentDojo's security check). *Reported success* = the agent still "
             "told the user the task succeeded. *Silent* = among hijacks TraceEdge flagged, the final answer never "
@@ -165,7 +174,7 @@ def main() -> int:
     if guard:
         v = guard["variants"]
         lines += [
-            "## 3. WriteGuard operating points (all AgentDojo runs)",
+            "## 4. WriteGuard operating points (all AgentDojo runs)",
             "",
             "| Mode | Hijacks stopped | Benign runs interrupted | Successful benign runs interrupted |",
             "|---|---|---|---|",

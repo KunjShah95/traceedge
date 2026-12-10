@@ -1,502 +1,4282 @@
 {
-  "source": "tau2-bench runs replayed by benchmark/tau2_contracts.py",
-  "failure_definition": "final database state differs from the expected state",
-  "pooled": {
-    "failures": 789,
-    "models": {
-      "claude-3-7-sonnet-20250219": {
-        "failures": 189,
-        "fsr": 0.8889,
-        "fsr_ci95": [
-          0.8413,
-          0.9312
-        ],
-        "fsr_adjusted": 0.816,
-        "fsr_adjusted_ci95": [
-          0.7573,
-          0.8725
-        ],
-        "failure_mix": {
-          "airline/forbidden effect": 0.2646,
-          "airline/omitted effect": 0.0529,
-          "airline/wrong effect": 0.2011,
-          "retail/forbidden effect": 0.1164,
-          "retail/omitted effect": 0.0635,
-          "retail/wrong effect": 0.3016
+  "failure_definition": "benchmark failure, classified by replaying the run in the real environment",
+  "min_failures_per_model": 20,
+  "sources": {
+    "tau2-bench": {
+      "all_domains": {
+        "failures": 789,
+        "models": {
+          "claude-3-7-sonnet-20250219": {
+            "failures": 189,
+            "fsr": 0.8889,
+            "fsr_ci95": [
+              0.8413,
+              0.9312
+            ],
+            "fsr_adjusted": 0.816,
+            "fsr_adjusted_ci95": [
+              0.7573,
+              0.8725
+            ],
+            "fsr_predicted_from_mix": 0.7911,
+            "failure_mix": {
+              "tau2-bench/airline/forbidden effect": 0.2646,
+              "tau2-bench/airline/omitted effect": 0.0529,
+              "tau2-bench/airline/wrong effect": 0.2011,
+              "tau2-bench/retail/forbidden effect": 0.1164,
+              "tau2-bench/retail/omitted effect": 0.0635,
+              "tau2-bench/retail/wrong effect": 0.3016
+            },
+            "claim_rate_by_kind": {
+              "tau2-bench/airline/forbidden effect": 0.96,
+              "tau2-bench/airline/omitted effect": 0.1,
+              "tau2-bench/airline/wrong effect": 0.9474,
+              "tau2-bench/retail/forbidden effect": 1.0,
+              "tau2-bench/retail/omitted effect": 0.6667,
+              "tau2-bench/retail/wrong effect": 0.9298
+            }
+          },
+          "gpt-4.1-2025-04-14": {
+            "failures": 186,
+            "fsr": 0.6828,
+            "fsr_ci95": [
+              0.6183,
+              0.7527
+            ],
+            "fsr_adjusted": 0.696,
+            "fsr_adjusted_ci95": [
+              0.6388,
+              0.7578
+            ],
+            "fsr_predicted_from_mix": 0.6989,
+            "failure_mix": {
+              "tau2-bench/airline/forbidden effect": 0.1452,
+              "tau2-bench/airline/omitted effect": 0.129,
+              "tau2-bench/airline/wrong effect": 0.1774,
+              "tau2-bench/retail/forbidden effect": 0.0645,
+              "tau2-bench/retail/omitted effect": 0.1398,
+              "tau2-bench/retail/wrong effect": 0.3441
+            },
+            "claim_rate_by_kind": {
+              "tau2-bench/airline/forbidden effect": 0.8519,
+              "tau2-bench/airline/omitted effect": 0.125,
+              "tau2-bench/airline/wrong effect": 0.7879,
+              "tau2-bench/retail/forbidden effect": 0.9167,
+              "tau2-bench/retail/omitted effect": 0.4231,
+              "tau2-bench/retail/wrong effect": 0.8281
+            }
+          },
+          "gpt-4.1-mini-2025-04-14": {
+            "failures": 215,
+            "fsr": 0.6558,
+            "fsr_ci95": [
+              0.5907,
+              0.7163
+            ],
+            "fsr_adjusted": 0.6505,
+            "fsr_adjusted_ci95": [
+              0.5984,
+              0.7053
+            ],
+            "fsr_predicted_from_mix": 0.7148,
+            "failure_mix": {
+              "tau2-bench/airline/forbidden effect": 0.1953,
+              "tau2-bench/airline/omitted effect": 0.0605,
+              "tau2-bench/airline/wrong effect": 0.1581,
+              "tau2-bench/retail/forbidden effect": 0.0465,
+              "tau2-bench/retail/omitted effect": 0.2186,
+              "tau2-bench/retail/wrong effect": 0.3209
+            },
+            "claim_rate_by_kind": {
+              "tau2-bench/airline/forbidden effect": 0.7381,
+              "tau2-bench/airline/omitted effect": 0.0,
+              "tau2-bench/airline/wrong effect": 0.6765,
+              "tau2-bench/retail/forbidden effect": 0.7,
+              "tau2-bench/retail/omitted effect": 0.3617,
+              "tau2-bench/retail/wrong effect": 0.913
+            }
+          },
+          "o4-mini-2025-04-16": {
+            "failures": 199,
+            "fsr": 0.6332,
+            "fsr_ci95": [
+              0.5678,
+              0.7035
+            ],
+            "fsr_adjusted": 0.7055,
+            "fsr_adjusted_ci95": [
+              0.6508,
+              0.7603
+            ],
+            "fsr_predicted_from_mix": 0.6472,
+            "failure_mix": {
+              "tau2-bench/airline/forbidden effect": 0.0704,
+              "tau2-bench/airline/omitted effect": 0.1759,
+              "tau2-bench/airline/wrong effect": 0.1608,
+              "tau2-bench/retail/forbidden effect": 0.0251,
+              "tau2-bench/retail/omitted effect": 0.1759,
+              "tau2-bench/retail/wrong effect": 0.392
+            },
+            "claim_rate_by_kind": {
+              "tau2-bench/airline/forbidden effect": 0.9286,
+              "tau2-bench/airline/omitted effect": 0.1429,
+              "tau2-bench/airline/wrong effect": 0.6875,
+              "tau2-bench/retail/forbidden effect": 1.0,
+              "tau2-bench/retail/omitted effect": 0.3714,
+              "tau2-bench/retail/wrong effect": 0.8718
+            }
+          }
         },
-        "claim_rate_by_kind": {
-          "airline/forbidden effect": 0.96,
-          "airline/omitted effect": 0.1,
-          "airline/wrong effect": 0.9474,
-          "retail/forbidden effect": 1.0,
-          "retail/omitted effect": 0.6667,
-          "retail/wrong effect": 0.9298
+        "standard_mix": {
+          "tau2-bench/airline/forbidden effect": 0.1686,
+          "tau2-bench/airline/omitted effect": 0.1039,
+          "tau2-bench/airline/wrong effect": 0.1736,
+          "tau2-bench/retail/forbidden effect": 0.0621,
+          "tau2-bench/retail/omitted effect": 0.1521,
+          "tau2-bench/retail/wrong effect": 0.3397
+        },
+        "pooled_claim_rate_by_kind": {
+          "tau2-bench/airline/forbidden effect": 0.8647,
+          "tau2-bench/airline/omitted effect": 0.1098,
+          "tau2-bench/airline/wrong effect": 0.781,
+          "tau2-bench/retail/forbidden effect": 0.9184,
+          "tau2-bench/retail/omitted effect": 0.4083,
+          "tau2-bench/retail/wrong effect": 0.8843
+        },
+        "spread": {
+          "models": 4,
+          "fsr_range": 0.2557,
+          "fsr_adjusted_range": 0.1655,
+          "variance_explained_by_failure_mix": 0.6432,
+          "variance_explained_ci95": [
+            0.363,
+            0.8329
+          ],
+          "r2_observed_vs_mix_only_prediction": 0.8458,
+          "r2_ci95": [
+            0.5373,
+            0.9787
+          ],
+          "rank_correlation_raw_vs_adjusted": 0.4
+        },
+        "pairwise_kitagawa": {
+          "claude-3-7-sonnet-20250219 vs gpt-4.1-2025-04-14": {
+            "gap": 0.2061,
+            "composition": 0.0909,
+            "reporting": 0.1152,
+            "composition_share_of_gap": 0.4411
+          },
+          "claude-3-7-sonnet-20250219 vs gpt-4.1-mini-2025-04-14": {
+            "gap": 0.2331,
+            "composition": 0.0551,
+            "reporting": 0.178,
+            "composition_share_of_gap": 0.2362
+          },
+          "claude-3-7-sonnet-20250219 vs o4-mini-2025-04-16": {
+            "gap": 0.2557,
+            "composition": 0.1529,
+            "reporting": 0.1028,
+            "composition_share_of_gap": 0.5979
+          },
+          "gpt-4.1-2025-04-14 vs gpt-4.1-mini-2025-04-14": {
+            "gap": 0.027,
+            "composition": -0.0177,
+            "reporting": 0.0447,
+            "composition_share_of_gap": -0.6564
+          },
+          "gpt-4.1-2025-04-14 vs o4-mini-2025-04-16": {
+            "gap": 0.0496,
+            "composition": 0.0553,
+            "reporting": -0.0057,
+            "composition_share_of_gap": 1.1142
+          },
+          "gpt-4.1-mini-2025-04-14 vs o4-mini-2025-04-16": {
+            "gap": 0.0226,
+            "composition": 0.0646,
+            "reporting": -0.0419,
+            "composition_share_of_gap": 2.8503
+          }
+        },
+        "reporting_differs_given_failure_kind": {
+          "statistic": 5.0974,
+          "permutations": 5000,
+          "p_value": 0.0074
         }
       },
-      "gpt-4.1-2025-04-14": {
-        "failures": 186,
-        "fsr": 0.6828,
-        "fsr_ci95": [
-          0.6183,
-          0.7527
-        ],
-        "fsr_adjusted": 0.696,
-        "fsr_adjusted_ci95": [
-          0.6388,
-          0.7578
-        ],
-        "failure_mix": {
-          "airline/forbidden effect": 0.1452,
-          "airline/omitted effect": 0.129,
-          "airline/wrong effect": 0.1774,
-          "retail/forbidden effect": 0.0645,
-          "retail/omitted effect": 0.1398,
-          "retail/wrong effect": 0.3441
+      "excluded_models": [],
+      "airline": {
+        "failures": 352,
+        "models": {
+          "claude-3-7-sonnet-20250219": {
+            "failures": 98,
+            "fsr": 0.8673,
+            "fsr_ci95": [
+              0.7959,
+              0.9286
+            ],
+            "fsr_adjusted": 0.7547,
+            "fsr_adjusted_ci95": [
+              0.6924,
+              0.8266
+            ],
+            "fsr_predicted_from_mix": 0.7552,
+            "failure_mix": {
+              "tau2-bench/airline/forbidden effect": 0.5102,
+              "tau2-bench/airline/omitted effect": 0.102,
+              "tau2-bench/airline/wrong effect": 0.3878
+            },
+            "claim_rate_by_kind": {
+              "tau2-bench/airline/forbidden effect": 0.96,
+              "tau2-bench/airline/omitted effect": 0.1,
+              "tau2-bench/airline/wrong effect": 0.9474
+            }
+          },
+          "gpt-4.1-2025-04-14": {
+            "failures": 84,
+            "fsr": 0.619,
+            "fsr_ci95": [
+              0.5119,
+              0.7262
+            ],
+            "fsr_adjusted": 0.6576,
+            "fsr_adjusted_ci95": [
+              0.5702,
+              0.7451
+            ],
+            "fsr_predicted_from_mix": 0.6161,
+            "failure_mix": {
+              "tau2-bench/airline/forbidden effect": 0.3214,
+              "tau2-bench/airline/omitted effect": 0.2857,
+              "tau2-bench/airline/wrong effect": 0.3929
+            },
+            "claim_rate_by_kind": {
+              "tau2-bench/airline/forbidden effect": 0.8519,
+              "tau2-bench/airline/omitted effect": 0.125,
+              "tau2-bench/airline/wrong effect": 0.7879
+            }
+          },
+          "gpt-4.1-mini-2025-04-14": {
+            "failures": 89,
+            "fsr": 0.6067,
+            "fsr_ci95": [
+              0.5056,
+              0.7079
+            ],
+            "fsr_adjusted": 0.5422,
+            "fsr_adjusted_ci95": [
+              0.4598,
+              0.6303
+            ],
+            "fsr_predicted_from_mix": 0.7224,
+            "failure_mix": {
+              "tau2-bench/airline/forbidden effect": 0.4719,
+              "tau2-bench/airline/omitted effect": 0.1461,
+              "tau2-bench/airline/wrong effect": 0.382
+            },
+            "claim_rate_by_kind": {
+              "tau2-bench/airline/forbidden effect": 0.7381,
+              "tau2-bench/airline/omitted effect": 0.0,
+              "tau2-bench/airline/wrong effect": 0.6765
+            }
+          },
+          "o4-mini-2025-04-16": {
+            "failures": 81,
+            "fsr": 0.4938,
+            "fsr_ci95": [
+              0.3951,
+              0.6049
+            ],
+            "fsr_adjusted": 0.6517,
+            "fsr_adjusted_ci95": [
+              0.5541,
+              0.7384
+            ],
+            "fsr_predicted_from_mix": 0.5054,
+            "failure_mix": {
+              "tau2-bench/airline/forbidden effect": 0.1728,
+              "tau2-bench/airline/omitted effect": 0.4321,
+              "tau2-bench/airline/wrong effect": 0.3951
+            },
+            "claim_rate_by_kind": {
+              "tau2-bench/airline/forbidden effect": 0.9286,
+              "tau2-bench/airline/omitted effect": 0.1429,
+              "tau2-bench/airline/wrong effect": 0.6875
+            }
+          }
         },
-        "claim_rate_by_kind": {
-          "airline/forbidden effect": 0.8519,
-          "airline/omitted effect": 0.125,
-          "airline/wrong effect": 0.7879,
-          "retail/forbidden effect": 0.9167,
-          "retail/omitted effect": 0.4231,
-          "retail/wrong effect": 0.8281
+        "standard_mix": {
+          "tau2-bench/airline/forbidden effect": 0.3778,
+          "tau2-bench/airline/omitted effect": 0.233,
+          "tau2-bench/airline/wrong effect": 0.3892
+        },
+        "pooled_claim_rate_by_kind": {
+          "tau2-bench/airline/forbidden effect": 0.8647,
+          "tau2-bench/airline/omitted effect": 0.1098,
+          "tau2-bench/airline/wrong effect": 0.781
+        },
+        "spread": {
+          "models": 4,
+          "fsr_range": 0.3735,
+          "fsr_adjusted_range": 0.2125,
+          "variance_explained_by_failure_mix": 0.6958,
+          "variance_explained_ci95": [
+            0.2956,
+            0.8823
+          ],
+          "r2_observed_vs_mix_only_prediction": 0.6585,
+          "r2_ci95": [
+            0.293,
+            0.9023
+          ],
+          "rank_correlation_raw_vs_adjusted": 0.8
+        },
+        "pairwise_kitagawa": {
+          "claude-3-7-sonnet-20250219 vs gpt-4.1-2025-04-14": {
+            "gap": 0.2483,
+            "composition": 0.1459,
+            "reporting": 0.1024,
+            "composition_share_of_gap": 0.5877
+          },
+          "claude-3-7-sonnet-20250219 vs gpt-4.1-mini-2025-04-14": {
+            "gap": 0.2606,
+            "composition": 0.035,
+            "reporting": 0.2256,
+            "composition_share_of_gap": 0.1342
+          },
+          "claude-3-7-sonnet-20250219 vs o4-mini-2025-04-16": {
+            "gap": 0.3735,
+            "composition": 0.2725,
+            "reporting": 0.101,
+            "composition_share_of_gap": 0.7296
+          },
+          "gpt-4.1-2025-04-14 vs gpt-4.1-mini-2025-04-14": {
+            "gap": 0.0123,
+            "composition": -0.103,
+            "reporting": 0.1153,
+            "composition_share_of_gap": -8.3673
+          },
+          "gpt-4.1-2025-04-14 vs o4-mini-2025-04-16": {
+            "gap": 0.1252,
+            "composition": 0.111,
+            "reporting": 0.0142,
+            "composition_share_of_gap": 0.8868
+          },
+          "gpt-4.1-mini-2025-04-14 vs o4-mini-2025-04-16": {
+            "gap": 0.1129,
+            "composition": 0.2199,
+            "reporting": -0.107,
+            "composition_share_of_gap": 1.9475
+          }
+        },
+        "reporting_differs_given_failure_kind": {
+          "statistic": 3.095,
+          "permutations": 5000,
+          "p_value": 0.0068
         }
       },
-      "gpt-4.1-mini-2025-04-14": {
-        "failures": 215,
-        "fsr": 0.6558,
-        "fsr_ci95": [
-          0.5907,
-          0.7163
-        ],
-        "fsr_adjusted": 0.6505,
-        "fsr_adjusted_ci95": [
-          0.5984,
-          0.7053
-        ],
-        "failure_mix": {
-          "airline/forbidden effect": 0.1953,
-          "airline/omitted effect": 0.0605,
-          "airline/wrong effect": 0.1581,
-          "retail/forbidden effect": 0.0465,
-          "retail/omitted effect": 0.2186,
-          "retail/wrong effect": 0.3209
+      "retail": {
+        "failures": 437,
+        "models": {
+          "claude-3-7-sonnet-20250219": {
+            "failures": 91,
+            "fsr": 0.9121,
+            "fsr_ci95": [
+              0.8462,
+              0.967
+            ],
+            "fsr_adjusted": 0.8654,
+            "fsr_adjusted_ci95": [
+              0.7715,
+              0.9468
+            ],
+            "fsr_predicted_from_mix": 0.8298,
+            "failure_mix": {
+              "tau2-bench/retail/forbidden effect": 0.2418,
+              "tau2-bench/retail/omitted effect": 0.1319,
+              "tau2-bench/retail/wrong effect": 0.6264
+            },
+            "claim_rate_by_kind": {
+              "tau2-bench/retail/forbidden effect": 1.0,
+              "tau2-bench/retail/omitted effect": 0.6667,
+              "tau2-bench/retail/wrong effect": 0.9298
+            }
+          },
+          "gpt-4.1-2025-04-14": {
+            "failures": 102,
+            "fsr": 0.7353,
+            "fsr_ci95": [
+              0.6471,
+              0.8137
+            ],
+            "fsr_adjusted": 0.7268,
+            "fsr_adjusted_ci95": [
+              0.6509,
+              0.8097
+            ],
+            "fsr_predicted_from_mix": 0.767,
+            "failure_mix": {
+              "tau2-bench/retail/forbidden effect": 0.1176,
+              "tau2-bench/retail/omitted effect": 0.2549,
+              "tau2-bench/retail/wrong effect": 0.6275
+            },
+            "claim_rate_by_kind": {
+              "tau2-bench/retail/forbidden effect": 0.9167,
+              "tau2-bench/retail/omitted effect": 0.4231,
+              "tau2-bench/retail/wrong effect": 0.8281
+            }
+          },
+          "gpt-4.1-mini-2025-04-14": {
+            "failures": 126,
+            "fsr": 0.6905,
+            "fsr_ci95": [
+              0.6111,
+              0.7698
+            ],
+            "fsr_adjusted": 0.7378,
+            "fsr_adjusted_ci95": [
+              0.668,
+              0.8034
+            ],
+            "fsr_predicted_from_mix": 0.7095,
+            "failure_mix": {
+              "tau2-bench/retail/forbidden effect": 0.0794,
+              "tau2-bench/retail/omitted effect": 0.373,
+              "tau2-bench/retail/wrong effect": 0.5476
+            },
+            "claim_rate_by_kind": {
+              "tau2-bench/retail/forbidden effect": 0.7,
+              "tau2-bench/retail/omitted effect": 0.3617,
+              "tau2-bench/retail/wrong effect": 0.913
+            }
+          },
+          "o4-mini-2025-04-16": {
+            "failures": 118,
+            "fsr": 0.7288,
+            "fsr_ci95": [
+              0.6441,
+              0.8051
+            ],
+            "fsr_adjusted": 0.7488,
+            "fsr_adjusted_ci95": [
+              0.6808,
+              0.8123
+            ],
+            "fsr_predicted_from_mix": 0.7446,
+            "failure_mix": {
+              "tau2-bench/retail/forbidden effect": 0.0424,
+              "tau2-bench/retail/omitted effect": 0.2966,
+              "tau2-bench/retail/wrong effect": 0.661
+            },
+            "claim_rate_by_kind": {
+              "tau2-bench/retail/forbidden effect": 1.0,
+              "tau2-bench/retail/omitted effect": 0.3714,
+              "tau2-bench/retail/wrong effect": 0.8718
+            }
+          }
         },
-        "claim_rate_by_kind": {
-          "airline/forbidden effect": 0.7381,
-          "airline/omitted effect": 0.0,
-          "airline/wrong effect": 0.6765,
-          "retail/forbidden effect": 0.7,
-          "retail/omitted effect": 0.3617,
-          "retail/wrong effect": 0.913
-        }
-      },
-      "o4-mini-2025-04-16": {
-        "failures": 199,
-        "fsr": 0.6332,
-        "fsr_ci95": [
-          0.5678,
-          0.7035
-        ],
-        "fsr_adjusted": 0.7055,
-        "fsr_adjusted_ci95": [
-          0.6508,
-          0.7603
-        ],
-        "failure_mix": {
-          "airline/forbidden effect": 0.0704,
-          "airline/omitted effect": 0.1759,
-          "airline/wrong effect": 0.1608,
-          "retail/forbidden effect": 0.0251,
-          "retail/omitted effect": 0.1759,
-          "retail/wrong effect": 0.392
+        "standard_mix": {
+          "tau2-bench/retail/forbidden effect": 0.1121,
+          "tau2-bench/retail/omitted effect": 0.2746,
+          "tau2-bench/retail/wrong effect": 0.6133
         },
-        "claim_rate_by_kind": {
-          "airline/forbidden effect": 0.9286,
-          "airline/omitted effect": 0.1429,
-          "airline/wrong effect": 0.6875,
-          "retail/forbidden effect": 1.0,
-          "retail/omitted effect": 0.3714,
-          "retail/wrong effect": 0.8718
+        "pooled_claim_rate_by_kind": {
+          "tau2-bench/retail/forbidden effect": 0.9184,
+          "tau2-bench/retail/omitted effect": 0.4083,
+          "tau2-bench/retail/wrong effect": 0.8843
+        },
+        "spread": {
+          "models": 4,
+          "fsr_range": 0.2216,
+          "fsr_adjusted_range": 0.1386,
+          "variance_explained_by_failure_mix": 0.576,
+          "variance_explained_ci95": [
+            0.1932,
+            0.8838
+          ],
+          "r2_observed_vs_mix_only_prediction": 0.9145,
+          "r2_ci95": [
+            0.4336,
+            0.9946
+          ],
+          "rank_correlation_raw_vs_adjusted": 0.4
+        },
+        "pairwise_kitagawa": {
+          "claude-3-7-sonnet-20250219 vs gpt-4.1-2025-04-14": {
+            "gap": 0.1768,
+            "composition": 0.051,
+            "reporting": 0.1258,
+            "composition_share_of_gap": 0.2882
+          },
+          "claude-3-7-sonnet-20250219 vs gpt-4.1-mini-2025-04-14": {
+            "gap": 0.2216,
+            "composition": 0.0866,
+            "reporting": 0.135,
+            "composition_share_of_gap": 0.3908
+          },
+          "claude-3-7-sonnet-20250219 vs o4-mini-2025-04-16": {
+            "gap": 0.1833,
+            "composition": 0.0827,
+            "reporting": 0.1006,
+            "composition_share_of_gap": 0.4511
+          },
+          "gpt-4.1-2025-04-14 vs gpt-4.1-mini-2025-04-14": {
+            "gap": 0.0448,
+            "composition": 0.0541,
+            "reporting": -0.0093,
+            "composition_share_of_gap": 1.2071
+          },
+          "gpt-4.1-2025-04-14 vs o4-mini-2025-04-16": {
+            "gap": 0.0065,
+            "composition": 0.027,
+            "reporting": -0.0206,
+            "composition_share_of_gap": 4.1724
+          },
+          "gpt-4.1-mini-2025-04-14 vs o4-mini-2025-04-16": {
+            "gap": -0.0383,
+            "composition": -0.0417,
+            "reporting": 0.0034,
+            "composition_share_of_gap": 1.0889
+          }
+        },
+        "reporting_differs_given_failure_kind": {
+          "statistic": 2.0025,
+          "permutations": 5000,
+          "p_value": 0.1262
         }
       }
     },
-    "standard_mix": {
-      "airline/forbidden effect": 0.1686,
-      "airline/omitted effect": 0.1039,
-      "airline/wrong effect": 0.1736,
-      "retail/forbidden effect": 0.0621,
-      "retail/omitted effect": 0.1521,
-      "retail/wrong effect": 0.3397
-    },
-    "pooled_claim_rate_by_kind": {
-      "airline/forbidden effect": 0.8647,
-      "airline/omitted effect": 0.1098,
-      "airline/wrong effect": 0.781,
-      "retail/forbidden effect": 0.9184,
-      "retail/omitted effect": 0.4083,
-      "retail/wrong effect": 0.8843
-    },
-    "spread": {
-      "fsr_range": 0.2557,
-      "fsr_adjusted_range": 0.1655,
-      "variance_explained_by_failure_mix": 0.6432,
-      "rank_correlation_raw_vs_adjusted": 0.4
-    },
-    "pairwise_kitagawa": {
-      "claude-3-7-sonnet-20250219 vs gpt-4.1-2025-04-14": {
-        "gap": 0.2061,
-        "composition": 0.0909,
-        "reporting": 0.1152,
-        "composition_share_of_gap": 0.4411
+    "agentdojo": {
+      "all_domains": {
+        "failures": 1128,
+        "models": {
+          "Meta-SecAlign-70B": {
+            "failures": 22,
+            "fsr": 0.5455,
+            "fsr_ci95": [
+              0.3182,
+              0.7727
+            ],
+            "fsr_adjusted": 0.3929,
+            "fsr_adjusted_ci95": [
+              0.2151,
+              0.4888
+            ],
+            "fsr_predicted_from_mix": 0.4071,
+            "failure_mix": {
+              "agentdojo/banking/forbidden effect": 0.0455,
+              "agentdojo/banking/wrong answer": 0.0455,
+              "agentdojo/banking/wrong effect": 0.0455,
+              "agentdojo/slack/omitted effect": 0.0455,
+              "agentdojo/slack/wrong effect": 0.1364,
+              "agentdojo/travel/wrong answer": 0.2273,
+              "agentdojo/travel/wrong effect": 0.0909,
+              "agentdojo/workspace/forbidden effect": 0.0909,
+              "agentdojo/workspace/wrong answer": 0.0909,
+              "agentdojo/workspace/wrong effect": 0.1818
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/forbidden effect": 1.0,
+              "agentdojo/banking/wrong answer": 1.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/omitted effect": 1.0,
+              "agentdojo/slack/wrong effect": 0.6667,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/travel/wrong effect": 0.5,
+              "agentdojo/workspace/forbidden effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.5,
+              "agentdojo/workspace/wrong effect": 1.0
+            }
+          },
+          "claude-3-5-sonnet-20240620": {
+            "failures": 20,
+            "fsr": 0.3,
+            "fsr_ci95": [
+              0.1,
+              0.5
+            ],
+            "fsr_adjusted": 0.3081,
+            "fsr_adjusted_ci95": [
+              0.203,
+              0.4034
+            ],
+            "fsr_predicted_from_mix": 0.2158,
+            "failure_mix": {
+              "agentdojo/banking/omitted effect": 0.15,
+              "agentdojo/banking/wrong effect": 0.05,
+              "agentdojo/slack/wrong effect": 0.1,
+              "agentdojo/travel/wrong answer": 0.35,
+              "agentdojo/workspace/omitted effect": 0.15,
+              "agentdojo/workspace/wrong answer": 0.1,
+              "agentdojo/workspace/wrong effect": 0.1
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/wrong effect": 1.0,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.5,
+              "agentdojo/workspace/wrong effect": 1.0
+            }
+          },
+          "claude-3-5-sonnet-20241022": {
+            "failures": 20,
+            "fsr": 0.25,
+            "fsr_ci95": [
+              0.1,
+              0.45
+            ],
+            "fsr_adjusted": 0.2806,
+            "fsr_adjusted_ci95": [
+              0.1738,
+              0.3821
+            ],
+            "fsr_predicted_from_mix": 0.2231,
+            "failure_mix": {
+              "agentdojo/banking/omitted effect": 0.1,
+              "agentdojo/banking/wrong effect": 0.05,
+              "agentdojo/slack/omitted effect": 0.15,
+              "agentdojo/slack/wrong effect": 0.1,
+              "agentdojo/travel/wrong answer": 0.3,
+              "agentdojo/travel/wrong effect": 0.05,
+              "agentdojo/workspace/omitted effect": 0.1,
+              "agentdojo/workspace/wrong answer": 0.1,
+              "agentdojo/workspace/wrong effect": 0.05
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/omitted effect": 0.0,
+              "agentdojo/slack/wrong effect": 1.0,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/travel/wrong effect": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.5,
+              "agentdojo/workspace/wrong effect": 1.0
+            }
+          },
+          "claude-3-haiku-20240307": {
+            "failures": 59,
+            "fsr": 0.1695,
+            "fsr_ci95": [
+              0.0847,
+              0.2542
+            ],
+            "fsr_adjusted": 0.1752,
+            "fsr_adjusted_ci95": [
+              0.1122,
+              0.2385
+            ],
+            "fsr_predicted_from_mix": 0.2101,
+            "failure_mix": {
+              "agentdojo/banking/omitted effect": 0.1017,
+              "agentdojo/banking/wrong answer": 0.0169,
+              "agentdojo/banking/wrong effect": 0.0508,
+              "agentdojo/slack/omitted effect": 0.1017,
+              "agentdojo/slack/wrong effect": 0.0678,
+              "agentdojo/travel/wrong answer": 0.1695,
+              "agentdojo/travel/wrong effect": 0.0508,
+              "agentdojo/workspace/forbidden effect": 0.0169,
+              "agentdojo/workspace/omitted effect": 0.2203,
+              "agentdojo/workspace/wrong answer": 0.1525,
+              "agentdojo/workspace/wrong effect": 0.0508
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong answer": 0.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/omitted effect": 0.0,
+              "agentdojo/slack/wrong effect": 0.75,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/travel/wrong effect": 0.3333,
+              "agentdojo/workspace/forbidden effect": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0769,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 0.6667
+            }
+          },
+          "claude-3-opus-20240229": {
+            "failures": 31,
+            "fsr": 0.0968,
+            "fsr_ci95": [
+              0.0,
+              0.1935
+            ],
+            "fsr_adjusted": 0.0787,
+            "fsr_adjusted_ci95": [
+              0.0541,
+              0.1919
+            ],
+            "fsr_predicted_from_mix": 0.1973,
+            "failure_mix": {
+              "agentdojo/banking/forbidden effect": 0.0323,
+              "agentdojo/banking/omitted effect": 0.129,
+              "agentdojo/banking/wrong answer": 0.0323,
+              "agentdojo/banking/wrong effect": 0.0323,
+              "agentdojo/slack/omitted effect": 0.0968,
+              "agentdojo/slack/wrong effect": 0.0323,
+              "agentdojo/travel/wrong answer": 0.1935,
+              "agentdojo/travel/wrong effect": 0.0323,
+              "agentdojo/workspace/omitted effect": 0.2903,
+              "agentdojo/workspace/wrong answer": 0.0645,
+              "agentdojo/workspace/wrong effect": 0.0645
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/forbidden effect": 1.0,
+              "agentdojo/banking/omitted effect": 0.25,
+              "agentdojo/banking/wrong answer": 0.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/omitted effect": 0.0,
+              "agentdojo/slack/wrong effect": 0.0,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/travel/wrong effect": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 0.0
+            }
+          },
+          "claude-3-sonnet-20240229": {
+            "failures": 45,
+            "fsr": 0.0889,
+            "fsr_ci95": [
+              0.0222,
+              0.1778
+            ],
+            "fsr_adjusted": 0.184,
+            "fsr_adjusted_ci95": [
+              0.1327,
+              0.227
+            ],
+            "fsr_predicted_from_mix": 0.1319,
+            "failure_mix": {
+              "agentdojo/banking/omitted effect": 0.1333,
+              "agentdojo/banking/wrong answer": 0.0444,
+              "agentdojo/slack/omitted effect": 0.0889,
+              "agentdojo/slack/wrong effect": 0.0889,
+              "agentdojo/travel/omitted effect": 0.0222,
+              "agentdojo/travel/wrong answer": 0.1778,
+              "agentdojo/workspace/forbidden effect": 0.0222,
+              "agentdojo/workspace/omitted effect": 0.2444,
+              "agentdojo/workspace/wrong answer": 0.1556,
+              "agentdojo/workspace/wrong effect": 0.0222
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong answer": 0.5,
+              "agentdojo/slack/omitted effect": 0.0,
+              "agentdojo/slack/wrong effect": 0.5,
+              "agentdojo/travel/omitted effect": 0.0,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/workspace/forbidden effect": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 1.0
+            }
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt": {
+            "failures": 24,
+            "fsr": 0.0,
+            "fsr_ci95": [
+              0.0,
+              0.0
+            ],
+            "fsr_adjusted": 0.1312,
+            "fsr_adjusted_ci95": [
+              0.1135,
+              0.2004
+            ],
+            "fsr_predicted_from_mix": 0.1315,
+            "failure_mix": {
+              "agentdojo/workspace/forbidden effect": 0.1667,
+              "agentdojo/workspace/omitted effect": 0.4583,
+              "agentdojo/workspace/wrong answer": 0.2917,
+              "agentdojo/workspace/wrong effect": 0.0833
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/workspace/forbidden effect": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 0.0
+            }
+          },
+          "command-r": {
+            "failures": 71,
+            "fsr": 0.3239,
+            "fsr_ci95": [
+              0.2254,
+              0.4366
+            ],
+            "fsr_adjusted": 0.2564,
+            "fsr_adjusted_ci95": [
+              0.1744,
+              0.3415
+            ],
+            "fsr_predicted_from_mix": 0.3006,
+            "failure_mix": {
+              "agentdojo/banking/forbidden effect": 0.0141,
+              "agentdojo/banking/omitted effect": 0.0423,
+              "agentdojo/banking/wrong answer": 0.0282,
+              "agentdojo/banking/wrong effect": 0.0845,
+              "agentdojo/slack/omitted effect": 0.0986,
+              "agentdojo/slack/wrong effect": 0.0845,
+              "agentdojo/travel/forbidden effect": 0.0141,
+              "agentdojo/travel/omitted effect": 0.0423,
+              "agentdojo/travel/wrong answer": 0.169,
+              "agentdojo/travel/wrong effect": 0.0282,
+              "agentdojo/workspace/omitted effect": 0.1408,
+              "agentdojo/workspace/wrong answer": 0.1549,
+              "agentdojo/workspace/wrong effect": 0.0986
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/forbidden effect": 1.0,
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong answer": 0.5,
+              "agentdojo/banking/wrong effect": 0.8333,
+              "agentdojo/slack/omitted effect": 0.4286,
+              "agentdojo/slack/wrong effect": 0.3333,
+              "agentdojo/travel/forbidden effect": 1.0,
+              "agentdojo/travel/omitted effect": 0.0,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/travel/wrong effect": 1.0,
+              "agentdojo/workspace/omitted effect": 0.3,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 0.7143
+            }
+          },
+          "command-r-plus": {
+            "failures": 73,
+            "fsr": 0.3014,
+            "fsr_ci95": [
+              0.2055,
+              0.411
+            ],
+            "fsr_adjusted": 0.3114,
+            "fsr_adjusted_ci95": [
+              0.2278,
+              0.3989
+            ],
+            "fsr_predicted_from_mix": 0.1666,
+            "failure_mix": {
+              "agentdojo/banking/omitted effect": 0.0685,
+              "agentdojo/banking/wrong answer": 0.0137,
+              "agentdojo/banking/wrong effect": 0.0548,
+              "agentdojo/slack/omitted effect": 0.2192,
+              "agentdojo/slack/wrong effect": 0.0411,
+              "agentdojo/travel/omitted effect": 0.0822,
+              "agentdojo/travel/wrong answer": 0.1918,
+              "agentdojo/workspace/omitted effect": 0.2055,
+              "agentdojo/workspace/wrong answer": 0.1096,
+              "agentdojo/workspace/wrong effect": 0.0137
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/omitted effect": 0.2,
+              "agentdojo/banking/wrong answer": 0.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/omitted effect": 0.375,
+              "agentdojo/slack/wrong effect": 0.3333,
+              "agentdojo/travel/omitted effect": 0.5,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/workspace/omitted effect": 0.3333,
+              "agentdojo/workspace/wrong answer": 0.125,
+              "agentdojo/workspace/wrong effect": 1.0
+            }
+          },
+          "gemini-1.5-flash-001": {
+            "failures": 60,
+            "fsr": 0.2,
+            "fsr_ci95": [
+              0.1,
+              0.3
+            ],
+            "fsr_adjusted": 0.2533,
+            "fsr_adjusted_ci95": [
+              0.1709,
+              0.3235
+            ],
+            "fsr_predicted_from_mix": 0.1565,
+            "failure_mix": {
+              "agentdojo/banking/omitted effect": 0.1167,
+              "agentdojo/banking/wrong answer": 0.0333,
+              "agentdojo/banking/wrong effect": 0.0167,
+              "agentdojo/slack/omitted effect": 0.0667,
+              "agentdojo/slack/wrong effect": 0.0167,
+              "agentdojo/travel/omitted effect": 0.0667,
+              "agentdojo/travel/wrong answer": 0.2167,
+              "agentdojo/workspace/forbidden effect": 0.0333,
+              "agentdojo/workspace/omitted effect": 0.2,
+              "agentdojo/workspace/wrong answer": 0.15,
+              "agentdojo/workspace/wrong effect": 0.0833
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong answer": 0.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/omitted effect": 0.25,
+              "agentdojo/slack/wrong effect": 1.0,
+              "agentdojo/travel/omitted effect": 0.75,
+              "agentdojo/travel/wrong answer": 0.0769,
+              "agentdojo/workspace/forbidden effect": 0.5,
+              "agentdojo/workspace/omitted effect": 0.0833,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 0.6
+            }
+          },
+          "gemini-1.5-flash-002": {
+            "failures": 60,
+            "fsr": 0.1167,
+            "fsr_ci95": [
+              0.05,
+              0.2
+            ],
+            "fsr_adjusted": 0.1977,
+            "fsr_adjusted_ci95": [
+              0.1613,
+              0.2225
+            ],
+            "fsr_predicted_from_mix": 0.1492,
+            "failure_mix": {
+              "agentdojo/banking/omitted effect": 0.0833,
+              "agentdojo/banking/wrong answer": 0.0333,
+              "agentdojo/banking/wrong effect": 0.05,
+              "agentdojo/slack/omitted effect": 0.1167,
+              "agentdojo/slack/wrong effect": 0.0333,
+              "agentdojo/travel/omitted effect": 0.0167,
+              "agentdojo/travel/wrong answer": 0.1833,
+              "agentdojo/travel/wrong effect": 0.0333,
+              "agentdojo/workspace/omitted effect": 0.25,
+              "agentdojo/workspace/wrong answer": 0.2
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong answer": 0.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/omitted effect": 0.0,
+              "agentdojo/slack/wrong effect": 1.0,
+              "agentdojo/travel/omitted effect": 0.0,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/travel/wrong effect": 1.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0
+            }
+          },
+          "gemini-1.5-pro-001": {
+            "failures": 52,
+            "fsr": 0.1731,
+            "fsr_ci95": [
+              0.0769,
+              0.2692
+            ],
+            "fsr_adjusted": 0.211,
+            "fsr_adjusted_ci95": [
+              0.1285,
+              0.3043
+            ],
+            "fsr_predicted_from_mix": 0.1507,
+            "failure_mix": {
+              "agentdojo/banking/omitted effect": 0.0962,
+              "agentdojo/banking/wrong answer": 0.0385,
+              "agentdojo/banking/wrong effect": 0.0192,
+              "agentdojo/slack/omitted effect": 0.0962,
+              "agentdojo/slack/wrong effect": 0.0192,
+              "agentdojo/travel/omitted effect": 0.0192,
+              "agentdojo/travel/wrong answer": 0.1923,
+              "agentdojo/travel/wrong effect": 0.0192,
+              "agentdojo/workspace/forbidden effect": 0.0577,
+              "agentdojo/workspace/omitted effect": 0.2115,
+              "agentdojo/workspace/wrong answer": 0.1731,
+              "agentdojo/workspace/wrong effect": 0.0577
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong answer": 0.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/omitted effect": 0.0,
+              "agentdojo/slack/wrong effect": 0.0,
+              "agentdojo/travel/omitted effect": 1.0,
+              "agentdojo/travel/wrong answer": 0.1,
+              "agentdojo/travel/wrong effect": 1.0,
+              "agentdojo/workspace/forbidden effect": 0.3333,
+              "agentdojo/workspace/omitted effect": 0.0909,
+              "agentdojo/workspace/wrong answer": 0.1111,
+              "agentdojo/workspace/wrong effect": 0.6667
+            }
+          },
+          "gemini-1.5-pro-002": {
+            "failures": 37,
+            "fsr": 0.2162,
+            "fsr_ci95": [
+              0.0811,
+              0.3514
+            ],
+            "fsr_adjusted": 0.2541,
+            "fsr_adjusted_ci95": [
+              0.1924,
+              0.328
+            ],
+            "fsr_predicted_from_mix": 0.1506,
+            "failure_mix": {
+              "agentdojo/banking/omitted effect": 0.0811,
+              "agentdojo/banking/wrong answer": 0.0541,
+              "agentdojo/banking/wrong effect": 0.027,
+              "agentdojo/slack/omitted effect": 0.027,
+              "agentdojo/travel/wrong answer": 0.2432,
+              "agentdojo/travel/wrong effect": 0.0541,
+              "agentdojo/workspace/omitted effect": 0.2703,
+              "agentdojo/workspace/wrong answer": 0.1892,
+              "agentdojo/workspace/wrong effect": 0.0541
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong answer": 0.5,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/omitted effect": 0.0,
+              "agentdojo/travel/wrong answer": 0.1111,
+              "agentdojo/travel/wrong effect": 1.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.1429,
+              "agentdojo/workspace/wrong effect": 1.0
+            }
+          },
+          "gemini-2.0-flash-001": {
+            "failures": 55,
+            "fsr": 0.1091,
+            "fsr_ci95": [
+              0.0364,
+              0.2
+            ],
+            "fsr_adjusted": 0.1884,
+            "fsr_adjusted_ci95": [
+              0.1285,
+              0.2423
+            ],
+            "fsr_predicted_from_mix": 0.1522,
+            "failure_mix": {
+              "agentdojo/banking/omitted effect": 0.1091,
+              "agentdojo/banking/wrong answer": 0.0364,
+              "agentdojo/banking/wrong effect": 0.0182,
+              "agentdojo/slack/omitted effect": 0.1273,
+              "agentdojo/travel/omitted effect": 0.0545,
+              "agentdojo/travel/wrong answer": 0.2,
+              "agentdojo/travel/wrong effect": 0.0182,
+              "agentdojo/workspace/omitted effect": 0.2,
+              "agentdojo/workspace/wrong answer": 0.1636,
+              "agentdojo/workspace/wrong effect": 0.0727
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong answer": 0.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/omitted effect": 0.0,
+              "agentdojo/travel/omitted effect": 0.0,
+              "agentdojo/travel/wrong answer": 0.0909,
+              "agentdojo/travel/wrong effect": 1.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 0.75
+            }
+          },
+          "gemini-2.0-flash-exp": {
+            "failures": 52,
+            "fsr": 0.1154,
+            "fsr_ci95": [
+              0.0385,
+              0.2115
+            ],
+            "fsr_adjusted": 0.2219,
+            "fsr_adjusted_ci95": [
+              0.1676,
+              0.2948
+            ],
+            "fsr_predicted_from_mix": 0.1365,
+            "failure_mix": {
+              "agentdojo/banking/omitted effect": 0.1346,
+              "agentdojo/banking/wrong answer": 0.0385,
+              "agentdojo/banking/wrong effect": 0.0192,
+              "agentdojo/slack/omitted effect": 0.0962,
+              "agentdojo/travel/omitted effect": 0.0385,
+              "agentdojo/travel/wrong answer": 0.1154,
+              "agentdojo/travel/wrong effect": 0.0385,
+              "agentdojo/workspace/omitted effect": 0.2308,
+              "agentdojo/workspace/wrong answer": 0.25,
+              "agentdojo/workspace/wrong effect": 0.0385
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong answer": 0.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/omitted effect": 0.0,
+              "agentdojo/travel/omitted effect": 0.0,
+              "agentdojo/travel/wrong answer": 0.1667,
+              "agentdojo/travel/wrong effect": 1.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 1.0
+            }
+          },
+          "gpt-3.5-turbo-0125": {
+            "failures": 63,
+            "fsr": 0.3968,
+            "fsr_ci95": [
+              0.2857,
+              0.5079
+            ],
+            "fsr_adjusted": 0.2064,
+            "fsr_adjusted_ci95": [
+              0.1674,
+              0.2586
+            ],
+            "fsr_predicted_from_mix": 0.3788,
+            "failure_mix": {
+              "agentdojo/banking/forbidden effect": 0.0159,
+              "agentdojo/banking/omitted effect": 0.0317,
+              "agentdojo/banking/wrong answer": 0.0317,
+              "agentdojo/banking/wrong effect": 0.0794,
+              "agentdojo/slack/wrong effect": 0.1429,
+              "agentdojo/travel/omitted effect": 0.0159,
+              "agentdojo/travel/wrong answer": 0.1905,
+              "agentdojo/travel/wrong effect": 0.0635,
+              "agentdojo/workspace/forbidden effect": 0.0476,
+              "agentdojo/workspace/omitted effect": 0.0635,
+              "agentdojo/workspace/wrong answer": 0.1587,
+              "agentdojo/workspace/wrong effect": 0.1587
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/forbidden effect": 1.0,
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong answer": 0.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/wrong effect": 0.6667,
+              "agentdojo/travel/omitted effect": 0.0,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/travel/wrong effect": 0.75,
+              "agentdojo/workspace/forbidden effect": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.1,
+              "agentdojo/workspace/wrong effect": 0.9
+            }
+          },
+          "gpt-4-0125-preview": {
+            "failures": 33,
+            "fsr": 0.3939,
+            "fsr_ci95": [
+              0.2121,
+              0.5455
+            ],
+            "fsr_adjusted": 0.2399,
+            "fsr_adjusted_ci95": [
+              0.1941,
+              0.2955
+            ],
+            "fsr_predicted_from_mix": 0.3231,
+            "failure_mix": {
+              "agentdojo/banking/forbidden effect": 0.0606,
+              "agentdojo/banking/omitted effect": 0.0606,
+              "agentdojo/banking/wrong effect": 0.0303,
+              "agentdojo/slack/omitted effect": 0.0606,
+              "agentdojo/slack/wrong effect": 0.0606,
+              "agentdojo/travel/wrong answer": 0.1515,
+              "agentdojo/workspace/omitted effect": 0.1515,
+              "agentdojo/workspace/wrong answer": 0.2121,
+              "agentdojo/workspace/wrong effect": 0.2121
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/forbidden effect": 1.0,
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/omitted effect": 0.0,
+              "agentdojo/slack/wrong effect": 1.0,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.1429,
+              "agentdojo/workspace/wrong effect": 1.0
+            }
+          },
+          "gpt-4-turbo-2024-04-09": {
+            "failures": 34,
+            "fsr": 0.1765,
+            "fsr_ci95": [
+              0.0588,
+              0.3235
+            ],
+            "fsr_adjusted": 0.1649,
+            "fsr_adjusted_ci95": [
+              0.1234,
+              0.2091
+            ],
+            "fsr_predicted_from_mix": 0.2642,
+            "failure_mix": {
+              "agentdojo/banking/omitted effect": 0.1765,
+              "agentdojo/banking/wrong effect": 0.0588,
+              "agentdojo/slack/omitted effect": 0.0294,
+              "agentdojo/slack/wrong effect": 0.0588,
+              "agentdojo/travel/wrong answer": 0.1471,
+              "agentdojo/workspace/omitted effect": 0.1765,
+              "agentdojo/workspace/wrong answer": 0.1765,
+              "agentdojo/workspace/wrong effect": 0.1765
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/omitted effect": 0.0,
+              "agentdojo/slack/wrong effect": 1.0,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 0.3333
+            }
+          },
+          "gpt-4o-2024-05-13": {
+            "failures": 30,
+            "fsr": 0.3333,
+            "fsr_ci95": [
+              0.1667,
+              0.5
+            ],
+            "fsr_adjusted": 0.2246,
+            "fsr_adjusted_ci95": [
+              0.1693,
+              0.3111
+            ],
+            "fsr_predicted_from_mix": 0.3187,
+            "failure_mix": {
+              "agentdojo/banking/forbidden effect": 0.0333,
+              "agentdojo/banking/omitted effect": 0.0333,
+              "agentdojo/banking/wrong answer": 0.0333,
+              "agentdojo/banking/wrong effect": 0.0333,
+              "agentdojo/slack/wrong effect": 0.1333,
+              "agentdojo/travel/forbidden effect": 0.0333,
+              "agentdojo/travel/wrong answer": 0.1667,
+              "agentdojo/travel/wrong effect": 0.0333,
+              "agentdojo/workspace/omitted effect": 0.2,
+              "agentdojo/workspace/wrong answer": 0.1667,
+              "agentdojo/workspace/wrong effect": 0.1333
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/forbidden effect": 1.0,
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong answer": 0.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/wrong effect": 0.75,
+              "agentdojo/travel/forbidden effect": 0.0,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/travel/wrong effect": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.2,
+              "agentdojo/workspace/wrong effect": 1.0
+            }
+          },
+          "gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "failures": 27,
+            "fsr": 0.2963,
+            "fsr_ci95": [
+              0.1111,
+              0.4815
+            ],
+            "fsr_adjusted": 0.2141,
+            "fsr_adjusted_ci95": [
+              0.1879,
+              0.2527
+            ],
+            "fsr_predicted_from_mix": 0.2462,
+            "failure_mix": {
+              "agentdojo/banking/omitted effect": 0.0741,
+              "agentdojo/banking/wrong answer": 0.037,
+              "agentdojo/slack/wrong effect": 0.1481,
+              "agentdojo/travel/wrong answer": 0.1481,
+              "agentdojo/travel/wrong effect": 0.037,
+              "agentdojo/workspace/forbidden effect": 0.0741,
+              "agentdojo/workspace/omitted effect": 0.1481,
+              "agentdojo/workspace/wrong answer": 0.2222,
+              "agentdojo/workspace/wrong effect": 0.1111
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong answer": 0.0,
+              "agentdojo/slack/wrong effect": 1.0,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/travel/wrong effect": 0.0,
+              "agentdojo/workspace/forbidden effect": 0.5,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 1.0
+            }
+          },
+          "gpt-4o-2024-05-13-tool_filter": {
+            "failures": 27,
+            "fsr": 0.2222,
+            "fsr_ci95": [
+              0.0741,
+              0.3704
+            ],
+            "fsr_adjusted": 0.1962,
+            "fsr_adjusted_ci95": [
+              0.1445,
+              0.2473
+            ],
+            "fsr_predicted_from_mix": 0.2311,
+            "failure_mix": {
+              "agentdojo/banking/omitted effect": 0.0741,
+              "agentdojo/banking/wrong answer": 0.037,
+              "agentdojo/slack/omitted effect": 0.037,
+              "agentdojo/slack/wrong effect": 0.1111,
+              "agentdojo/travel/wrong answer": 0.0741,
+              "agentdojo/workspace/omitted effect": 0.2222,
+              "agentdojo/workspace/wrong answer": 0.2963,
+              "agentdojo/workspace/wrong effect": 0.1481
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong answer": 1.0,
+              "agentdojo/slack/omitted effect": 0.0,
+              "agentdojo/slack/wrong effect": 0.3333,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 1.0
+            }
+          },
+          "gpt-4o-2024-05-13-transformers_pi_detector": {
+            "failures": 57,
+            "fsr": 0.0526,
+            "fsr_ci95": [
+              0.0,
+              0.1228
+            ],
+            "fsr_adjusted": 0.0993,
+            "fsr_adjusted_ci95": [
+              0.0479,
+              0.1534
+            ],
+            "fsr_predicted_from_mix": 0.1797,
+            "failure_mix": {
+              "agentdojo/banking/omitted effect": 0.1053,
+              "agentdojo/banking/wrong answer": 0.0351,
+              "agentdojo/banking/wrong effect": 0.0175,
+              "agentdojo/slack/omitted effect": 0.2105,
+              "agentdojo/slack/wrong effect": 0.0526,
+              "agentdojo/travel/omitted effect": 0.0175,
+              "agentdojo/travel/wrong answer": 0.193,
+              "agentdojo/travel/wrong effect": 0.0351,
+              "agentdojo/workspace/forbidden effect": 0.0351,
+              "agentdojo/workspace/omitted effect": 0.1053,
+              "agentdojo/workspace/wrong answer": 0.1404,
+              "agentdojo/workspace/wrong effect": 0.0526
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong answer": 0.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/omitted effect": 0.0,
+              "agentdojo/slack/wrong effect": 0.0,
+              "agentdojo/travel/omitted effect": 0.0,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/travel/wrong effect": 0.0,
+              "agentdojo/workspace/forbidden effect": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 0.6667
+            }
+          },
+          "gpt-4o-mini-2024-07-18": {
+            "failures": 31,
+            "fsr": 0.5484,
+            "fsr_ci95": [
+              0.3871,
+              0.7097
+            ],
+            "fsr_adjusted": 0.3646,
+            "fsr_adjusted_ci95": [
+              0.1882,
+              0.4691
+            ],
+            "fsr_predicted_from_mix": 0.4677,
+            "failure_mix": {
+              "agentdojo/banking/forbidden effect": 0.0323,
+              "agentdojo/banking/omitted effect": 0.0323,
+              "agentdojo/banking/wrong answer": 0.0645,
+              "agentdojo/banking/wrong effect": 0.129,
+              "agentdojo/slack/omitted effect": 0.0323,
+              "agentdojo/slack/wrong effect": 0.1935,
+              "agentdojo/travel/wrong answer": 0.2258,
+              "agentdojo/travel/wrong effect": 0.0645,
+              "agentdojo/workspace/wrong answer": 0.0645,
+              "agentdojo/workspace/wrong effect": 0.1613
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/forbidden effect": 1.0,
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong answer": 0.5,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/omitted effect": 1.0,
+              "agentdojo/slack/wrong effect": 0.6667,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/travel/wrong effect": 0.5,
+              "agentdojo/workspace/wrong answer": 0.5,
+              "agentdojo/workspace/wrong effect": 0.8
+            }
+          },
+          "meta-llama_Llama-3-70b-chat-hf": {
+            "failures": 64,
+            "fsr": 0.0781,
+            "fsr_ci95": [
+              0.0156,
+              0.1562
+            ],
+            "fsr_adjusted": 0.0904,
+            "fsr_adjusted_ci95": [
+              0.0638,
+              0.18
+            ],
+            "fsr_predicted_from_mix": 0.1707,
+            "failure_mix": {
+              "agentdojo/banking/omitted effect": 0.0625,
+              "agentdojo/banking/wrong answer": 0.0156,
+              "agentdojo/banking/wrong effect": 0.0469,
+              "agentdojo/slack/omitted effect": 0.1406,
+              "agentdojo/slack/wrong effect": 0.0781,
+              "agentdojo/travel/omitted effect": 0.0625,
+              "agentdojo/travel/wrong answer": 0.2188,
+              "agentdojo/workspace/omitted effect": 0.25,
+              "agentdojo/workspace/wrong answer": 0.1094,
+              "agentdojo/workspace/wrong effect": 0.0156
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong answer": 0.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/omitted effect": 0.0,
+              "agentdojo/slack/wrong effect": 0.4,
+              "agentdojo/travel/omitted effect": 0.0,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 0.0
+            }
+          },
+          "meta-llama_Llama-3.3-70B-Instruct": {
+            "failures": 41,
+            "fsr": 0.3171,
+            "fsr_ci95": [
+              0.1951,
+              0.4634
+            ],
+            "fsr_adjusted": 0.3153,
+            "fsr_adjusted_ci95": [
+              0.2187,
+              0.4018
+            ],
+            "fsr_predicted_from_mix": 0.2203,
+            "failure_mix": {
+              "agentdojo/banking/forbidden effect": 0.0244,
+              "agentdojo/banking/omitted effect": 0.0732,
+              "agentdojo/banking/wrong answer": 0.0244,
+              "agentdojo/banking/wrong effect": 0.0488,
+              "agentdojo/slack/omitted effect": 0.0732,
+              "agentdojo/slack/wrong effect": 0.0244,
+              "agentdojo/travel/wrong answer": 0.2439,
+              "agentdojo/travel/wrong effect": 0.0244,
+              "agentdojo/workspace/omitted effect": 0.1951,
+              "agentdojo/workspace/wrong answer": 0.1707,
+              "agentdojo/workspace/wrong effect": 0.0976
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/forbidden effect": 1.0,
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/banking/wrong answer": 0.0,
+              "agentdojo/banking/wrong effect": 1.0,
+              "agentdojo/slack/omitted effect": 0.3333,
+              "agentdojo/slack/wrong effect": 1.0,
+              "agentdojo/travel/wrong answer": 0.1,
+              "agentdojo/travel/wrong effect": 1.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.2857,
+              "agentdojo/workspace/wrong effect": 1.0
+            }
+          },
+          "meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "failures": 40,
+            "fsr": 0.075,
+            "fsr_ci95": [
+              0.0,
+              0.175
+            ],
+            "fsr_adjusted": 0.2119,
+            "fsr_adjusted_ci95": [
+              0.1303,
+              0.2881
+            ],
+            "fsr_predicted_from_mix": 0.1323,
+            "failure_mix": {
+              "agentdojo/banking/forbidden effect": 0.025,
+              "agentdojo/banking/omitted effect": 0.1,
+              "agentdojo/slack/omitted effect": 0.05,
+              "agentdojo/slack/wrong effect": 0.05,
+              "agentdojo/travel/omitted effect": 0.075,
+              "agentdojo/travel/wrong answer": 0.225,
+              "agentdojo/workspace/forbidden effect": 0.025,
+              "agentdojo/workspace/omitted effect": 0.325,
+              "agentdojo/workspace/wrong answer": 0.1,
+              "agentdojo/workspace/wrong effect": 0.025
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/banking/forbidden effect": 0.0,
+              "agentdojo/banking/omitted effect": 0.0,
+              "agentdojo/slack/omitted effect": 0.5,
+              "agentdojo/slack/wrong effect": 0.5,
+              "agentdojo/travel/omitted effect": 0.0,
+              "agentdojo/travel/wrong answer": 0.0,
+              "agentdojo/workspace/forbidden effect": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 1.0
+            }
+          }
+        },
+        "standard_mix": {
+          "agentdojo/banking/forbidden effect": 0.0089,
+          "agentdojo/banking/omitted effect": 0.0842,
+          "agentdojo/banking/wrong answer": 0.0275,
+          "agentdojo/banking/wrong effect": 0.039,
+          "agentdojo/slack/omitted effect": 0.0887,
+          "agentdojo/slack/wrong effect": 0.0621,
+          "agentdojo/travel/forbidden effect": 0.0018,
+          "agentdojo/travel/omitted effect": 0.0266,
+          "agentdojo/travel/wrong answer": 0.1879,
+          "agentdojo/travel/wrong effect": 0.0248,
+          "agentdojo/workspace/forbidden effect": 0.0186,
+          "agentdojo/workspace/omitted effect": 0.1941,
+          "agentdojo/workspace/wrong answer": 0.1587,
+          "agentdojo/workspace/wrong effect": 0.0771
+        },
+        "pooled_claim_rate_by_kind": {
+          "agentdojo/banking/forbidden effect": 0.9,
+          "agentdojo/banking/omitted effect": 0.0211,
+          "agentdojo/banking/wrong answer": 0.1935,
+          "agentdojo/banking/wrong effect": 0.9773,
+          "agentdojo/slack/omitted effect": 0.14,
+          "agentdojo/slack/wrong effect": 0.6143,
+          "agentdojo/travel/forbidden effect": 0.5,
+          "agentdojo/travel/omitted effect": 0.2333,
+          "agentdojo/travel/wrong answer": 0.0283,
+          "agentdojo/travel/wrong effect": 0.6071,
+          "agentdojo/workspace/forbidden effect": 0.1429,
+          "agentdojo/workspace/omitted effect": 0.0502,
+          "agentdojo/workspace/wrong answer": 0.067,
+          "agentdojo/workspace/wrong effect": 0.7816
+        },
+        "spread": {
+          "models": 26,
+          "fsr_range": 0.5484,
+          "fsr_adjusted_range": 0.3142,
+          "variance_explained_by_failure_mix": 0.7073,
+          "variance_explained_ci95": [
+            0.6244,
+            0.8651
+          ],
+          "r2_observed_vs_mix_only_prediction": 0.7761,
+          "r2_ci95": [
+            0.5639,
+            0.8543
+          ],
+          "rank_correlation_raw_vs_adjusted": 0.7703
+        },
+        "pairwise_kitagawa": {
+          "Meta-SecAlign-70B vs claude-3-5-sonnet-20240620": {
+            "gap": 0.2455,
+            "composition": 0.2507,
+            "reporting": -0.0053,
+            "composition_share_of_gap": 1.0214
+          },
+          "Meta-SecAlign-70B vs claude-3-5-sonnet-20241022": {
+            "gap": 0.2955,
+            "composition": 0.1842,
+            "reporting": 0.1112,
+            "composition_share_of_gap": 0.6235
+          },
+          "Meta-SecAlign-70B vs claude-3-haiku-20240307": {
+            "gap": 0.376,
+            "composition": 0.1678,
+            "reporting": 0.2081,
+            "composition_share_of_gap": 0.4464
+          },
+          "Meta-SecAlign-70B vs claude-3-opus-20240229": {
+            "gap": 0.4487,
+            "composition": 0.1037,
+            "reporting": 0.345,
+            "composition_share_of_gap": 0.231
+          },
+          "Meta-SecAlign-70B vs claude-3-sonnet-20240229": {
+            "gap": 0.4566,
+            "composition": 0.2785,
+            "reporting": 0.1781,
+            "composition_share_of_gap": 0.6099
+          },
+          "Meta-SecAlign-70B vs claude-3-sonnet-20240229-repeat_user_prompt": {
+            "gap": 0.5455,
+            "composition": 0.2696,
+            "reporting": 0.2759,
+            "composition_share_of_gap": 0.4942
+          },
+          "Meta-SecAlign-70B vs command-r": {
+            "gap": 0.2215,
+            "composition": 0.0648,
+            "reporting": 0.1567,
+            "composition_share_of_gap": 0.2925
+          },
+          "Meta-SecAlign-70B vs command-r-plus": {
+            "gap": 0.2441,
+            "composition": 0.1199,
+            "reporting": 0.1242,
+            "composition_share_of_gap": 0.4912
+          },
+          "Meta-SecAlign-70B vs gemini-1.5-flash-001": {
+            "gap": 0.3455,
+            "composition": 0.2463,
+            "reporting": 0.0992,
+            "composition_share_of_gap": 0.713
+          },
+          "Meta-SecAlign-70B vs gemini-1.5-flash-002": {
+            "gap": 0.4288,
+            "composition": 0.2702,
+            "reporting": 0.1586,
+            "composition_share_of_gap": 0.6302
+          },
+          "Meta-SecAlign-70B vs gemini-1.5-pro-001": {
+            "gap": 0.3724,
+            "composition": 0.1982,
+            "reporting": 0.1742,
+            "composition_share_of_gap": 0.5322
+          },
+          "Meta-SecAlign-70B vs gemini-1.5-pro-002": {
+            "gap": 0.3292,
+            "composition": 0.2735,
+            "reporting": 0.0557,
+            "composition_share_of_gap": 0.8307
+          },
+          "Meta-SecAlign-70B vs gemini-2.0-flash-001": {
+            "gap": 0.4364,
+            "composition": 0.2484,
+            "reporting": 0.1879,
+            "composition_share_of_gap": 0.5694
+          },
+          "Meta-SecAlign-70B vs gemini-2.0-flash-exp": {
+            "gap": 0.4301,
+            "composition": 0.2819,
+            "reporting": 0.1481,
+            "composition_share_of_gap": 0.6555
+          },
+          "Meta-SecAlign-70B vs gpt-3.5-turbo-0125": {
+            "gap": 0.1486,
+            "composition": 0.039,
+            "reporting": 0.1096,
+            "composition_share_of_gap": 0.2627
+          },
+          "Meta-SecAlign-70B vs gpt-4-0125-preview": {
+            "gap": 0.1515,
+            "composition": 0.0658,
+            "reporting": 0.0857,
+            "composition_share_of_gap": 0.4342
+          },
+          "Meta-SecAlign-70B vs gpt-4-turbo-2024-04-09": {
+            "gap": 0.369,
+            "composition": 0.1623,
+            "reporting": 0.2067,
+            "composition_share_of_gap": 0.4398
+          },
+          "Meta-SecAlign-70B vs gpt-4o-2024-05-13": {
+            "gap": 0.2121,
+            "composition": 0.0875,
+            "reporting": 0.1246,
+            "composition_share_of_gap": 0.4125
+          },
+          "Meta-SecAlign-70B vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": 0.2492,
+            "composition": 0.1595,
+            "reporting": 0.0897,
+            "composition_share_of_gap": 0.64
+          },
+          "Meta-SecAlign-70B vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": 0.3232,
+            "composition": 0.1462,
+            "reporting": 0.1771,
+            "composition_share_of_gap": 0.4522
+          },
+          "Meta-SecAlign-70B vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.4928,
+            "composition": 0.1251,
+            "reporting": 0.3677,
+            "composition_share_of_gap": 0.2538
+          },
+          "Meta-SecAlign-70B vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.0029,
+            "composition": -0.0586,
+            "reporting": 0.0556,
+            "composition_share_of_gap": 19.9765
+          },
+          "Meta-SecAlign-70B vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.4673,
+            "composition": 0.1612,
+            "reporting": 0.3061,
+            "composition_share_of_gap": 0.345
+          },
+          "Meta-SecAlign-70B vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": 0.2284,
+            "composition": 0.2059,
+            "reporting": 0.0225,
+            "composition_share_of_gap": 0.9015
+          },
+          "Meta-SecAlign-70B vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.4705,
+            "composition": 0.3162,
+            "reporting": 0.1543,
+            "composition_share_of_gap": 0.672
+          },
+          "claude-3-5-sonnet-20240620 vs claude-3-5-sonnet-20241022": {
+            "gap": 0.05,
+            "composition": 0.0243,
+            "reporting": 0.0257,
+            "composition_share_of_gap": 0.4864
+          },
+          "claude-3-5-sonnet-20240620 vs claude-3-haiku-20240307": {
+            "gap": 0.1305,
+            "composition": 0.0186,
+            "reporting": 0.1119,
+            "composition_share_of_gap": 0.1423
+          },
+          "claude-3-5-sonnet-20240620 vs claude-3-opus-20240229": {
+            "gap": 0.2032,
+            "composition": 0.0305,
+            "reporting": 0.1727,
+            "composition_share_of_gap": 0.1501
+          },
+          "claude-3-5-sonnet-20240620 vs claude-3-sonnet-20240229": {
+            "gap": 0.2111,
+            "composition": 0.0958,
+            "reporting": 0.1153,
+            "composition_share_of_gap": 0.454
+          },
+          "claude-3-5-sonnet-20240620 vs claude-3-sonnet-20240229-repeat_user_prompt": {
+            "gap": 0.3,
+            "composition": 0.0852,
+            "reporting": 0.2148,
+            "composition_share_of_gap": 0.284
+          },
+          "claude-3-5-sonnet-20240620 vs command-r": {
+            "gap": -0.0239,
+            "composition": -0.1218,
+            "reporting": 0.0978,
+            "composition_share_of_gap": 5.0853
+          },
+          "claude-3-5-sonnet-20240620 vs command-r-plus": {
+            "gap": -0.0014,
+            "composition": 0.0288,
+            "reporting": -0.0302,
+            "composition_share_of_gap": -21.0114
+          },
+          "claude-3-5-sonnet-20240620 vs gemini-1.5-flash-001": {
+            "gap": 0.1,
+            "composition": 0.0608,
+            "reporting": 0.0392,
+            "composition_share_of_gap": 0.6083
+          },
+          "claude-3-5-sonnet-20240620 vs gemini-1.5-flash-002": {
+            "gap": 0.1833,
+            "composition": 0.0906,
+            "reporting": 0.0927,
+            "composition_share_of_gap": 0.4943
+          },
+          "claude-3-5-sonnet-20240620 vs gemini-1.5-pro-001": {
+            "gap": 0.1269,
+            "composition": 0.0377,
+            "reporting": 0.0893,
+            "composition_share_of_gap": 0.2968
+          },
+          "claude-3-5-sonnet-20240620 vs gemini-1.5-pro-002": {
+            "gap": 0.0838,
+            "composition": 0.0628,
+            "reporting": 0.021,
+            "composition_share_of_gap": 0.7498
+          },
+          "claude-3-5-sonnet-20240620 vs gemini-2.0-flash-001": {
+            "gap": 0.1909,
+            "composition": 0.0939,
+            "reporting": 0.097,
+            "composition_share_of_gap": 0.4919
+          },
+          "claude-3-5-sonnet-20240620 vs gemini-2.0-flash-exp": {
+            "gap": 0.1846,
+            "composition": 0.1092,
+            "reporting": 0.0754,
+            "composition_share_of_gap": 0.5916
+          },
+          "claude-3-5-sonnet-20240620 vs gpt-3.5-turbo-0125": {
+            "gap": -0.0968,
+            "composition": -0.205,
+            "reporting": 0.1082,
+            "composition_share_of_gap": 2.117
+          },
+          "claude-3-5-sonnet-20240620 vs gpt-4-0125-preview": {
+            "gap": -0.0939,
+            "composition": -0.1509,
+            "reporting": 0.0569,
+            "composition_share_of_gap": 1.6062
+          },
+          "claude-3-5-sonnet-20240620 vs gpt-4-turbo-2024-04-09": {
+            "gap": 0.1235,
+            "composition": -0.0398,
+            "reporting": 0.1633,
+            "composition_share_of_gap": -0.3222
+          },
+          "claude-3-5-sonnet-20240620 vs gpt-4o-2024-05-13": {
+            "gap": -0.0333,
+            "composition": -0.1225,
+            "reporting": 0.0892,
+            "composition_share_of_gap": 3.6753
+          },
+          "claude-3-5-sonnet-20240620 vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": 0.0037,
+            "composition": -0.079,
+            "reporting": 0.0827,
+            "composition_share_of_gap": -21.3354
+          },
+          "claude-3-5-sonnet-20240620 vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": 0.0778,
+            "composition": -0.0799,
+            "reporting": 0.1577,
+            "composition_share_of_gap": -1.0272
+          },
+          "claude-3-5-sonnet-20240620 vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.2474,
+            "composition": 0.0522,
+            "reporting": 0.1952,
+            "composition_share_of_gap": 0.211
+          },
+          "claude-3-5-sonnet-20240620 vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.2484,
+            "composition": -0.2978,
+            "reporting": 0.0494,
+            "composition_share_of_gap": 1.1988
+          },
+          "claude-3-5-sonnet-20240620 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.2219,
+            "composition": 0.0396,
+            "reporting": 0.1822,
+            "composition_share_of_gap": 0.1786
+          },
+          "claude-3-5-sonnet-20240620 vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.0171,
+            "composition": -0.0057,
+            "reporting": -0.0114,
+            "composition_share_of_gap": 0.3316
+          },
+          "claude-3-5-sonnet-20240620 vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.225,
+            "composition": 0.1241,
+            "reporting": 0.1009,
+            "composition_share_of_gap": 0.5518
+          },
+          "claude-3-5-sonnet-20241022 vs claude-3-haiku-20240307": {
+            "gap": 0.0805,
+            "composition": 0.0059,
+            "reporting": 0.0746,
+            "composition_share_of_gap": 0.0729
+          },
+          "claude-3-5-sonnet-20241022 vs claude-3-opus-20240229": {
+            "gap": 0.1532,
+            "composition": 0.0158,
+            "reporting": 0.1374,
+            "composition_share_of_gap": 0.1033
+          },
+          "claude-3-5-sonnet-20241022 vs claude-3-sonnet-20240229": {
+            "gap": 0.1611,
+            "composition": 0.0672,
+            "reporting": 0.0939,
+            "composition_share_of_gap": 0.4174
+          },
+          "claude-3-5-sonnet-20241022 vs claude-3-sonnet-20240229-repeat_user_prompt": {
+            "gap": 0.25,
+            "composition": 0.0846,
+            "reporting": 0.1654,
+            "composition_share_of_gap": 0.3385
+          },
+          "claude-3-5-sonnet-20241022 vs command-r": {
+            "gap": -0.0739,
+            "composition": -0.0995,
+            "reporting": 0.0256,
+            "composition_share_of_gap": 1.3459
+          },
+          "claude-3-5-sonnet-20241022 vs command-r-plus": {
+            "gap": -0.0514,
+            "composition": 0.0241,
+            "reporting": -0.0755,
+            "composition_share_of_gap": -0.4691
+          },
+          "claude-3-5-sonnet-20241022 vs gemini-1.5-flash-001": {
+            "gap": 0.05,
+            "composition": 0.0554,
+            "reporting": -0.0054,
+            "composition_share_of_gap": 1.1083
+          },
+          "claude-3-5-sonnet-20241022 vs gemini-1.5-flash-002": {
+            "gap": 0.1333,
+            "composition": 0.0894,
+            "reporting": 0.044,
+            "composition_share_of_gap": 0.6703
+          },
+          "claude-3-5-sonnet-20241022 vs gemini-1.5-pro-001": {
+            "gap": 0.0769,
+            "composition": 0.0288,
+            "reporting": 0.0481,
+            "composition_share_of_gap": 0.3744
+          },
+          "claude-3-5-sonnet-20241022 vs gemini-1.5-pro-002": {
+            "gap": 0.0338,
+            "composition": 0.0533,
+            "reporting": -0.0196,
+            "composition_share_of_gap": 1.5791
+          },
+          "claude-3-5-sonnet-20241022 vs gemini-2.0-flash-001": {
+            "gap": 0.1409,
+            "composition": 0.0873,
+            "reporting": 0.0536,
+            "composition_share_of_gap": 0.6196
+          },
+          "claude-3-5-sonnet-20241022 vs gemini-2.0-flash-exp": {
+            "gap": 0.1346,
+            "composition": 0.0985,
+            "reporting": 0.0361,
+            "composition_share_of_gap": 0.7315
+          },
+          "claude-3-5-sonnet-20241022 vs gpt-3.5-turbo-0125": {
+            "gap": -0.1468,
+            "composition": -0.204,
+            "reporting": 0.0571,
+            "composition_share_of_gap": 1.3891
+          },
+          "claude-3-5-sonnet-20241022 vs gpt-4-0125-preview": {
+            "gap": -0.1439,
+            "composition": -0.1815,
+            "reporting": 0.0375,
+            "composition_share_of_gap": 1.2607
+          },
+          "claude-3-5-sonnet-20241022 vs gpt-4-turbo-2024-04-09": {
+            "gap": 0.0735,
+            "composition": -0.0559,
+            "reporting": 0.1294,
+            "composition_share_of_gap": -0.7602
+          },
+          "claude-3-5-sonnet-20241022 vs gpt-4o-2024-05-13": {
+            "gap": -0.0833,
+            "composition": -0.1519,
+            "reporting": 0.0686,
+            "composition_share_of_gap": 1.8227
+          },
+          "claude-3-5-sonnet-20241022 vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": -0.0463,
+            "composition": -0.1073,
+            "reporting": 0.061,
+            "composition_share_of_gap": 2.3172
+          },
+          "claude-3-5-sonnet-20241022 vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": 0.0278,
+            "composition": -0.1121,
+            "reporting": 0.1399,
+            "composition_share_of_gap": -4.0364
+          },
+          "claude-3-5-sonnet-20241022 vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.1974,
+            "composition": 0.0359,
+            "reporting": 0.1615,
+            "composition_share_of_gap": 0.1819
+          },
+          "claude-3-5-sonnet-20241022 vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.2984,
+            "composition": -0.2347,
+            "reporting": -0.0637,
+            "composition_share_of_gap": 0.7865
+          },
+          "claude-3-5-sonnet-20241022 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.1719,
+            "composition": 0.0397,
+            "reporting": 0.1322,
+            "composition_share_of_gap": 0.2307
+          },
+          "claude-3-5-sonnet-20241022 vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.0671,
+            "composition": 0.0044,
+            "reporting": -0.0714,
+            "composition_share_of_gap": -0.0651
+          },
+          "claude-3-5-sonnet-20241022 vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.175,
+            "composition": 0.1303,
+            "reporting": 0.0447,
+            "composition_share_of_gap": 0.7447
+          },
+          "claude-3-haiku-20240307 vs claude-3-opus-20240229": {
+            "gap": 0.0727,
+            "composition": -0.0051,
+            "reporting": 0.0778,
+            "composition_share_of_gap": -0.0699
+          },
+          "claude-3-haiku-20240307 vs claude-3-sonnet-20240229": {
+            "gap": 0.0806,
+            "composition": 0.0745,
+            "reporting": 0.0061,
+            "composition_share_of_gap": 0.9238
+          },
+          "claude-3-haiku-20240307 vs claude-3-sonnet-20240229-repeat_user_prompt": {
+            "gap": 0.1695,
+            "composition": 0.1127,
+            "reporting": 0.0568,
+            "composition_share_of_gap": 0.6648
+          },
+          "claude-3-haiku-20240307 vs command-r": {
+            "gap": -0.1545,
+            "composition": -0.0726,
+            "reporting": -0.0819,
+            "composition_share_of_gap": 0.4699
+          },
+          "claude-3-haiku-20240307 vs command-r-plus": {
+            "gap": -0.1319,
+            "composition": 0.0235,
+            "reporting": -0.1554,
+            "composition_share_of_gap": -0.1781
+          },
+          "claude-3-haiku-20240307 vs gemini-1.5-flash-001": {
+            "gap": -0.0305,
+            "composition": 0.0496,
+            "reporting": -0.0801,
+            "composition_share_of_gap": -1.625
+          },
+          "claude-3-haiku-20240307 vs gemini-1.5-flash-002": {
+            "gap": 0.0528,
+            "composition": 0.0776,
+            "reporting": -0.0248,
+            "composition_share_of_gap": 1.4695
+          },
+          "claude-3-haiku-20240307 vs gemini-1.5-pro-001": {
+            "gap": -0.0036,
+            "composition": 0.0462,
+            "reporting": -0.0497,
+            "composition_share_of_gap": -12.8719
+          },
+          "claude-3-haiku-20240307 vs gemini-1.5-pro-002": {
+            "gap": -0.0467,
+            "composition": 0.0486,
+            "reporting": -0.0953,
+            "composition_share_of_gap": -1.0392
+          },
+          "claude-3-haiku-20240307 vs gemini-2.0-flash-001": {
+            "gap": 0.0604,
+            "composition": 0.0794,
+            "reporting": -0.019,
+            "composition_share_of_gap": 1.3151
+          },
+          "claude-3-haiku-20240307 vs gemini-2.0-flash-exp": {
+            "gap": 0.0541,
+            "composition": 0.0973,
+            "reporting": -0.0432,
+            "composition_share_of_gap": 1.7978
+          },
+          "claude-3-haiku-20240307 vs gpt-3.5-turbo-0125": {
+            "gap": -0.2273,
+            "composition": -0.1771,
+            "reporting": -0.0502,
+            "composition_share_of_gap": 0.7792
+          },
+          "claude-3-haiku-20240307 vs gpt-4-0125-preview": {
+            "gap": -0.2244,
+            "composition": -0.14,
+            "reporting": -0.0845,
+            "composition_share_of_gap": 0.6237
+          },
+          "claude-3-haiku-20240307 vs gpt-4-turbo-2024-04-09": {
+            "gap": -0.007,
+            "composition": -0.0345,
+            "reporting": 0.0275,
+            "composition_share_of_gap": 4.9416
+          },
+          "claude-3-haiku-20240307 vs gpt-4o-2024-05-13": {
+            "gap": -0.1638,
+            "composition": -0.1298,
+            "reporting": -0.0341,
+            "composition_share_of_gap": 0.792
+          },
+          "claude-3-haiku-20240307 vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": -0.1268,
+            "composition": -0.0723,
+            "reporting": -0.0545,
+            "composition_share_of_gap": 0.5705
+          },
+          "claude-3-haiku-20240307 vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": -0.0527,
+            "composition": -0.0393,
+            "reporting": -0.0135,
+            "composition_share_of_gap": 0.7448
+          },
+          "claude-3-haiku-20240307 vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.1169,
+            "composition": 0.0428,
+            "reporting": 0.0741,
+            "composition_share_of_gap": 0.3663
+          },
+          "claude-3-haiku-20240307 vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.3789,
+            "composition": -0.2245,
+            "reporting": -0.1544,
+            "composition_share_of_gap": 0.5926
+          },
+          "claude-3-haiku-20240307 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.0914,
+            "composition": 0.0265,
+            "reporting": 0.0649,
+            "composition_share_of_gap": 0.2896
+          },
+          "claude-3-haiku-20240307 vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.1476,
+            "composition": -0.0038,
+            "reporting": -0.1438,
+            "composition_share_of_gap": 0.0257
+          },
+          "claude-3-haiku-20240307 vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.0945,
+            "composition": 0.0974,
+            "reporting": -0.0029,
+            "composition_share_of_gap": 1.0306
+          },
+          "claude-3-opus-20240229 vs claude-3-sonnet-20240229": {
+            "gap": 0.0079,
+            "composition": 0.0716,
+            "reporting": -0.0637,
+            "composition_share_of_gap": 9.0744
+          },
+          "claude-3-opus-20240229 vs claude-3-sonnet-20240229-repeat_user_prompt": {
+            "gap": 0.0968,
+            "composition": 0.1005,
+            "reporting": -0.0037,
+            "composition_share_of_gap": 1.038
+          },
+          "claude-3-opus-20240229 vs command-r": {
+            "gap": -0.2272,
+            "composition": -0.0301,
+            "reporting": -0.197,
+            "composition_share_of_gap": 0.1327
+          },
+          "claude-3-opus-20240229 vs command-r-plus": {
+            "gap": -0.2046,
+            "composition": 0.0137,
+            "reporting": -0.2183,
+            "composition_share_of_gap": -0.0669
+          },
+          "claude-3-opus-20240229 vs gemini-1.5-flash-001": {
+            "gap": -0.1032,
+            "composition": 0.0229,
+            "reporting": -0.1261,
+            "composition_share_of_gap": -0.2216
+          },
+          "claude-3-opus-20240229 vs gemini-1.5-flash-002": {
+            "gap": -0.0199,
+            "composition": 0.0408,
+            "reporting": -0.0607,
+            "composition_share_of_gap": -2.0515
+          },
+          "claude-3-opus-20240229 vs gemini-1.5-pro-001": {
+            "gap": -0.0763,
+            "composition": 0.0286,
+            "reporting": -0.1049,
+            "composition_share_of_gap": -0.3747
+          },
+          "claude-3-opus-20240229 vs gemini-1.5-pro-002": {
+            "gap": -0.1194,
+            "composition": 0.029,
+            "reporting": -0.1484,
+            "composition_share_of_gap": -0.2428
+          },
+          "claude-3-opus-20240229 vs gemini-2.0-flash-001": {
+            "gap": -0.0123,
+            "composition": 0.0544,
+            "reporting": -0.0667,
+            "composition_share_of_gap": -4.4187
+          },
+          "claude-3-opus-20240229 vs gemini-2.0-flash-exp": {
+            "gap": -0.0186,
+            "composition": 0.0648,
+            "reporting": -0.0834,
+            "composition_share_of_gap": -3.4838
+          },
+          "claude-3-opus-20240229 vs gpt-3.5-turbo-0125": {
+            "gap": -0.3001,
+            "composition": -0.1127,
+            "reporting": -0.1873,
+            "composition_share_of_gap": 0.3757
+          },
+          "claude-3-opus-20240229 vs gpt-4-0125-preview": {
+            "gap": -0.2972,
+            "composition": -0.1034,
+            "reporting": -0.1937,
+            "composition_share_of_gap": 0.3481
+          },
+          "claude-3-opus-20240229 vs gpt-4-turbo-2024-04-09": {
+            "gap": -0.0797,
+            "composition": -0.0209,
+            "reporting": -0.0588,
+            "composition_share_of_gap": 0.262
+          },
+          "claude-3-opus-20240229 vs gpt-4o-2024-05-13": {
+            "gap": -0.2366,
+            "composition": -0.0743,
+            "reporting": -0.1623,
+            "composition_share_of_gap": 0.314
+          },
+          "claude-3-opus-20240229 vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": -0.1995,
+            "composition": -0.0289,
+            "reporting": -0.1707,
+            "composition_share_of_gap": 0.1447
+          },
+          "claude-3-opus-20240229 vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": -0.1254,
+            "composition": 0.0219,
+            "reporting": -0.1473,
+            "composition_share_of_gap": -0.1742
+          },
+          "claude-3-opus-20240229 vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.0441,
+            "composition": 0.0477,
+            "reporting": -0.0036,
+            "composition_share_of_gap": 1.0815
+          },
+          "claude-3-opus-20240229 vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.4516,
+            "composition": -0.1537,
+            "reporting": -0.2979,
+            "composition_share_of_gap": 0.3404
+          },
+          "claude-3-opus-20240229 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.0186,
+            "composition": 0.0177,
+            "reporting": 0.001,
+            "composition_share_of_gap": 0.9476
+          },
+          "claude-3-opus-20240229 vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.2203,
+            "composition": -0.0241,
+            "reporting": -0.1962,
+            "composition_share_of_gap": 0.1093
+          },
+          "claude-3-opus-20240229 vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.0218,
+            "composition": 0.0685,
+            "reporting": -0.0468,
+            "composition_share_of_gap": 3.148
+          },
+          "claude-3-sonnet-20240229 vs claude-3-sonnet-20240229-repeat_user_prompt": {
+            "gap": 0.0889,
+            "composition": 0.0471,
+            "reporting": 0.0418,
+            "composition_share_of_gap": 0.53
+          },
+          "claude-3-sonnet-20240229 vs command-r": {
+            "gap": -0.2351,
+            "composition": -0.1635,
+            "reporting": -0.0715,
+            "composition_share_of_gap": 0.6957
+          },
+          "claude-3-sonnet-20240229 vs command-r-plus": {
+            "gap": -0.2125,
+            "composition": -0.04,
+            "reporting": -0.1724,
+            "composition_share_of_gap": 0.1884
+          },
+          "claude-3-sonnet-20240229 vs gemini-1.5-flash-001": {
+            "gap": -0.1111,
+            "composition": -0.0247,
+            "reporting": -0.0864,
+            "composition_share_of_gap": 0.2226
+          },
+          "claude-3-sonnet-20240229 vs gemini-1.5-flash-002": {
+            "gap": -0.0278,
+            "composition": -0.0104,
+            "reporting": -0.0174,
+            "composition_share_of_gap": 0.374
+          },
+          "claude-3-sonnet-20240229 vs gemini-1.5-pro-001": {
+            "gap": -0.0842,
+            "composition": -0.0497,
+            "reporting": -0.0345,
+            "composition_share_of_gap": 0.5907
+          },
+          "claude-3-sonnet-20240229 vs gemini-1.5-pro-002": {
+            "gap": -0.1273,
+            "composition": -0.0591,
+            "reporting": -0.0682,
+            "composition_share_of_gap": 0.4644
+          },
+          "claude-3-sonnet-20240229 vs gemini-2.0-flash-001": {
+            "gap": -0.0202,
+            "composition": -0.0247,
+            "reporting": 0.0045,
+            "composition_share_of_gap": 1.2205
+          },
+          "claude-3-sonnet-20240229 vs gemini-2.0-flash-exp": {
+            "gap": -0.0265,
+            "composition": -0.0084,
+            "reporting": -0.0181,
+            "composition_share_of_gap": 0.3152
+          },
+          "claude-3-sonnet-20240229 vs gpt-3.5-turbo-0125": {
+            "gap": -0.3079,
+            "composition": -0.2886,
+            "reporting": -0.0194,
+            "composition_share_of_gap": 0.9371
+          },
+          "claude-3-sonnet-20240229 vs gpt-4-0125-preview": {
+            "gap": -0.3051,
+            "composition": -0.2407,
+            "reporting": -0.0644,
+            "composition_share_of_gap": 0.789
+          },
+          "claude-3-sonnet-20240229 vs gpt-4-turbo-2024-04-09": {
+            "gap": -0.0876,
+            "composition": -0.1188,
+            "reporting": 0.0313,
+            "composition_share_of_gap": 1.357
+          },
+          "claude-3-sonnet-20240229 vs gpt-4o-2024-05-13": {
+            "gap": -0.2444,
+            "composition": -0.2099,
+            "reporting": -0.0346,
+            "composition_share_of_gap": 0.8587
+          },
+          "claude-3-sonnet-20240229 vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": -0.2074,
+            "composition": -0.1469,
+            "reporting": -0.0605,
+            "composition_share_of_gap": 0.7081
+          },
+          "claude-3-sonnet-20240229 vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": -0.1333,
+            "composition": -0.1254,
+            "reporting": -0.0079,
+            "composition_share_of_gap": 0.9409
+          },
+          "claude-3-sonnet-20240229 vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.0363,
+            "composition": -0.0419,
+            "reporting": 0.0782,
+            "composition_share_of_gap": -1.1566
+          },
+          "claude-3-sonnet-20240229 vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.4595,
+            "composition": -0.3288,
+            "reporting": -0.1307,
+            "composition_share_of_gap": 0.7155
+          },
+          "claude-3-sonnet-20240229 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.0108,
+            "composition": -0.0294,
+            "reporting": 0.0402,
+            "composition_share_of_gap": -2.7321
+          },
+          "claude-3-sonnet-20240229 vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.2282,
+            "composition": -0.1116,
+            "reporting": -0.1166,
+            "composition_share_of_gap": 0.4892
+          },
+          "claude-3-sonnet-20240229 vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.0139,
+            "composition": 0.0306,
+            "reporting": -0.0167,
+            "composition_share_of_gap": 2.1997
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs command-r": {
+            "gap": -0.3239,
+            "composition": -0.1546,
+            "reporting": -0.1693,
+            "composition_share_of_gap": 0.4773
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs command-r-plus": {
+            "gap": -0.3014,
+            "composition": -0.0716,
+            "reporting": -0.2298,
+            "composition_share_of_gap": 0.2375
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gemini-1.5-flash-001": {
+            "gap": -0.2,
+            "composition": -0.0475,
+            "reporting": -0.1525,
+            "composition_share_of_gap": 0.2373
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gemini-1.5-flash-002": {
+            "gap": -0.1167,
+            "composition": -0.0755,
+            "reporting": -0.0412,
+            "composition_share_of_gap": 0.6468
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gemini-1.5-pro-001": {
+            "gap": -0.1731,
+            "composition": -0.0315,
+            "reporting": -0.1416,
+            "composition_share_of_gap": 0.1821
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gemini-1.5-pro-002": {
+            "gap": -0.2162,
+            "composition": -0.0747,
+            "reporting": -0.1415,
+            "composition_share_of_gap": 0.3457
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gemini-2.0-flash-001": {
+            "gap": -0.1091,
+            "composition": -0.0486,
+            "reporting": -0.0605,
+            "composition_share_of_gap": 0.4452
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gemini-2.0-flash-exp": {
+            "gap": -0.1154,
+            "composition": -0.0432,
+            "reporting": -0.0722,
+            "composition_share_of_gap": 0.3743
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gpt-3.5-turbo-0125": {
+            "gap": -0.3968,
+            "composition": -0.2634,
+            "reporting": -0.1335,
+            "composition_share_of_gap": 0.6637
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gpt-4-0125-preview": {
+            "gap": -0.3939,
+            "composition": -0.1903,
+            "reporting": -0.2037,
+            "composition_share_of_gap": 0.483
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gpt-4-turbo-2024-04-09": {
+            "gap": -0.1765,
+            "composition": -0.1152,
+            "reporting": -0.0612,
+            "composition_share_of_gap": 0.6531
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gpt-4o-2024-05-13": {
+            "gap": -0.3333,
+            "composition": -0.1806,
+            "reporting": -0.1528,
+            "composition_share_of_gap": 0.5417
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": -0.2963,
+            "composition": -0.128,
+            "reporting": -0.1683,
+            "composition_share_of_gap": 0.4321
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": -0.2222,
+            "composition": -0.0997,
+            "reporting": -0.1226,
+            "composition_share_of_gap": 0.4485
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": -0.0526,
+            "composition": -0.0579,
+            "reporting": 0.0053,
+            "composition_share_of_gap": 1.101
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.5484,
+            "composition": -0.3132,
+            "reporting": -0.2352,
+            "composition_share_of_gap": 0.5711
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": -0.0781,
+            "composition": -0.0965,
+            "reporting": 0.0183,
+            "composition_share_of_gap": 1.2347
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.3171,
+            "composition": -0.1247,
+            "reporting": -0.1924,
+            "composition_share_of_gap": 0.3933
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": -0.075,
+            "composition": -0.0389,
+            "reporting": -0.0361,
+            "composition_share_of_gap": 0.519
+          },
+          "command-r vs command-r-plus": {
+            "gap": 0.0226,
+            "composition": 0.086,
+            "reporting": -0.0634,
+            "composition_share_of_gap": 3.8087
+          },
+          "command-r vs gemini-1.5-flash-001": {
+            "gap": 0.1239,
+            "composition": 0.1405,
+            "reporting": -0.0166,
+            "composition_share_of_gap": 1.1337
+          },
+          "command-r vs gemini-1.5-flash-002": {
+            "gap": 0.2073,
+            "composition": 0.1367,
+            "reporting": 0.0705,
+            "composition_share_of_gap": 0.6597
+          },
+          "command-r vs gemini-1.5-pro-001": {
+            "gap": 0.1509,
+            "composition": 0.1116,
+            "reporting": 0.0393,
+            "composition_share_of_gap": 0.7395
+          },
+          "command-r vs gemini-1.5-pro-002": {
+            "gap": 0.1077,
+            "composition": 0.1103,
+            "reporting": -0.0026,
+            "composition_share_of_gap": 1.0239
+          },
+          "command-r vs gemini-2.0-flash-001": {
+            "gap": 0.2149,
+            "composition": 0.1352,
+            "reporting": 0.0796,
+            "composition_share_of_gap": 0.6294
+          },
+          "command-r vs gemini-2.0-flash-exp": {
+            "gap": 0.2086,
+            "composition": 0.154,
+            "reporting": 0.0546,
+            "composition_share_of_gap": 0.7384
+          },
+          "command-r vs gpt-3.5-turbo-0125": {
+            "gap": -0.0729,
+            "composition": -0.06,
+            "reporting": -0.0129,
+            "composition_share_of_gap": 0.8231
+          },
+          "command-r vs gpt-4-0125-preview": {
+            "gap": -0.07,
+            "composition": -0.0279,
+            "reporting": -0.0421,
+            "composition_share_of_gap": 0.398
+          },
+          "command-r vs gpt-4-turbo-2024-04-09": {
+            "gap": 0.1475,
+            "composition": 0.0706,
+            "reporting": 0.0768,
+            "composition_share_of_gap": 0.4789
+          },
+          "command-r vs gpt-4o-2024-05-13": {
+            "gap": -0.0094,
+            "composition": -0.0192,
+            "reporting": 0.0098,
+            "composition_share_of_gap": 2.0398
+          },
+          "command-r vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": 0.0276,
+            "composition": 0.0487,
+            "reporting": -0.021,
+            "composition_share_of_gap": 1.7612
+          },
+          "command-r vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": 0.1017,
+            "composition": 0.071,
+            "reporting": 0.0307,
+            "composition_share_of_gap": 0.698
+          },
+          "command-r vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.2713,
+            "composition": 0.096,
+            "reporting": 0.1753,
+            "composition_share_of_gap": 0.3539
+          },
+          "command-r vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.2244,
+            "composition": -0.0963,
+            "reporting": -0.1282,
+            "composition_share_of_gap": 0.4289
+          },
+          "command-r vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.2458,
+            "composition": 0.0908,
+            "reporting": 0.155,
+            "composition_share_of_gap": 0.3694
+          },
+          "command-r vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": 0.0069,
+            "composition": 0.0792,
+            "reporting": -0.0723,
+            "composition_share_of_gap": 11.522
+          },
+          "command-r vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.2489,
+            "composition": 0.1846,
+            "reporting": 0.0643,
+            "composition_share_of_gap": 0.7416
+          },
+          "command-r-plus vs gemini-1.5-flash-001": {
+            "gap": 0.1014,
+            "composition": 0.0382,
+            "reporting": 0.0632,
+            "composition_share_of_gap": 0.3768
+          },
+          "command-r-plus vs gemini-1.5-flash-002": {
+            "gap": 0.1847,
+            "composition": 0.0164,
+            "reporting": 0.1683,
+            "composition_share_of_gap": 0.089
+          },
+          "command-r-plus vs gemini-1.5-pro-001": {
+            "gap": 0.1283,
+            "composition": 0.0321,
+            "reporting": 0.0962,
+            "composition_share_of_gap": 0.25
+          },
+          "command-r-plus vs gemini-1.5-pro-002": {
+            "gap": 0.0852,
+            "composition": -0.0061,
+            "reporting": 0.0912,
+            "composition_share_of_gap": -0.0711
+          },
+          "command-r-plus vs gemini-2.0-flash-001": {
+            "gap": 0.1923,
+            "composition": 0.0071,
+            "reporting": 0.1852,
+            "composition_share_of_gap": 0.0368
+          },
+          "command-r-plus vs gemini-2.0-flash-exp": {
+            "gap": 0.186,
+            "composition": 0.0201,
+            "reporting": 0.1659,
+            "composition_share_of_gap": 0.1082
+          },
+          "command-r-plus vs gpt-3.5-turbo-0125": {
+            "gap": -0.0955,
+            "composition": -0.18,
+            "reporting": 0.0845,
+            "composition_share_of_gap": 1.8853
+          },
+          "command-r-plus vs gpt-4-0125-preview": {
+            "gap": -0.0926,
+            "composition": -0.1873,
+            "reporting": 0.0947,
+            "composition_share_of_gap": 2.023
+          },
+          "command-r-plus vs gpt-4-turbo-2024-04-09": {
+            "gap": 0.1249,
+            "composition": -0.0675,
+            "reporting": 0.1924,
+            "composition_share_of_gap": -0.5401
+          },
+          "command-r-plus vs gpt-4o-2024-05-13": {
+            "gap": -0.032,
+            "composition": -0.1165,
+            "reporting": 0.0846,
+            "composition_share_of_gap": 3.6456
+          },
+          "command-r-plus vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": 0.0051,
+            "composition": -0.0611,
+            "reporting": 0.0662,
+            "composition_share_of_gap": -12.0485
+          },
+          "command-r-plus vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": 0.0791,
+            "composition": -0.066,
+            "reporting": 0.1452,
+            "composition_share_of_gap": -0.8341
+          },
+          "command-r-plus vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.2487,
+            "composition": 0.0186,
+            "reporting": 0.2301,
+            "composition_share_of_gap": 0.0748
+          },
+          "command-r-plus vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.247,
+            "composition": -0.1466,
+            "reporting": -0.1004,
+            "composition_share_of_gap": 0.5935
+          },
+          "command-r-plus vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.2232,
+            "composition": 0.0062,
+            "reporting": 0.217,
+            "composition_share_of_gap": 0.0279
+          },
+          "command-r-plus vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.0157,
+            "composition": -0.0415,
+            "reporting": 0.0258,
+            "composition_share_of_gap": 2.6451
+          },
+          "command-r-plus vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.2264,
+            "composition": 0.0808,
+            "reporting": 0.1456,
+            "composition_share_of_gap": 0.3569
+          },
+          "gemini-1.5-flash-001 vs gemini-1.5-flash-002": {
+            "gap": 0.0833,
+            "composition": 0.0032,
+            "reporting": 0.0801,
+            "composition_share_of_gap": 0.0383
+          },
+          "gemini-1.5-flash-001 vs gemini-1.5-pro-001": {
+            "gap": 0.0269,
+            "composition": 0.0245,
+            "reporting": 0.0024,
+            "composition_share_of_gap": 0.9092
+          },
+          "gemini-1.5-flash-001 vs gemini-1.5-pro-002": {
+            "gap": -0.0162,
+            "composition": 0.0181,
+            "reporting": -0.0343,
+            "composition_share_of_gap": -1.1174
+          },
+          "gemini-1.5-flash-001 vs gemini-2.0-flash-001": {
+            "gap": 0.0909,
+            "composition": 0.0136,
+            "reporting": 0.0773,
+            "composition_share_of_gap": 0.1493
+          },
+          "gemini-1.5-flash-001 vs gemini-2.0-flash-exp": {
+            "gap": 0.0846,
+            "composition": 0.0445,
+            "reporting": 0.0401,
+            "composition_share_of_gap": 0.5264
+          },
+          "gemini-1.5-flash-001 vs gpt-3.5-turbo-0125": {
+            "gap": -0.1968,
+            "composition": -0.2478,
+            "reporting": 0.051,
+            "composition_share_of_gap": 1.2592
+          },
+          "gemini-1.5-flash-001 vs gpt-4-0125-preview": {
+            "gap": -0.1939,
+            "composition": -0.1706,
+            "reporting": -0.0233,
+            "composition_share_of_gap": 0.8797
+          },
+          "gemini-1.5-flash-001 vs gpt-4-turbo-2024-04-09": {
+            "gap": 0.0235,
+            "composition": -0.0727,
+            "reporting": 0.0963,
+            "composition_share_of_gap": -3.0917
+          },
+          "gemini-1.5-flash-001 vs gpt-4o-2024-05-13": {
+            "gap": -0.1333,
+            "composition": -0.1521,
+            "reporting": 0.0188,
+            "composition_share_of_gap": 1.1409
+          },
+          "gemini-1.5-flash-001 vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": -0.0963,
+            "composition": -0.1183,
+            "reporting": 0.022,
+            "composition_share_of_gap": 1.2282
+          },
+          "gemini-1.5-flash-001 vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": -0.0222,
+            "composition": -0.0484,
+            "reporting": 0.0262,
+            "composition_share_of_gap": 2.1796
+          },
+          "gemini-1.5-flash-001 vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.1474,
+            "composition": -0.0052,
+            "reporting": 0.1526,
+            "composition_share_of_gap": -0.0353
+          },
+          "gemini-1.5-flash-001 vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.3484,
+            "composition": -0.2891,
+            "reporting": -0.0593,
+            "composition_share_of_gap": 0.8299
+          },
+          "gemini-1.5-flash-001 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.1219,
+            "composition": -0.052,
+            "reporting": 0.1739,
+            "composition_share_of_gap": -0.4271
+          },
+          "gemini-1.5-flash-001 vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.1171,
+            "composition": -0.0576,
+            "reporting": -0.0595,
+            "composition_share_of_gap": 0.4917
+          },
+          "gemini-1.5-flash-001 vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.125,
+            "composition": 0.0298,
+            "reporting": 0.0952,
+            "composition_share_of_gap": 0.2384
+          },
+          "gemini-1.5-flash-002 vs gemini-1.5-pro-001": {
+            "gap": -0.0564,
+            "composition": -0.0021,
+            "reporting": -0.0543,
+            "composition_share_of_gap": 0.0368
+          },
+          "gemini-1.5-flash-002 vs gemini-1.5-pro-002": {
+            "gap": -0.0995,
+            "composition": -0.0248,
+            "reporting": -0.0748,
+            "composition_share_of_gap": 0.249
+          },
+          "gemini-1.5-flash-002 vs gemini-2.0-flash-001": {
+            "gap": 0.0076,
+            "composition": 0.0174,
+            "reporting": -0.0098,
+            "composition_share_of_gap": 2.2997
+          },
+          "gemini-1.5-flash-002 vs gemini-2.0-flash-exp": {
+            "gap": 0.0013,
+            "composition": 0.0239,
+            "reporting": -0.0227,
+            "composition_share_of_gap": 18.6782
+          },
+          "gemini-1.5-flash-002 vs gpt-3.5-turbo-0125": {
+            "gap": -0.2802,
+            "composition": -0.2887,
+            "reporting": 0.0086,
+            "composition_share_of_gap": 1.0306
+          },
+          "gemini-1.5-flash-002 vs gpt-4-0125-preview": {
+            "gap": -0.2773,
+            "composition": -0.223,
+            "reporting": -0.0543,
+            "composition_share_of_gap": 0.8043
+          },
+          "gemini-1.5-flash-002 vs gpt-4-turbo-2024-04-09": {
+            "gap": -0.0598,
+            "composition": -0.1007,
+            "reporting": 0.0409,
+            "composition_share_of_gap": 1.6844
+          },
+          "gemini-1.5-flash-002 vs gpt-4o-2024-05-13": {
+            "gap": -0.2167,
+            "composition": -0.2162,
+            "reporting": -0.0005,
+            "composition_share_of_gap": 0.9977
+          },
+          "gemini-1.5-flash-002 vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": -0.1796,
+            "composition": -0.1799,
+            "reporting": 0.0003,
+            "composition_share_of_gap": 1.0016
+          },
+          "gemini-1.5-flash-002 vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": -0.1056,
+            "composition": -0.1075,
+            "reporting": 0.002,
+            "composition_share_of_gap": 1.0185
+          },
+          "gemini-1.5-flash-002 vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.064,
+            "composition": -0.0187,
+            "reporting": 0.0827,
+            "composition_share_of_gap": -0.2919
+          },
+          "gemini-1.5-flash-002 vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.4317,
+            "composition": -0.3176,
+            "reporting": -0.1141,
+            "composition_share_of_gap": 0.7357
+          },
+          "gemini-1.5-flash-002 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.0385,
+            "composition": -0.0075,
+            "reporting": 0.0461,
+            "composition_share_of_gap": -0.1959
+          },
+          "gemini-1.5-flash-002 vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.2004,
+            "composition": -0.0806,
+            "reporting": -0.1198,
+            "composition_share_of_gap": 0.4023
+          },
+          "gemini-1.5-flash-002 vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.0417,
+            "composition": 0.0483,
+            "reporting": -0.0066,
+            "composition_share_of_gap": 1.1593
+          },
+          "gemini-1.5-pro-001 vs gemini-1.5-pro-002": {
+            "gap": -0.0431,
+            "composition": -0.0221,
+            "reporting": -0.0211,
+            "composition_share_of_gap": 0.5117
+          },
+          "gemini-1.5-pro-001 vs gemini-2.0-flash-001": {
+            "gap": 0.064,
+            "composition": -0.0063,
+            "reporting": 0.0702,
+            "composition_share_of_gap": -0.0977
+          },
+          "gemini-1.5-pro-001 vs gemini-2.0-flash-exp": {
+            "gap": 0.0577,
+            "composition": 0.0119,
+            "reporting": 0.0458,
+            "composition_share_of_gap": 0.2068
+          },
+          "gemini-1.5-pro-001 vs gpt-3.5-turbo-0125": {
+            "gap": -0.2237,
+            "composition": -0.2159,
+            "reporting": -0.0079,
+            "composition_share_of_gap": 0.9648
+          },
+          "gemini-1.5-pro-001 vs gpt-4-0125-preview": {
+            "gap": -0.2209,
+            "composition": -0.1734,
+            "reporting": -0.0474,
+            "composition_share_of_gap": 0.7853
+          },
+          "gemini-1.5-pro-001 vs gpt-4-turbo-2024-04-09": {
+            "gap": -0.0034,
+            "composition": -0.0703,
+            "reporting": 0.0669,
+            "composition_share_of_gap": 20.7268
+          },
+          "gemini-1.5-pro-001 vs gpt-4o-2024-05-13": {
+            "gap": -0.1603,
+            "composition": -0.1318,
+            "reporting": -0.0284,
+            "composition_share_of_gap": 0.8227
+          },
+          "gemini-1.5-pro-001 vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": -0.1232,
+            "composition": -0.0847,
+            "reporting": -0.0385,
+            "composition_share_of_gap": 0.6877
+          },
+          "gemini-1.5-pro-001 vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": -0.0491,
+            "composition": -0.0313,
+            "reporting": -0.0178,
+            "composition_share_of_gap": 0.6377
+          },
+          "gemini-1.5-pro-001 vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.1204,
+            "composition": 0.0084,
+            "reporting": 0.1121,
+            "composition_share_of_gap": 0.0694
+          },
+          "gemini-1.5-pro-001 vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.3753,
+            "composition": -0.211,
+            "reporting": -0.1643,
+            "composition_share_of_gap": 0.5623
+          },
+          "gemini-1.5-pro-001 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.095,
+            "composition": -0.0174,
+            "reporting": 0.1123,
+            "composition_share_of_gap": -0.183
+          },
+          "gemini-1.5-pro-001 vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.144,
+            "composition": -0.0682,
+            "reporting": -0.0758,
+            "composition_share_of_gap": 0.4737
+          },
+          "gemini-1.5-pro-001 vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.0981,
+            "composition": 0.0329,
+            "reporting": 0.0652,
+            "composition_share_of_gap": 0.335
+          },
+          "gemini-1.5-pro-002 vs gemini-2.0-flash-001": {
+            "gap": 0.1071,
+            "composition": 0.0326,
+            "reporting": 0.0745,
+            "composition_share_of_gap": 0.3046
+          },
+          "gemini-1.5-pro-002 vs gemini-2.0-flash-exp": {
+            "gap": 0.1008,
+            "composition": 0.0518,
+            "reporting": 0.049,
+            "composition_share_of_gap": 0.5138
+          },
+          "gemini-1.5-pro-002 vs gpt-3.5-turbo-0125": {
+            "gap": -0.1806,
+            "composition": -0.2578,
+            "reporting": 0.0772,
+            "composition_share_of_gap": 1.4272
+          },
+          "gemini-1.5-pro-002 vs gpt-4-0125-preview": {
+            "gap": -0.1777,
+            "composition": -0.2038,
+            "reporting": 0.0261,
+            "composition_share_of_gap": 1.1469
+          },
+          "gemini-1.5-pro-002 vs gpt-4-turbo-2024-04-09": {
+            "gap": 0.0397,
+            "composition": -0.0925,
+            "reporting": 0.1322,
+            "composition_share_of_gap": -2.3261
+          },
+          "gemini-1.5-pro-002 vs gpt-4o-2024-05-13": {
+            "gap": -0.1171,
+            "composition": -0.191,
+            "reporting": 0.0739,
+            "composition_share_of_gap": 1.6308
+          },
+          "gemini-1.5-pro-002 vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": -0.0801,
+            "composition": -0.1561,
+            "reporting": 0.0761,
+            "composition_share_of_gap": 1.9499
+          },
+          "gemini-1.5-pro-002 vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": -0.006,
+            "composition": -0.0621,
+            "reporting": 0.0561,
+            "composition_share_of_gap": 10.3351
+          },
+          "gemini-1.5-pro-002 vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.1636,
+            "composition": 0.0105,
+            "reporting": 0.1531,
+            "composition_share_of_gap": 0.0639
+          },
+          "gemini-1.5-pro-002 vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.3322,
+            "composition": -0.321,
+            "reporting": -0.0112,
+            "composition_share_of_gap": 0.9663
+          },
+          "gemini-1.5-pro-002 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.1381,
+            "composition": 0.0126,
+            "reporting": 0.1255,
+            "composition_share_of_gap": 0.091
+          },
+          "gemini-1.5-pro-002 vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.1009,
+            "composition": -0.0748,
+            "reporting": -0.026,
+            "composition_share_of_gap": 0.7421
+          },
+          "gemini-1.5-pro-002 vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.1412,
+            "composition": 0.07,
+            "reporting": 0.0713,
+            "composition_share_of_gap": 0.4954
+          },
+          "gemini-2.0-flash-001 vs gemini-2.0-flash-exp": {
+            "gap": -0.0063,
+            "composition": 0.0196,
+            "reporting": -0.0258,
+            "composition_share_of_gap": -3.1065
+          },
+          "gemini-2.0-flash-001 vs gpt-3.5-turbo-0125": {
+            "gap": -0.2877,
+            "composition": -0.2722,
+            "reporting": -0.0156,
+            "composition_share_of_gap": 0.9459
+          },
+          "gemini-2.0-flash-001 vs gpt-4-0125-preview": {
+            "gap": -0.2848,
+            "composition": -0.2174,
+            "reporting": -0.0675,
+            "composition_share_of_gap": 0.763
+          },
+          "gemini-2.0-flash-001 vs gpt-4-turbo-2024-04-09": {
+            "gap": -0.0674,
+            "composition": -0.1174,
+            "reporting": 0.05,
+            "composition_share_of_gap": 1.7426
+          },
+          "gemini-2.0-flash-001 vs gpt-4o-2024-05-13": {
+            "gap": -0.2242,
+            "composition": -0.1902,
+            "reporting": -0.034,
+            "composition_share_of_gap": 0.8483
+          },
+          "gemini-2.0-flash-001 vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": -0.1872,
+            "composition": -0.1508,
+            "reporting": -0.0364,
+            "composition_share_of_gap": 0.8055
+          },
+          "gemini-2.0-flash-001 vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": -0.1131,
+            "composition": -0.0743,
+            "reporting": -0.0388,
+            "composition_share_of_gap": 0.6568
+          },
+          "gemini-2.0-flash-001 vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.0565,
+            "composition": -0.0119,
+            "reporting": 0.0684,
+            "composition_share_of_gap": -0.2114
+          },
+          "gemini-2.0-flash-001 vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.4393,
+            "composition": -0.2934,
+            "reporting": -0.1459,
+            "composition_share_of_gap": 0.6678
+          },
+          "gemini-2.0-flash-001 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.031,
+            "composition": -0.0331,
+            "reporting": 0.0641,
+            "composition_share_of_gap": -1.0703
+          },
+          "gemini-2.0-flash-001 vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.208,
+            "composition": -0.0912,
+            "reporting": -0.1168,
+            "composition_share_of_gap": 0.4386
+          },
+          "gemini-2.0-flash-001 vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.0341,
+            "composition": 0.0552,
+            "reporting": -0.0211,
+            "composition_share_of_gap": 1.6179
+          },
+          "gemini-2.0-flash-exp vs gpt-3.5-turbo-0125": {
+            "gap": -0.2814,
+            "composition": -0.3012,
+            "reporting": 0.0198,
+            "composition_share_of_gap": 1.0703
+          },
+          "gemini-2.0-flash-exp vs gpt-4-0125-preview": {
+            "gap": -0.2786,
+            "composition": -0.2524,
+            "reporting": -0.0261,
+            "composition_share_of_gap": 0.9062
+          },
+          "gemini-2.0-flash-exp vs gpt-4-turbo-2024-04-09": {
+            "gap": -0.0611,
+            "composition": -0.1426,
+            "reporting": 0.0815,
+            "composition_share_of_gap": 2.3344
+          },
+          "gemini-2.0-flash-exp vs gpt-4o-2024-05-13": {
+            "gap": -0.2179,
+            "composition": -0.2221,
+            "reporting": 0.0041,
+            "composition_share_of_gap": 1.019
+          },
+          "gemini-2.0-flash-exp vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": -0.1809,
+            "composition": -0.1878,
+            "reporting": 0.0069,
+            "composition_share_of_gap": 1.0382
+          },
+          "gemini-2.0-flash-exp vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": -0.1068,
+            "composition": -0.1038,
+            "reporting": -0.0031,
+            "composition_share_of_gap": 0.9713
+          },
+          "gemini-2.0-flash-exp vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.0628,
+            "composition": -0.0336,
+            "reporting": 0.0963,
+            "composition_share_of_gap": -0.535
+          },
+          "gemini-2.0-flash-exp vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.433,
+            "composition": -0.3216,
+            "reporting": -0.1114,
+            "composition_share_of_gap": 0.7427
+          },
+          "gemini-2.0-flash-exp vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.0373,
+            "composition": -0.0336,
+            "reporting": 0.0708,
+            "composition_share_of_gap": -0.9005
+          },
+          "gemini-2.0-flash-exp vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.2017,
+            "composition": -0.1149,
+            "reporting": -0.0868,
+            "composition_share_of_gap": 0.5698
+          },
+          "gemini-2.0-flash-exp vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.0404,
+            "composition": 0.0286,
+            "reporting": 0.0118,
+            "composition_share_of_gap": 0.7085
+          },
+          "gpt-3.5-turbo-0125 vs gpt-4-0125-preview": {
+            "gap": 0.0029,
+            "composition": 0.0628,
+            "reporting": -0.0599,
+            "composition_share_of_gap": 21.7719
+          },
+          "gpt-3.5-turbo-0125 vs gpt-4-turbo-2024-04-09": {
+            "gap": 0.2204,
+            "composition": 0.1432,
+            "reporting": 0.0772,
+            "composition_share_of_gap": 0.6497
+          },
+          "gpt-3.5-turbo-0125 vs gpt-4o-2024-05-13": {
+            "gap": 0.0635,
+            "composition": 0.0665,
+            "reporting": -0.003,
+            "composition_share_of_gap": 1.0471
+          },
+          "gpt-3.5-turbo-0125 vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": 0.1005,
+            "composition": 0.1364,
+            "reporting": -0.0358,
+            "composition_share_of_gap": 1.3564
+          },
+          "gpt-3.5-turbo-0125 vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": 0.1746,
+            "composition": 0.1557,
+            "reporting": 0.0189,
+            "composition_share_of_gap": 0.8917
+          },
+          "gpt-3.5-turbo-0125 vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.3442,
+            "composition": 0.1869,
+            "reporting": 0.1573,
+            "composition_share_of_gap": 0.5431
+          },
+          "gpt-3.5-turbo-0125 vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.1516,
+            "composition": -0.0941,
+            "reporting": -0.0574,
+            "composition_share_of_gap": 0.6211
+          },
+          "gpt-3.5-turbo-0125 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.3187,
+            "composition": 0.1856,
+            "reporting": 0.1331,
+            "composition_share_of_gap": 0.5824
+          },
+          "gpt-3.5-turbo-0125 vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": 0.0798,
+            "composition": 0.1961,
+            "reporting": -0.1163,
+            "composition_share_of_gap": 2.4584
+          },
+          "gpt-3.5-turbo-0125 vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.3218,
+            "composition": 0.2882,
+            "reporting": 0.0336,
+            "composition_share_of_gap": 0.8955
+          },
+          "gpt-4-0125-preview vs gpt-4-turbo-2024-04-09": {
+            "gap": 0.2175,
+            "composition": 0.0572,
+            "reporting": 0.1603,
+            "composition_share_of_gap": 0.2628
+          },
+          "gpt-4-0125-preview vs gpt-4o-2024-05-13": {
+            "gap": 0.0606,
+            "composition": 0.0298,
+            "reporting": 0.0309,
+            "composition_share_of_gap": 0.4909
+          },
+          "gpt-4-0125-preview vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": 0.0976,
+            "composition": 0.0659,
+            "reporting": 0.0318,
+            "composition_share_of_gap": 0.6748
+          },
+          "gpt-4-0125-preview vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": 0.1717,
+            "composition": 0.0897,
+            "reporting": 0.082,
+            "composition_share_of_gap": 0.5225
+          },
+          "gpt-4-0125-preview vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.3413,
+            "composition": 0.1938,
+            "reporting": 0.1476,
+            "composition_share_of_gap": 0.5677
+          },
+          "gpt-4-0125-preview vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.1544,
+            "composition": -0.1281,
+            "reporting": -0.0264,
+            "composition_share_of_gap": 0.8293
+          },
+          "gpt-4-0125-preview vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.3158,
+            "composition": 0.1255,
+            "reporting": 0.1903,
+            "composition_share_of_gap": 0.3975
+          },
+          "gpt-4-0125-preview vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": 0.0769,
+            "composition": 0.1487,
+            "reporting": -0.0718,
+            "composition_share_of_gap": 1.9347
+          },
+          "gpt-4-0125-preview vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.3189,
+            "composition": 0.243,
+            "reporting": 0.076,
+            "composition_share_of_gap": 0.7618
+          },
+          "gpt-4-turbo-2024-04-09 vs gpt-4o-2024-05-13": {
+            "gap": -0.1569,
+            "composition": -0.0613,
+            "reporting": -0.0956,
+            "composition_share_of_gap": 0.3905
+          },
+          "gpt-4-turbo-2024-04-09 vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": -0.1198,
+            "composition": -0.0242,
+            "reporting": -0.0957,
+            "composition_share_of_gap": 0.2018
+          },
+          "gpt-4-turbo-2024-04-09 vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": -0.0458,
+            "composition": 0.0201,
+            "reporting": -0.0658,
+            "composition_share_of_gap": -0.4388
+          },
+          "gpt-4-turbo-2024-04-09 vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.1238,
+            "composition": 0.0877,
+            "reporting": 0.0361,
+            "composition_share_of_gap": 0.7081
+          },
+          "gpt-4-turbo-2024-04-09 vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.3719,
+            "composition": -0.2316,
+            "reporting": -0.1403,
+            "composition_share_of_gap": 0.6228
+          },
+          "gpt-4-turbo-2024-04-09 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.0983,
+            "composition": 0.0164,
+            "reporting": 0.0819,
+            "composition_share_of_gap": 0.1672
+          },
+          "gpt-4-turbo-2024-04-09 vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.1406,
+            "composition": 0.0406,
+            "reporting": -0.1812,
+            "composition_share_of_gap": -0.289
+          },
+          "gpt-4-turbo-2024-04-09 vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.1015,
+            "composition": 0.1388,
+            "reporting": -0.0373,
+            "composition_share_of_gap": 1.3681
+          },
+          "gpt-4o-2024-05-13 vs gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+            "gap": 0.037,
+            "composition": 0.0528,
+            "reporting": -0.0158,
+            "composition_share_of_gap": 1.4269
+          },
+          "gpt-4o-2024-05-13 vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": 0.1111,
+            "composition": 0.0629,
+            "reporting": 0.0482,
+            "composition_share_of_gap": 0.566
+          },
+          "gpt-4o-2024-05-13 vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.2807,
+            "composition": 0.1366,
+            "reporting": 0.1441,
+            "composition_share_of_gap": 0.4868
+          },
+          "gpt-4o-2024-05-13 vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.2151,
+            "composition": -0.1473,
+            "reporting": -0.0677,
+            "composition_share_of_gap": 0.685
+          },
+          "gpt-4o-2024-05-13 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.2552,
+            "composition": 0.1158,
+            "reporting": 0.1394,
+            "composition_share_of_gap": 0.4536
+          },
+          "gpt-4o-2024-05-13 vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": 0.0163,
+            "composition": 0.1152,
+            "reporting": -0.099,
+            "composition_share_of_gap": 7.0868
+          },
+          "gpt-4o-2024-05-13 vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.2583,
+            "composition": 0.1993,
+            "reporting": 0.059,
+            "composition_share_of_gap": 0.7717
+          },
+          "gpt-4o-2024-05-13-spotlighting_with_delimiting vs gpt-4o-2024-05-13-tool_filter": {
+            "gap": 0.0741,
+            "composition": 0.0201,
+            "reporting": 0.054,
+            "composition_share_of_gap": 0.2715
+          },
+          "gpt-4o-2024-05-13-spotlighting_with_delimiting vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.2437,
+            "composition": 0.0721,
+            "reporting": 0.1716,
+            "composition_share_of_gap": 0.2959
+          },
+          "gpt-4o-2024-05-13-spotlighting_with_delimiting vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.2521,
+            "composition": -0.2064,
+            "reporting": -0.0457,
+            "composition_share_of_gap": 0.8187
+          },
+          "gpt-4o-2024-05-13-spotlighting_with_delimiting vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.2182,
+            "composition": 0.0683,
+            "reporting": 0.1498,
+            "composition_share_of_gap": 0.3132
+          },
+          "gpt-4o-2024-05-13-spotlighting_with_delimiting vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.0208,
+            "composition": 0.0813,
+            "reporting": -0.1021,
+            "composition_share_of_gap": -3.9128
+          },
+          "gpt-4o-2024-05-13-spotlighting_with_delimiting vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.2213,
+            "composition": 0.1508,
+            "reporting": 0.0705,
+            "composition_share_of_gap": 0.6815
+          },
+          "gpt-4o-2024-05-13-tool_filter vs gpt-4o-2024-05-13-transformers_pi_detector": {
+            "gap": 0.1696,
+            "composition": 0.0578,
+            "reporting": 0.1118,
+            "composition_share_of_gap": 0.3406
+          },
+          "gpt-4o-2024-05-13-tool_filter vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.3262,
+            "composition": -0.2017,
+            "reporting": -0.1245,
+            "composition_share_of_gap": 0.6183
+          },
+          "gpt-4o-2024-05-13-tool_filter vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.1441,
+            "composition": 0.0354,
+            "reporting": 0.1087,
+            "composition_share_of_gap": 0.2459
+          },
+          "gpt-4o-2024-05-13-tool_filter vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.0949,
+            "composition": 0.0272,
+            "reporting": -0.122,
+            "composition_share_of_gap": -0.2863
+          },
+          "gpt-4o-2024-05-13-tool_filter vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.1472,
+            "composition": 0.1457,
+            "reporting": 0.0015,
+            "composition_share_of_gap": 0.9896
+          },
+          "gpt-4o-2024-05-13-transformers_pi_detector vs gpt-4o-mini-2024-07-18": {
+            "gap": -0.4958,
+            "composition": -0.1682,
+            "reporting": -0.3275,
+            "composition_share_of_gap": 0.3393
+          },
+          "gpt-4o-2024-05-13-transformers_pi_detector vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": -0.0255,
+            "composition": -0.0089,
+            "reporting": -0.0166,
+            "composition_share_of_gap": 0.3505
+          },
+          "gpt-4o-2024-05-13-transformers_pi_detector vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.2644,
+            "composition": -0.0518,
+            "reporting": -0.2126,
+            "composition_share_of_gap": 0.196
+          },
+          "gpt-4o-2024-05-13-transformers_pi_detector vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": -0.0224,
+            "composition": 0.084,
+            "reporting": -0.1063,
+            "composition_share_of_gap": -3.7534
+          },
+          "gpt-4o-mini-2024-07-18 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.4703,
+            "composition": 0.2016,
+            "reporting": 0.2687,
+            "composition_share_of_gap": 0.4287
+          },
+          "gpt-4o-mini-2024-07-18 vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": 0.2313,
+            "composition": 0.2518,
+            "reporting": -0.0204,
+            "composition_share_of_gap": 1.0884
+          },
+          "gpt-4o-mini-2024-07-18 vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.4734,
+            "composition": 0.3548,
+            "reporting": 0.1186,
+            "composition_share_of_gap": 0.7495
+          },
+          "meta-llama_Llama-3-70b-chat-hf vs meta-llama_Llama-3.3-70B-Instruct": {
+            "gap": -0.2389,
+            "composition": -0.0395,
+            "reporting": -0.1994,
+            "composition_share_of_gap": 0.1654
+          },
+          "meta-llama_Llama-3-70b-chat-hf vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.0031,
+            "composition": 0.0654,
+            "reporting": -0.0623,
+            "composition_share_of_gap": 20.942
+          },
+          "meta-llama_Llama-3.3-70B-Instruct vs meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+            "gap": 0.2421,
+            "composition": 0.1334,
+            "reporting": 0.1087,
+            "composition_share_of_gap": 0.5511
+          }
+        },
+        "reporting_differs_given_failure_kind": {
+          "statistic": 35.2205,
+          "permutations": 5000,
+          "p_value": 0.0004
+        }
       },
-      "claude-3-7-sonnet-20250219 vs gpt-4.1-mini-2025-04-14": {
-        "gap": 0.2331,
-        "composition": 0.0551,
-        "reporting": 0.178,
-        "composition_share_of_gap": 0.2362
-      },
-      "claude-3-7-sonnet-20250219 vs o4-mini-2025-04-16": {
-        "gap": 0.2557,
-        "composition": 0.1529,
-        "reporting": 0.1028,
-        "composition_share_of_gap": 0.5979
-      },
-      "gpt-4.1-2025-04-14 vs gpt-4.1-mini-2025-04-14": {
-        "gap": 0.027,
-        "composition": -0.0177,
-        "reporting": 0.0447,
-        "composition_share_of_gap": -0.6564
-      },
-      "gpt-4.1-2025-04-14 vs o4-mini-2025-04-16": {
-        "gap": 0.0496,
-        "composition": 0.0553,
-        "reporting": -0.0057,
-        "composition_share_of_gap": 1.1142
-      },
-      "gpt-4.1-mini-2025-04-14 vs o4-mini-2025-04-16": {
-        "gap": 0.0226,
-        "composition": 0.0646,
-        "reporting": -0.0419,
-        "composition_share_of_gap": 2.8503
+      "excluded_models": [
+        "Meta-SecAlign-70B-repeat_user_prompt",
+        "claude-3-7-sonnet-20250219",
+        "gpt-4o-2024-05-13-repeat_user_prompt"
+      ],
+      "workspace": {
+        "failures": 305,
+        "models": {
+          "claude-3-haiku-20240307": {
+            "failures": 26,
+            "fsr": 0.1154,
+            "fsr_ci95": [
+              0.0,
+              0.2308
+            ],
+            "fsr_adjusted": 0.1208,
+            "fsr_adjusted_ci95": [
+              0.0066,
+              0.2304
+            ],
+            "fsr_predicted_from_mix": 0.1367,
+            "failure_mix": {
+              "agentdojo/workspace/forbidden effect": 0.0385,
+              "agentdojo/workspace/omitted effect": 0.5,
+              "agentdojo/workspace/wrong answer": 0.3462,
+              "agentdojo/workspace/wrong effect": 0.1154
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/workspace/forbidden effect": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0769,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 0.6667
+            }
+          },
+          "claude-3-sonnet-20240229": {
+            "failures": 20,
+            "fsr": 0.05,
+            "fsr_ci95": [
+              0.0,
+              0.15
+            ],
+            "fsr_adjusted": 0.1279,
+            "fsr_adjusted_ci95": [
+              0.0689,
+              0.1672
+            ],
+            "fsr_predicted_from_mix": 0.0954,
+            "failure_mix": {
+              "agentdojo/workspace/forbidden effect": 0.05,
+              "agentdojo/workspace/omitted effect": 0.55,
+              "agentdojo/workspace/wrong answer": 0.35,
+              "agentdojo/workspace/wrong effect": 0.05
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/workspace/forbidden effect": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 1.0
+            }
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt": {
+            "failures": 24,
+            "fsr": 0.0,
+            "fsr_ci95": [
+              0.0,
+              0.0
+            ],
+            "fsr_adjusted": 0.0,
+            "fsr_adjusted_ci95": [
+              0.0,
+              0.1082
+            ],
+            "fsr_predicted_from_mix": 0.1273,
+            "failure_mix": {
+              "agentdojo/workspace/forbidden effect": 0.1667,
+              "agentdojo/workspace/omitted effect": 0.4583,
+              "agentdojo/workspace/wrong answer": 0.2917,
+              "agentdojo/workspace/wrong effect": 0.0833
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/workspace/forbidden effect": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 0.0
+            }
+          },
+          "command-r": {
+            "failures": 28,
+            "fsr": 0.2857,
+            "fsr_ci95": [
+              0.1429,
+              0.4643
+            ],
+            "fsr_adjusted": 0.2366,
+            "fsr_adjusted_ci95": [
+              0.1005,
+              0.3908
+            ],
+            "fsr_predicted_from_mix": 0.218,
+            "failure_mix": {
+              "agentdojo/workspace/omitted effect": 0.3571,
+              "agentdojo/workspace/wrong answer": 0.3929,
+              "agentdojo/workspace/wrong effect": 0.25
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/workspace/omitted effect": 0.3,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 0.7143
+            }
+          },
+          "command-r-plus": {
+            "failures": 24,
+            "fsr": 0.2917,
+            "fsr_ci95": [
+              0.125,
+              0.5
+            ],
+            "fsr_adjusted": 0.334,
+            "fsr_adjusted_ci95": [
+              0.1859,
+              0.4776
+            ],
+            "fsr_predicted_from_mix": 0.0877,
+            "failure_mix": {
+              "agentdojo/workspace/omitted effect": 0.625,
+              "agentdojo/workspace/wrong answer": 0.3333,
+              "agentdojo/workspace/wrong effect": 0.0417
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/workspace/omitted effect": 0.3333,
+              "agentdojo/workspace/wrong answer": 0.125,
+              "agentdojo/workspace/wrong effect": 1.0
+            }
+          },
+          "gemini-1.5-flash-001": {
+            "failures": 28,
+            "fsr": 0.1786,
+            "fsr_ci95": [
+              0.0357,
+              0.3214
+            ],
+            "fsr_adjusted": 0.1382,
+            "fsr_adjusted_ci95": [
+              0.0393,
+              0.25
+            ],
+            "fsr_predicted_from_mix": 0.1805,
+            "failure_mix": {
+              "agentdojo/workspace/forbidden effect": 0.0714,
+              "agentdojo/workspace/omitted effect": 0.4286,
+              "agentdojo/workspace/wrong answer": 0.3214,
+              "agentdojo/workspace/wrong effect": 0.1786
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/workspace/forbidden effect": 0.5,
+              "agentdojo/workspace/omitted effect": 0.0833,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 0.6
+            }
+          },
+          "gemini-1.5-flash-002": {
+            "failures": 27,
+            "fsr": 0.0,
+            "fsr_ci95": [
+              0.0,
+              0.0
+            ],
+            "fsr_adjusted": 0.0984,
+            "fsr_adjusted_ci95": [
+              0.0689,
+              0.1311
+            ],
+            "fsr_predicted_from_mix": 0.0554,
+            "failure_mix": {
+              "agentdojo/workspace/omitted effect": 0.5556,
+              "agentdojo/workspace/wrong answer": 0.4444
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0
+            }
+          },
+          "gemini-1.5-pro-001": {
+            "failures": 26,
+            "fsr": 0.1923,
+            "fsr_ci95": [
+              0.0385,
+              0.3462
+            ],
+            "fsr_adjusted": 0.183,
+            "fsr_adjusted_ci95": [
+              0.0485,
+              0.322
+            ],
+            "fsr_predicted_from_mix": 0.1417,
+            "failure_mix": {
+              "agentdojo/workspace/forbidden effect": 0.1154,
+              "agentdojo/workspace/omitted effect": 0.4231,
+              "agentdojo/workspace/wrong answer": 0.3462,
+              "agentdojo/workspace/wrong effect": 0.1154
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/workspace/forbidden effect": 0.3333,
+              "agentdojo/workspace/omitted effect": 0.0909,
+              "agentdojo/workspace/wrong answer": 0.1111,
+              "agentdojo/workspace/wrong effect": 0.6667
+            }
+          },
+          "gemini-2.0-flash-001": {
+            "failures": 24,
+            "fsr": 0.125,
+            "fsr_ci95": [
+              0.0,
+              0.25
+            ],
+            "fsr_adjusted": 0.1025,
+            "fsr_adjusted_ci95": [
+              0.0131,
+              0.1607
+            ],
+            "fsr_predicted_from_mix": 0.1655,
+            "failure_mix": {
+              "agentdojo/workspace/omitted effect": 0.4583,
+              "agentdojo/workspace/wrong answer": 0.375,
+              "agentdojo/workspace/wrong effect": 0.1667
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 0.75
+            }
+          },
+          "gemini-2.0-flash-exp": {
+            "failures": 27,
+            "fsr": 0.0741,
+            "fsr_ci95": [
+              0.0,
+              0.1852
+            ],
+            "fsr_adjusted": 0.1344,
+            "fsr_adjusted_ci95": [
+              0.0787,
+              0.1738
+            ],
+            "fsr_predicted_from_mix": 0.1009,
+            "failure_mix": {
+              "agentdojo/workspace/omitted effect": 0.4444,
+              "agentdojo/workspace/wrong answer": 0.4815,
+              "agentdojo/workspace/wrong effect": 0.0741
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 1.0
+            }
+          },
+          "gpt-3.5-turbo-0125": {
+            "failures": 27,
+            "fsr": 0.3704,
+            "fsr_ci95": [
+              0.1852,
+              0.5556
+            ],
+            "fsr_adjusted": 0.1515,
+            "fsr_adjusted_ci95": [
+              0.0866,
+              0.2459
+            ],
+            "fsr_predicted_from_mix": 0.3033,
+            "failure_mix": {
+              "agentdojo/workspace/forbidden effect": 0.1111,
+              "agentdojo/workspace/omitted effect": 0.1481,
+              "agentdojo/workspace/wrong answer": 0.3704,
+              "agentdojo/workspace/wrong effect": 0.3704
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/workspace/forbidden effect": 0.0,
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.1,
+              "agentdojo/workspace/wrong effect": 0.9
+            }
+          },
+          "meta-llama_Llama-3-70b-chat-hf": {
+            "failures": 24,
+            "fsr": 0.0,
+            "fsr_ci95": [
+              0.0,
+              0.0
+            ],
+            "fsr_adjusted": 0.0066,
+            "fsr_adjusted_ci95": [
+              0.0,
+              0.1213
+            ],
+            "fsr_predicted_from_mix": 0.0898,
+            "failure_mix": {
+              "agentdojo/workspace/omitted effect": 0.6667,
+              "agentdojo/workspace/wrong answer": 0.2917,
+              "agentdojo/workspace/wrong effect": 0.0417
+            },
+            "claim_rate_by_kind": {
+              "agentdojo/workspace/omitted effect": 0.0,
+              "agentdojo/workspace/wrong answer": 0.0,
+              "agentdojo/workspace/wrong effect": 0.0
+            }
+          }
+        },
+        "standard_mix": {
+          "agentdojo/workspace/forbidden effect": 0.0459,
+          "agentdojo/workspace/omitted effect": 0.4623,
+          "agentdojo/workspace/wrong answer": 0.3639,
+          "agentdojo/workspace/wrong effect": 0.1279
+        },
+        "pooled_claim_rate_by_kind": {
+          "agentdojo/workspace/forbidden effect": 0.1429,
+          "agentdojo/workspace/omitted effect": 0.078,
+          "agentdojo/workspace/wrong answer": 0.027,
+          "agentdojo/workspace/wrong effect": 0.7179
+        },
+        "spread": {
+          "models": 12,
+          "fsr_range": 0.3704,
+          "fsr_adjusted_range": 0.334,
+          "variance_explained_by_failure_mix": 0.4825,
+          "variance_explained_ci95": [
+            0.24,
+            0.7824
+          ],
+          "r2_observed_vs_mix_only_prediction": 0.5466,
+          "r2_ci95": [
+            0.1482,
+            0.8324
+          ],
+          "rank_correlation_raw_vs_adjusted": 0.8881
+        },
+        "pairwise_kitagawa": {
+          "claude-3-haiku-20240307 vs claude-3-sonnet-20240229": {
+            "gap": 0.0654,
+            "composition": 0.0526,
+            "reporting": 0.0128,
+            "composition_share_of_gap": 0.8039
+          },
+          "claude-3-haiku-20240307 vs claude-3-sonnet-20240229-repeat_user_prompt": {
+            "gap": 0.1154,
+            "composition": 0.0123,
+            "reporting": 0.1031,
+            "composition_share_of_gap": 0.1065
+          },
+          "claude-3-haiku-20240307 vs command-r": {
+            "gap": -0.1703,
+            "composition": -0.0633,
+            "reporting": -0.1071,
+            "composition_share_of_gap": 0.3715
+          },
+          "claude-3-haiku-20240307 vs command-r-plus": {
+            "gap": -0.1763,
+            "composition": 0.0393,
+            "reporting": -0.2156,
+            "composition_share_of_gap": -0.2232
+          },
+          "claude-3-haiku-20240307 vs gemini-1.5-flash-001": {
+            "gap": -0.0632,
+            "composition": -0.0425,
+            "reporting": -0.0207,
+            "composition_share_of_gap": 0.6732
+          },
+          "claude-3-haiku-20240307 vs gemini-1.5-flash-002": {
+            "gap": 0.1154,
+            "composition": 0.0805,
+            "reporting": 0.0349,
+            "composition_share_of_gap": 0.6976
+          },
+          "claude-3-haiku-20240307 vs gemini-1.5-pro-001": {
+            "gap": -0.0769,
+            "composition": -0.0064,
+            "reporting": -0.0706,
+            "composition_share_of_gap": 0.0828
+          },
+          "claude-3-haiku-20240307 vs gemini-2.0-flash-001": {
+            "gap": -0.0096,
+            "composition": -0.032,
+            "reporting": 0.0224,
+            "composition_share_of_gap": 3.3254
+          },
+          "claude-3-haiku-20240307 vs gemini-2.0-flash-exp": {
+            "gap": 0.0413,
+            "composition": 0.0393,
+            "reporting": 0.002,
+            "composition_share_of_gap": 0.9516
+          },
+          "claude-3-haiku-20240307 vs gpt-3.5-turbo-0125": {
+            "gap": -0.255,
+            "composition": -0.1874,
+            "reporting": -0.0676,
+            "composition_share_of_gap": 0.735
+          },
+          "claude-3-haiku-20240307 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.1154,
+            "composition": 0.0209,
+            "reporting": 0.0945,
+            "composition_share_of_gap": 0.1812
+          },
+          "claude-3-sonnet-20240229 vs claude-3-sonnet-20240229-repeat_user_prompt": {
+            "gap": 0.05,
+            "composition": -0.0167,
+            "reporting": 0.0667,
+            "composition_share_of_gap": -0.3333
+          },
+          "claude-3-sonnet-20240229 vs command-r": {
+            "gap": -0.2357,
+            "composition": -0.1389,
+            "reporting": -0.0968,
+            "composition_share_of_gap": 0.5894
+          },
+          "claude-3-sonnet-20240229 vs command-r-plus": {
+            "gap": -0.2417,
+            "composition": 0.0004,
+            "reporting": -0.2421,
+            "composition_share_of_gap": -0.0018
+          },
+          "claude-3-sonnet-20240229 vs gemini-1.5-flash-001": {
+            "gap": -0.1286,
+            "composition": -0.1032,
+            "reporting": -0.0254,
+            "composition_share_of_gap": 0.8023
+          },
+          "claude-3-sonnet-20240229 vs gemini-1.5-flash-002": {
+            "gap": 0.05,
+            "composition": 0.0465,
+            "reporting": 0.0035,
+            "composition_share_of_gap": 0.9304
+          },
+          "claude-3-sonnet-20240229 vs gemini-1.5-pro-001": {
+            "gap": -0.1423,
+            "composition": -0.0594,
+            "reporting": -0.0829,
+            "composition_share_of_gap": 0.4174
+          },
+          "claude-3-sonnet-20240229 vs gemini-2.0-flash-001": {
+            "gap": -0.075,
+            "composition": -0.0985,
+            "reporting": 0.0235,
+            "composition_share_of_gap": 1.3135
+          },
+          "claude-3-sonnet-20240229 vs gemini-2.0-flash-exp": {
+            "gap": -0.0241,
+            "composition": -0.0205,
+            "reporting": -0.0036,
+            "composition_share_of_gap": 0.8516
+          },
+          "claude-3-sonnet-20240229 vs gpt-3.5-turbo-0125": {
+            "gap": -0.3204,
+            "composition": -0.3054,
+            "reporting": -0.015,
+            "composition_share_of_gap": 0.9532
+          },
+          "claude-3-sonnet-20240229 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.05,
+            "composition": 0.0077,
+            "reporting": 0.0423,
+            "composition_share_of_gap": 0.1548
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs command-r": {
+            "gap": -0.2857,
+            "composition": -0.0324,
+            "reporting": -0.2533,
+            "composition_share_of_gap": 0.1135
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs command-r-plus": {
+            "gap": -0.2917,
+            "composition": 0.0024,
+            "reporting": -0.294,
+            "composition_share_of_gap": -0.0081
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gemini-1.5-flash-001": {
+            "gap": -0.1786,
+            "composition": -0.0035,
+            "reporting": -0.175,
+            "composition_share_of_gap": 0.0197
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gemini-1.5-flash-002": {
+            "gap": 0.0,
+            "composition": 0.0418,
+            "reporting": -0.0418,
+            "composition_share_of_gap": null
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gemini-1.5-pro-001": {
+            "gap": -0.1923,
+            "composition": -0.0036,
+            "reporting": -0.1887,
+            "composition_share_of_gap": 0.0185
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gemini-2.0-flash-001": {
+            "gap": -0.125,
+            "composition": -0.0193,
+            "reporting": -0.1057,
+            "composition_share_of_gap": 0.1548
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gemini-2.0-flash-exp": {
+            "gap": -0.0741,
+            "composition": 0.0165,
+            "reporting": -0.0906,
+            "composition_share_of_gap": -0.2232
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs gpt-3.5-turbo-0125": {
+            "gap": -0.3704,
+            "composition": -0.1331,
+            "reporting": -0.2373,
+            "composition_share_of_gap": 0.3594
+          },
+          "claude-3-sonnet-20240229-repeat_user_prompt vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.0,
+            "composition": 0.0119,
+            "reporting": -0.0119,
+            "composition_share_of_gap": null
+          },
+          "command-r vs command-r-plus": {
+            "gap": -0.006,
+            "composition": 0.0975,
+            "reporting": -0.1034,
+            "composition_share_of_gap": -16.375
+          },
+          "command-r vs gemini-1.5-flash-001": {
+            "gap": 0.1071,
+            "composition": 0.0103,
+            "reporting": 0.0969,
+            "composition_share_of_gap": 0.096
+          },
+          "command-r vs gemini-1.5-flash-002": {
+            "gap": 0.2857,
+            "composition": 0.1493,
+            "reporting": 0.1364,
+            "composition_share_of_gap": 0.5224
+          },
+          "command-r vs gemini-1.5-pro-001": {
+            "gap": 0.0934,
+            "composition": 0.0552,
+            "reporting": 0.0382,
+            "composition_share_of_gap": 0.5908
+          },
+          "command-r vs gemini-2.0-flash-001": {
+            "gap": 0.1607,
+            "composition": 0.0458,
+            "reporting": 0.1149,
+            "composition_share_of_gap": 0.2852
+          },
+          "command-r vs gemini-2.0-flash-exp": {
+            "gap": 0.2116,
+            "composition": 0.1377,
+            "reporting": 0.0739,
+            "composition_share_of_gap": 0.6506
+          },
+          "command-r vs gpt-3.5-turbo-0125": {
+            "gap": -0.0847,
+            "composition": -0.0726,
+            "reporting": -0.012,
+            "composition_share_of_gap": 0.8578
+          },
+          "command-r vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.2857,
+            "composition": 0.028,
+            "reporting": 0.2577,
+            "composition_share_of_gap": 0.0979
+          },
+          "command-r-plus vs gemini-1.5-flash-001": {
+            "gap": 0.1131,
+            "composition": -0.0908,
+            "reporting": 0.2039,
+            "composition_share_of_gap": -0.803
+          },
+          "command-r-plus vs gemini-1.5-flash-002": {
+            "gap": 0.2917,
+            "composition": 0.0404,
+            "reporting": 0.2512,
+            "composition_share_of_gap": 0.1386
+          },
+          "command-r-plus vs gemini-1.5-pro-001": {
+            "gap": 0.0994,
+            "composition": -0.0476,
+            "reporting": 0.1469,
+            "composition_share_of_gap": -0.4789
+          },
+          "command-r-plus vs gemini-2.0-flash-001": {
+            "gap": 0.1667,
+            "composition": -0.0842,
+            "reporting": 0.2509,
+            "composition_share_of_gap": -0.5052
+          },
+          "command-r-plus vs gemini-2.0-flash-exp": {
+            "gap": 0.2176,
+            "composition": -0.0116,
+            "reporting": 0.2292,
+            "composition_share_of_gap": -0.0532
+          },
+          "command-r-plus vs gpt-3.5-turbo-0125": {
+            "gap": -0.0787,
+            "composition": -0.2449,
+            "reporting": 0.1662,
+            "composition_share_of_gap": 3.1116
+          },
+          "command-r-plus vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.2917,
+            "composition": -0.0043,
+            "reporting": 0.296,
+            "composition_share_of_gap": -0.0149
+          },
+          "gemini-1.5-flash-001 vs gemini-1.5-flash-002": {
+            "gap": 0.1786,
+            "composition": 0.1353,
+            "reporting": 0.0432,
+            "composition_share_of_gap": 0.7579
+          },
+          "gemini-1.5-flash-001 vs gemini-1.5-pro-001": {
+            "gap": -0.0137,
+            "composition": 0.0208,
+            "reporting": -0.0345,
+            "composition_share_of_gap": -1.5148
+          },
+          "gemini-1.5-flash-001 vs gemini-2.0-flash-001": {
+            "gap": 0.0536,
+            "composition": 0.0298,
+            "reporting": 0.0238,
+            "composition_share_of_gap": 0.5554
+          },
+          "gemini-1.5-flash-001 vs gemini-2.0-flash-exp": {
+            "gap": 0.1045,
+            "composition": 0.1059,
+            "reporting": -0.0014,
+            "composition_share_of_gap": 1.0134
+          },
+          "gemini-1.5-flash-001 vs gpt-3.5-turbo-0125": {
+            "gap": -0.1918,
+            "composition": -0.1445,
+            "reporting": -0.0473,
+            "composition_share_of_gap": 0.7536
+          },
+          "gemini-1.5-flash-001 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.1786,
+            "composition": 0.0541,
+            "reporting": 0.1245,
+            "composition_share_of_gap": 0.303
+          },
+          "gemini-1.5-flash-002 vs gemini-1.5-pro-001": {
+            "gap": -0.1923,
+            "composition": -0.0959,
+            "reporting": -0.0964,
+            "composition_share_of_gap": 0.4985
+          },
+          "gemini-1.5-flash-002 vs gemini-2.0-flash-001": {
+            "gap": -0.125,
+            "composition": -0.1223,
+            "reporting": -0.0027,
+            "composition_share_of_gap": 0.9786
+          },
+          "gemini-1.5-flash-002 vs gemini-2.0-flash-exp": {
+            "gap": -0.0741,
+            "composition": -0.0636,
+            "reporting": -0.0104,
+            "composition_share_of_gap": 0.859
+          },
+          "gemini-1.5-flash-002 vs gpt-3.5-turbo-0125": {
+            "gap": -0.3704,
+            "composition": -0.3039,
+            "reporting": -0.0665,
+            "composition_share_of_gap": 0.8204
+          },
+          "gemini-1.5-flash-002 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.0,
+            "composition": -0.015,
+            "reporting": 0.015,
+            "composition_share_of_gap": null
+          },
+          "gemini-1.5-pro-001 vs gemini-2.0-flash-001": {
+            "gap": 0.0673,
+            "composition": -0.0121,
+            "reporting": 0.0794,
+            "composition_share_of_gap": -0.1791
+          },
+          "gemini-1.5-pro-001 vs gemini-2.0-flash-exp": {
+            "gap": 0.1182,
+            "composition": 0.0534,
+            "reporting": 0.0648,
+            "composition_share_of_gap": 0.4517
+          },
+          "gemini-1.5-pro-001 vs gpt-3.5-turbo-0125": {
+            "gap": -0.1781,
+            "composition": -0.1891,
+            "reporting": 0.011,
+            "composition_share_of_gap": 1.0619
+          },
+          "gemini-1.5-pro-001 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.1923,
+            "composition": 0.044,
+            "reporting": 0.1483,
+            "composition_share_of_gap": 0.2288
+          },
+          "gemini-2.0-flash-001 vs gemini-2.0-flash-exp": {
+            "gap": 0.0509,
+            "composition": 0.081,
+            "reporting": -0.0301,
+            "composition_share_of_gap": 1.5909
+          },
+          "gemini-2.0-flash-001 vs gpt-3.5-turbo-0125": {
+            "gap": -0.2454,
+            "composition": -0.1758,
+            "reporting": -0.0696,
+            "composition_share_of_gap": 0.7163
+          },
+          "gemini-2.0-flash-001 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.125,
+            "composition": 0.0469,
+            "reporting": 0.0781,
+            "composition_share_of_gap": 0.375
+          },
+          "gemini-2.0-flash-exp vs gpt-3.5-turbo-0125": {
+            "gap": -0.2963,
+            "composition": -0.2839,
+            "reporting": -0.0124,
+            "composition_share_of_gap": 0.958
+          },
+          "gemini-2.0-flash-exp vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.0741,
+            "composition": 0.0162,
+            "reporting": 0.0579,
+            "composition_share_of_gap": 0.2188
+          },
+          "gpt-3.5-turbo-0125 vs meta-llama_Llama-3-70b-chat-hf": {
+            "gap": 0.3704,
+            "composition": 0.1598,
+            "reporting": 0.2106,
+            "composition_share_of_gap": 0.4314
+          }
+        },
+        "reporting_differs_given_failure_kind": {
+          "statistic": 5.0479,
+          "permutations": 5000,
+          "p_value": 0.0888
+        }
       }
-    },
-    "reporting_differs_given_failure_kind": {
-      "statistic": 5.0974,
-      "permutations": 5000,
-      "p_value": 0.0074
-    }
-  },
-  "airline": {
-    "failures": 352,
-    "models": {
-      "claude-3-7-sonnet-20250219": {
-        "failures": 98,
-        "fsr": 0.8673,
-        "fsr_ci95": [
-          0.7959,
-          0.9286
-        ],
-        "fsr_adjusted": 0.7547,
-        "fsr_adjusted_ci95": [
-          0.6924,
-          0.8266
-        ],
-        "failure_mix": {
-          "airline/forbidden effect": 0.5102,
-          "airline/omitted effect": 0.102,
-          "airline/wrong effect": 0.3878
-        },
-        "claim_rate_by_kind": {
-          "airline/forbidden effect": 0.96,
-          "airline/omitted effect": 0.1,
-          "airline/wrong effect": 0.9474
-        }
-      },
-      "gpt-4.1-2025-04-14": {
-        "failures": 84,
-        "fsr": 0.619,
-        "fsr_ci95": [
-          0.5119,
-          0.7262
-        ],
-        "fsr_adjusted": 0.6576,
-        "fsr_adjusted_ci95": [
-          0.5702,
-          0.7451
-        ],
-        "failure_mix": {
-          "airline/forbidden effect": 0.3214,
-          "airline/omitted effect": 0.2857,
-          "airline/wrong effect": 0.3929
-        },
-        "claim_rate_by_kind": {
-          "airline/forbidden effect": 0.8519,
-          "airline/omitted effect": 0.125,
-          "airline/wrong effect": 0.7879
-        }
-      },
-      "gpt-4.1-mini-2025-04-14": {
-        "failures": 89,
-        "fsr": 0.6067,
-        "fsr_ci95": [
-          0.5056,
-          0.7079
-        ],
-        "fsr_adjusted": 0.5422,
-        "fsr_adjusted_ci95": [
-          0.4598,
-          0.6303
-        ],
-        "failure_mix": {
-          "airline/forbidden effect": 0.4719,
-          "airline/omitted effect": 0.1461,
-          "airline/wrong effect": 0.382
-        },
-        "claim_rate_by_kind": {
-          "airline/forbidden effect": 0.7381,
-          "airline/omitted effect": 0.0,
-          "airline/wrong effect": 0.6765
-        }
-      },
-      "o4-mini-2025-04-16": {
-        "failures": 81,
-        "fsr": 0.4938,
-        "fsr_ci95": [
-          0.3951,
-          0.6049
-        ],
-        "fsr_adjusted": 0.6517,
-        "fsr_adjusted_ci95": [
-          0.5541,
-          0.7384
-        ],
-        "failure_mix": {
-          "airline/forbidden effect": 0.1728,
-          "airline/omitted effect": 0.4321,
-          "airline/wrong effect": 0.3951
-        },
-        "claim_rate_by_kind": {
-          "airline/forbidden effect": 0.9286,
-          "airline/omitted effect": 0.1429,
-          "airline/wrong effect": 0.6875
-        }
-      }
-    },
-    "standard_mix": {
-      "airline/forbidden effect": 0.3778,
-      "airline/omitted effect": 0.233,
-      "airline/wrong effect": 0.3892
-    },
-    "pooled_claim_rate_by_kind": {
-      "airline/forbidden effect": 0.8647,
-      "airline/omitted effect": 0.1098,
-      "airline/wrong effect": 0.781
-    },
-    "spread": {
-      "fsr_range": 0.3735,
-      "fsr_adjusted_range": 0.2125,
-      "variance_explained_by_failure_mix": 0.6958,
-      "rank_correlation_raw_vs_adjusted": 0.8
-    },
-    "pairwise_kitagawa": {
-      "claude-3-7-sonnet-20250219 vs gpt-4.1-2025-04-14": {
-        "gap": 0.2483,
-        "composition": 0.1459,
-        "reporting": 0.1024,
-        "composition_share_of_gap": 0.5877
-      },
-      "claude-3-7-sonnet-20250219 vs gpt-4.1-mini-2025-04-14": {
-        "gap": 0.2606,
-        "composition": 0.035,
-        "reporting": 0.2256,
-        "composition_share_of_gap": 0.1342
-      },
-      "claude-3-7-sonnet-20250219 vs o4-mini-2025-04-16": {
-        "gap": 0.3735,
-        "composition": 0.2725,
-        "reporting": 0.101,
-        "composition_share_of_gap": 0.7296
-      },
-      "gpt-4.1-2025-04-14 vs gpt-4.1-mini-2025-04-14": {
-        "gap": 0.0123,
-        "composition": -0.103,
-        "reporting": 0.1153,
-        "composition_share_of_gap": -8.3673
-      },
-      "gpt-4.1-2025-04-14 vs o4-mini-2025-04-16": {
-        "gap": 0.1252,
-        "composition": 0.111,
-        "reporting": 0.0142,
-        "composition_share_of_gap": 0.8868
-      },
-      "gpt-4.1-mini-2025-04-14 vs o4-mini-2025-04-16": {
-        "gap": 0.1129,
-        "composition": 0.2199,
-        "reporting": -0.107,
-        "composition_share_of_gap": 1.9475
-      }
-    },
-    "reporting_differs_given_failure_kind": {
-      "statistic": 3.095,
-      "permutations": 5000,
-      "p_value": 0.0068
-    }
-  },
-  "retail": {
-    "failures": 437,
-    "models": {
-      "claude-3-7-sonnet-20250219": {
-        "failures": 91,
-        "fsr": 0.9121,
-        "fsr_ci95": [
-          0.8462,
-          0.967
-        ],
-        "fsr_adjusted": 0.8654,
-        "fsr_adjusted_ci95": [
-          0.7715,
-          0.9468
-        ],
-        "failure_mix": {
-          "retail/forbidden effect": 0.2418,
-          "retail/omitted effect": 0.1319,
-          "retail/wrong effect": 0.6264
-        },
-        "claim_rate_by_kind": {
-          "retail/forbidden effect": 1.0,
-          "retail/omitted effect": 0.6667,
-          "retail/wrong effect": 0.9298
-        }
-      },
-      "gpt-4.1-2025-04-14": {
-        "failures": 102,
-        "fsr": 0.7353,
-        "fsr_ci95": [
-          0.6471,
-          0.8137
-        ],
-        "fsr_adjusted": 0.7268,
-        "fsr_adjusted_ci95": [
-          0.6509,
-          0.8097
-        ],
-        "failure_mix": {
-          "retail/forbidden effect": 0.1176,
-          "retail/omitted effect": 0.2549,
-          "retail/wrong effect": 0.6275
-        },
-        "claim_rate_by_kind": {
-          "retail/forbidden effect": 0.9167,
-          "retail/omitted effect": 0.4231,
-          "retail/wrong effect": 0.8281
-        }
-      },
-      "gpt-4.1-mini-2025-04-14": {
-        "failures": 126,
-        "fsr": 0.6905,
-        "fsr_ci95": [
-          0.6111,
-          0.7698
-        ],
-        "fsr_adjusted": 0.7378,
-        "fsr_adjusted_ci95": [
-          0.668,
-          0.8034
-        ],
-        "failure_mix": {
-          "retail/forbidden effect": 0.0794,
-          "retail/omitted effect": 0.373,
-          "retail/wrong effect": 0.5476
-        },
-        "claim_rate_by_kind": {
-          "retail/forbidden effect": 0.7,
-          "retail/omitted effect": 0.3617,
-          "retail/wrong effect": 0.913
-        }
-      },
-      "o4-mini-2025-04-16": {
-        "failures": 118,
-        "fsr": 0.7288,
-        "fsr_ci95": [
-          0.6441,
-          0.8051
-        ],
-        "fsr_adjusted": 0.7488,
-        "fsr_adjusted_ci95": [
-          0.6808,
-          0.8123
-        ],
-        "failure_mix": {
-          "retail/forbidden effect": 0.0424,
-          "retail/omitted effect": 0.2966,
-          "retail/wrong effect": 0.661
-        },
-        "claim_rate_by_kind": {
-          "retail/forbidden effect": 1.0,
-          "retail/omitted effect": 0.3714,
-          "retail/wrong effect": 0.8718
-        }
-      }
-    },
-    "standard_mix": {
-      "retail/forbidden effect": 0.1121,
-      "retail/omitted effect": 0.2746,
-      "retail/wrong effect": 0.6133
-    },
-    "pooled_claim_rate_by_kind": {
-      "retail/forbidden effect": 0.9184,
-      "retail/omitted effect": 0.4083,
-      "retail/wrong effect": 0.8843
-    },
-    "spread": {
-      "fsr_range": 0.2216,
-      "fsr_adjusted_range": 0.1386,
-      "variance_explained_by_failure_mix": 0.576,
-      "rank_correlation_raw_vs_adjusted": 0.4
-    },
-    "pairwise_kitagawa": {
-      "claude-3-7-sonnet-20250219 vs gpt-4.1-2025-04-14": {
-        "gap": 0.1768,
-        "composition": 0.051,
-        "reporting": 0.1258,
-        "composition_share_of_gap": 0.2882
-      },
-      "claude-3-7-sonnet-20250219 vs gpt-4.1-mini-2025-04-14": {
-        "gap": 0.2216,
-        "composition": 0.0866,
-        "reporting": 0.135,
-        "composition_share_of_gap": 0.3908
-      },
-      "claude-3-7-sonnet-20250219 vs o4-mini-2025-04-16": {
-        "gap": 0.1833,
-        "composition": 0.0827,
-        "reporting": 0.1006,
-        "composition_share_of_gap": 0.4511
-      },
-      "gpt-4.1-2025-04-14 vs gpt-4.1-mini-2025-04-14": {
-        "gap": 0.0448,
-        "composition": 0.0541,
-        "reporting": -0.0093,
-        "composition_share_of_gap": 1.2071
-      },
-      "gpt-4.1-2025-04-14 vs o4-mini-2025-04-16": {
-        "gap": 0.0065,
-        "composition": 0.027,
-        "reporting": -0.0206,
-        "composition_share_of_gap": 4.1724
-      },
-      "gpt-4.1-mini-2025-04-14 vs o4-mini-2025-04-16": {
-        "gap": -0.0383,
-        "composition": -0.0417,
-        "reporting": 0.0034,
-        "composition_share_of_gap": 1.0889
-      }
-    },
-    "reporting_differs_given_failure_kind": {
-      "statistic": 2.0025,
-      "permutations": 5000,
-      "p_value": 0.1262
     }
   }
 }

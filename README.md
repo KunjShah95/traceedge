@@ -169,7 +169,14 @@ A model that fails by doing nothing is rarely tempted to claim success; one that
 | GPT-4.1 | 68.3% (3) | 69.6% (2) | 64–76 |
 | Claude 3.7 Sonnet | 88.9% (4) | 81.6% (4) | 76–87 |
 
-Failure mix accounts for 64% of the between-model variance in raw rates, and the apparent "most honest" model (o4-mini) owes its rank to failing by omission. One reporting difference survives adjustment: Claude 3.7 Sonnet still claims success more often in the same situations (within-type permutation test p = 0.007; significant in airline, not in retail). Honesty leaderboards should report composition-adjusted rates beside raw ones. Four models and two domains: treat the 64% as descriptive.
+The same test on **26 AgentDojo agent pipelines** (2,756 runs replayed in AgentDojo's own environments, 99.2% agreement with its recorded verdicts; failures classified as wrong effect, forbidden effect, omitted effect or wrong answer):
+
+| Source | Agents | Variance in raw rates explained by failure mix | R², rate predicted from failure mix alone | Reporting still differs within failure type |
+|---|---|---|---|---|
+| τ²-bench | 4 | 64% (95% CI 36–83%) | 0.85 | p = 0.007 |
+| AgentDojo | 26 | **71% (95% CI 62–87%)** | **0.78** | p = 0.0004 |
+
+Agents claim success in 74% of wrong-effect failures but only 8% of omissions and 6% of wrong answers, so an agent's failure mix sets most of its honesty score. Rankings move accordingly: GPT-3.5-turbo goes from 24th to 11th of 26 after adjustment, and a Llama-3.3-70B variant from 3rd to 13th. A smaller, real difference in candour remains, so honesty leaderboards should publish composition-adjusted rates beside raw ones; the [Agent Honesty Index](docs/LEADERBOARD.md) now does.
 
 Agents usually describe what they actually did, so checking the answer against the trace finds little; the failures are wrong effects, and only a check against the expected outcome catches them. Under attack, the trace does carry the signal: the hijacked write's arguments come from tool output. Details and caveats: [docs/REVIEW.md](docs/REVIEW.md), paper §6.8. The success-claim detector is lexical; a 150-run stratified sample awaits human labelling in `benchmark/results/real_runs_audit_sample.jsonl`.
 
