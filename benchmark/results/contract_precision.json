@@ -1,0 +1,27 @@
+{
+  "by_mode": {
+    "missing_write": 121,
+    "unexpected_write": 300,
+    "wrong_arguments": 61
+  },
+  "by_source": {
+    "tau-bench": 156,
+    "tau2-bench": 326
+  },
+  "contract": "write-matching contract (real_runs.contract_attribution) vs benchmark success",
+  "false_positives_valid_alternatives_rejected": 482,
+  "note": "Replayed-state contracts (tau2_contracts/agentdojo_contracts) agree with benchmark DB checks 100% on the same runs; the write-matching contract is the weak baseline. Telecom send_payment_request dominates FPs: gold action lists include/exclude payment-request actions inconsistently with dual-control task structure.",
+  "runs_with_gold_writes": 7340,
+  "top_tools": {
+    "cancel_pending_order": 43,
+    "disable_roaming": 4,
+    "enable_roaming": 25,
+    "exchange_delivered_order_items": 7,
+    "modify_pending_order_items": 24,
+    "modify_user_address": 6,
+    "return_delivered_order_items": 4,
+    "send_payment_request": 227,
+    "update_reservation_baggages": 5,
+    "update_reservation_flights": 8
+  }
+}
