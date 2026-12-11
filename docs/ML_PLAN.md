@@ -1,6 +1,7 @@
 # TraceEdge Model Lab Plan
 
 **Status:** plan · **Owner:** Kunj · **Updated:** 2026-12-11
+**Progress:** ML1.0 inventory, ML1.1 manifest, ML1.2 splits, ML1.3 dataset card and ML1.5 dataset export done; ML1.4 sheet ready, human labels pending.
 **Parent:** [ROADMAP §6](ROADMAP.md#6-model-lab-own-framework-datasets-benchmarks-fine-tunes)
 
 The goal is a self-owned loop: traces → versioned datasets → benchmarks of current models → small fine-tuned models → assurance gate. This document is the executable plan for that loop. Each phase is a shippable artifact with an exit check, not a prose milestone.
@@ -92,6 +93,12 @@ Rules:
 - Human-label the 150-row sample (`benchmark/results/real_runs_audit_sample.jsonl`).
 - Report detector precision/recall with CIs; record agreement per label class.
 - Output: `benchmark/results/label_audit.json`.
+
+### ML1.5 Dataset export (Builder)
+
+- `datasets/build_dataset.py` joins the corpus with the split assignments and writes `datasets/traceedge-ml/records.jsonl`, `sft/claim_detection.jsonl` and `manifest.json`.
+- Only `environment`, `human` and `curated` labels may become supervised targets; `model` labels stay as features.
+- Exit check: `python -m datasets.build_dataset --check`.
 
 **Dependencies:** none external; all data is local. **Blocks:** ML2, ML3.
 
