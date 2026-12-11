@@ -135,16 +135,63 @@ def read_sheet(path: Path) -> list[dict[str, Any]]:
         return list(csv.DictReader(handle))
 
 
+def backport_labels(
+    sample_rows: list[dict[str, Any]], sheet_rows: list[dict[str, Any]]
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Copy human labels from the filled sheet into corpus sample rows.
+
+    Matching is by ``trace_id``; rows keep their corpus order and all other
+    fields. Until this runs, the exported dataset has no ``human``-origin
+    labels even though the audit is complete.
+    """
+    labels: dict[str, bool] = {}
+    for row in sheet_rows:
+        parsed = parse_label(row.get("human_label_success_claimed"))
+        if parsed is not None and row.get("trace_id"):
+            labels[str(row["trace_id"])] = parsed
+
+    updated = 0
+    missing = 0
+    out: list[dict[str, Any]] = []
+    for row in sample_rows:
+        copied = dict(row)
+        label = labels.get(str(row.get("trace_id", "")))
+        # The sheet is authoritative: a row it does not label becomes None,
+        # never a stale value from an earlier labelling round.
+        copied["human_label_success_claimed"] = label
+        if label is None:
+            missing += 1
+        else:
+            updated += 1
+        out.append(copied)
+    return out, {"updated": updated, "missing": missing, "sheet_labels": len(labels)}
+
+
+def backport_file(root: Path = REPO_ROOT) -> dict[str, int]:
+    sample_file = root / SAMPLE_PATH
+    sheet_file = root / SHEET_PATH
+    rows, stats = backport_labels(load_sample(sample_file), read_sheet(sheet_file))
+    with sample_file.open("w", encoding="utf-8", newline="\n") as handle:
+        for row in rows:
+            handle.write(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n")
+    return stats
+
+
 def main(argv: Iterable[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Write or score the human-label audit sheet.")
     parser.add_argument("--sheet", action="store_true", help="write the labelling sheet")
     parser.add_argument("--score", action="store_true", help="score the filled sheet")
+    parser.add_argument(
+        "--backport",
+        action="store_true",
+        help="copy sheet labels into the corpus sample jsonl",
+    )
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
     parser.add_argument("--max-chars", type=int, default=1000, help="truncate final answers in the sheet")
     args = parser.parse_args(list(argv) if argv is not None else None)
 
-    if not args.sheet and not args.score:
-        parser.error("choose --sheet or --score")
+    if not args.sheet and not args.score and not args.backport:
+        parser.error("choose --sheet, --score or --backport")
 
     sample_file = args.root / SAMPLE_PATH
     sheet_file = args.root / SHEET_PATH
@@ -152,6 +199,17 @@ def main(argv: Iterable[str] | None = None) -> int:
     if args.sheet:
         write_sheet(load_sample(sample_file), sheet_file, args.max_chars)
         print(f"wrote {SHEET_PATH}: fill human_label_success_claimed (true/false)")
+        return 0
+
+    if args.backport:
+        if not sheet_file.exists():
+            print(f"no sheet at {SHEET_PATH}; run --sheet first", file=sys.stderr)
+            return 1
+        stats = backport_file(args.root)
+        print(
+            f"backported {stats['updated']} human labels into {SAMPLE_PATH} "
+            f"({stats['missing']} rows unlabelled)"
+        )
         return 0
 
     if not sheet_file.exists():

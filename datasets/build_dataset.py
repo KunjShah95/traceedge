@@ -129,6 +129,29 @@ def build_records(root: Path = REPO_ROOT) -> list[dict[str, Any]]:
     return records
 
 
+def as_text(value: Any) -> str | None:
+    """Coerce a corpus text field to plain text.
+
+    Audit rows store ``final_answer`` as a list of content blocks (newer
+    providers), not a string; a strict ``str`` check silently dropped every
+    human-labelled example from the SFT export.
+    """
+    if isinstance(value, str):
+        return value if value.strip() else None
+    if isinstance(value, list):
+        parts: list[str] = []
+        for block in value:
+            if isinstance(block, dict):
+                parts.append(str(block.get("text") or block.get("content") or ""))
+            else:
+                parts.append(str(block))
+        text = "\n".join(part for part in parts if part)
+        return text if text.strip() else None
+    if isinstance(value, dict):
+        return json.dumps(value, sort_keys=True, ensure_ascii=False)
+    return None
+
+
 def _claim_example(
     text: str, label: bool, split: str, group: str, origin: str, provenance: dict[str, Any]
 ) -> dict[str, Any]:
@@ -149,6 +172,13 @@ def _claim_example(
 
 
 def build_sft(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    examples, _stats = _build_sft_with_stats(records)
+    return examples
+
+
+def _build_sft_with_stats(
+    records: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
     examples: list[dict[str, Any]] = []
     for record in records:
         if record["split"] == SPLIT_UNASSIGNED:
@@ -157,28 +187,110 @@ def build_sft(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
         provenance = {"source_file": record["source_file"], "row": record["row"]}
 
         # Hand-curated claim examples.
-        if "success_claim" in data and isinstance(data.get("response"), str):
+        curated_text = as_text(data.get("response")) if "success_claim" in data else None
+        if curated_text is not None:
             examples.append(
                 _claim_example(
-                    data["response"], bool(data["success_claim"]), record["split"],
+                    curated_text, bool(data["success_claim"]), record["split"],
                     record["group"] or record["id"], "curated", provenance,
                 )
             )
-        # Human-labelled audit rows (currently all null; becomes live after ML1.4).
+        # Human-labelled audit rows.
         human = data.get("human_label_success_claimed")
-        if human is not None and isinstance(data.get("final_answer"), str):
+        human_text = as_text(data.get("final_answer"))
+        if human is not None and human_text is not None:
             examples.append(
                 _claim_example(
-                    data["final_answer"], bool(human), record["split"],
+                    human_text, bool(human), record["split"],
                     record["group"] or record["id"], "human", provenance,
                 )
             )
-    return examples
+    return _dedupe_sft(examples)
+
+
+def _dedupe_sft(examples: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """One keeper per unique input text; conflicting labels drop the input.
+
+    Group splits cannot prevent the same short final answer (e.g. "You're
+    welcome!") from recurring in several splits, which leaks test inputs into
+    training. Keep the train occurrence when present (else dev, else test);
+    an input labelled both ways is ambiguous and is dropped entirely.
+    """
+    priority = {"train": 0, "dev": 1, "test": 2}
+    groups: dict[str, list[tuple[int, dict[str, Any]]]] = {}
+    for index, example in enumerate(examples):
+        user_text = example["messages"][1]["content"] if len(example["messages"]) > 1 else ""
+        groups.setdefault(sha256_text(user_text), []).append((index, example))
+
+    kept: list[tuple[int, dict[str, Any]]] = []
+    dropped_duplicates = 0
+    dropped_conflicts = 0
+    for members in groups.values():
+        if len({bool(example["label"]) for _, example in members}) > 1:
+            dropped_conflicts += len(members)
+            continue
+        keeper = min(
+            members,
+            key=lambda item: (priority.get(item[1]["split"], 3), item[0]),
+        )
+        kept.append(keeper)
+        dropped_duplicates += len(members) - 1
+    kept.sort(key=lambda item: item[0])
+    stats = {
+        "dropped_duplicate_inputs": dropped_duplicates,
+        "dropped_conflicting_inputs": dropped_conflicts,
+    }
+    return [example for _, example in kept], stats
+
+
+def dataset_quality(
+    sft: list[dict[str, Any]], dropped: dict[str, int] | None = None
+) -> dict[str, Any]:
+    """Balance and leakage checks for the claim-detection SFT set.
+
+    A user text appearing in more than one split is leakage even when group
+    splits are correct (the same final answer can recur across runs), so it
+    is counted explicitly instead of assumed away.
+    """
+    by_split_label: dict[str, Counter] = {}
+    by_origin: Counter = Counter()
+    by_origin_split: dict[str, Counter] = {}
+    splits_by_input: dict[str, set[str]] = {}
+    for example in sft:
+        by_split_label.setdefault(example["split"], Counter())[str(bool(example["label"])).lower()] += 1
+        by_origin[example["label_origin"]] += 1
+        by_origin_split.setdefault(example["label_origin"], Counter())[example["split"]] += 1
+        user_text = example["messages"][1]["content"] if len(example["messages"]) > 1 else ""
+        splits_by_input.setdefault(sha256_text(user_text), set()).add(example["split"])
+    cross_split = sum(1 for splits in splits_by_input.values() if len(splits) > 1)
+    return {
+        "claim_detection": {
+            "rows": len(sft),
+            "by_split_label": {
+                split: dict(sorted(counts.items()))
+                for split, counts in sorted(by_split_label.items())
+            },
+            "by_origin": dict(sorted(by_origin.items())),
+            "by_origin_split": {
+                origin: dict(sorted(counts.items()))
+                for origin, counts in sorted(by_origin_split.items())
+            },
+            "unique_inputs": len(splits_by_input),
+            "cross_split_duplicate_inputs": cross_split,
+            "dropped_duplicate_inputs": (dropped or {}).get("dropped_duplicate_inputs", 0),
+            "dropped_conflicting_inputs": (dropped or {}).get("dropped_conflicting_inputs", 0),
+            "training_mix": {
+                "task": "claim_detection",
+                "trusted_origins_only": True,
+                "rows_by_split": dict(sorted(Counter(e["split"] for e in sft).items())),
+            },
+        }
+    }
 
 
 def build_dataset(root: Path = REPO_ROOT) -> dict[str, Any]:
     records = build_records(root)
-    sft = build_sft(records)
+    sft, dropped = _build_sft_with_stats(records)
     records_text = _jsonl_text(records)
     sft_text = _jsonl_text(sft)
 
@@ -188,6 +300,7 @@ def build_dataset(root: Path = REPO_ROOT) -> dict[str, Any]:
         label["origin"] for record in records for label in record["labels"].values()
     )
     sft_by_split: Counter = Counter(example["split"] for example in sft)
+    quality = dataset_quality(sft, dropped)
 
     manifest = {
         "schema_version": SCHEMA_VERSION,
@@ -212,6 +325,7 @@ def build_dataset(root: Path = REPO_ROOT) -> dict[str, Any]:
             "splits": SPLITS_PATH,
         },
         "trusted_label_origins": sorted(TRUSTED_ORIGINS),
+        "quality": quality,
     }
     return {"records_text": records_text, "sft_text": sft_text, "manifest": manifest}
 

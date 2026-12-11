@@ -1,7 +1,7 @@
 # TraceEdge Model Lab Plan
 
 **Status:** plan · **Owner:** Kunj · **Updated:** 2026-12-11
-**Progress:** ML1.0 inventory, ML1.1 manifest, ML1.2 splits, ML1.3 dataset card and ML1.5 dataset export done; ML1.4 audit labelled (trace-level P 1.00 / R 0.94, fresh sample; single-rater, spot-check pending). ML2 harness done for `claim_detection` (baseline + local + OpenAI-compatible adapters, leaderboard JSON); other tasks need labels or trace content.
+**Progress:** ML1.0 inventory, ML1.1 manifest, ML1.2 splits, ML1.3 dataset card and ML1.5 dataset export done; ML1.4 audit labelled (trace-level P 1.00 / R 0.94, fresh sample; single-rater, spot-check pending). ML2 harness done for `claim_detection` (baseline + local + OpenAI-compatible adapters, leaderboard JSON); other tasks need labels or trace content. ML3 prep: human labels back-ported into the corpus sample; SFT export deduplicated to 171 unique inputs (120 train / 25 dev / 26 test, zero cross-split duplicates, trusted origins only — see `quality` in `datasets/traceedge-ml/manifest.json`); training run awaits a compute/dependency decision.
 **Parent:** [ROADMAP §6](ROADMAP.md#6-model-lab-own-framework-datasets-benchmarks-fine-tunes)
 
 The goal is a self-owned loop: traces → versioned datasets → benchmarks of current models → small fine-tuned models → assurance gate. This document is the executable plan for that loop. Each phase is a shippable artifact with an exit check, not a prose milestone.

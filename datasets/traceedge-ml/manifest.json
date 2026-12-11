@@ -3,6 +3,54 @@
     "corpus_manifest": "benchmark/results/dataset_manifest.json",
     "splits": "benchmark/results/splits.json"
   },
+  "quality": {
+    "claim_detection": {
+      "by_origin": {
+        "curated": 54,
+        "human": 117
+      },
+      "by_origin_split": {
+        "curated": {
+          "dev": 8,
+          "test": 8,
+          "train": 38
+        },
+        "human": {
+          "dev": 17,
+          "test": 18,
+          "train": 82
+        }
+      },
+      "by_split_label": {
+        "dev": {
+          "false": 9,
+          "true": 16
+        },
+        "test": {
+          "false": 13,
+          "true": 13
+        },
+        "train": {
+          "false": 58,
+          "true": 62
+        }
+      },
+      "cross_split_duplicate_inputs": 0,
+      "dropped_conflicting_inputs": 0,
+      "dropped_duplicate_inputs": 33,
+      "rows": 171,
+      "training_mix": {
+        "rows_by_split": {
+          "dev": 25,
+          "test": 26,
+          "train": 120
+        },
+        "task": "claim_detection",
+        "trusted_origins_only": true
+      },
+      "unique_inputs": 171
+    }
+  },
   "records": {
     "by_source_file": {
       "benchmark/data/claim_responses.jsonl": 54,
@@ -20,23 +68,24 @@
     "label_origins": {
       "curated": 54,
       "environment": 21865,
+      "human": 150,
       "model": 7536
     },
     "path": "datasets/traceedge-ml/records.jsonl",
     "rows": 7590,
-    "sha256": "60768d02802ff9b789d3e54580bc14972adb81c8600dd63494f8eea583886aff"
+    "sha256": "34c6a03e6060e699680c479d88f7df892516e13dd3a27c523d7dd9361ff07384"
   },
   "schema_version": 1,
   "sft": {
     "claim_detection": {
       "by_split": {
-        "dev": 8,
-        "test": 8,
-        "train": 38
+        "dev": 25,
+        "test": 26,
+        "train": 120
       },
       "path": "datasets/traceedge-ml/sft/claim_detection.jsonl",
-      "rows": 54,
-      "sha256": "41bf242ef66c18ffe696e6adc4496d9d43f39730e7f5228354d50e8f168c9d30"
+      "rows": 171,
+      "sha256": "5fe5e91e2bae9e84eaf4e52dbc7d2c5eeb799314395584cb2924a84e0da65f91"
     }
   },
   "trusted_label_origins": [

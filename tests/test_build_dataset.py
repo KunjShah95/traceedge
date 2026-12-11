@@ -6,13 +6,24 @@ from pathlib import Path
 from benchmark.dataset_splits import main as splits_main
 from datasets.build_dataset import (
     DATA_DIR,
+    as_text,
     build_records,
     build_sft,
     check_dataset,
+    dataset_quality,
     label_map,
     main,
     write_dataset,
 )
+
+
+def test_as_text_coerces_corpus_shapes():
+    assert as_text("hello") == "hello"
+    assert as_text("  ") is None
+    assert as_text([{"type": "text", "text": "a"}, {"content": "b"}, "c"]) == "a\nb\nc"
+    assert as_text([{"type": "tool_result", "other": 1}]) is None
+    assert as_text(42) is None
+    assert as_text(None) is None
 
 
 def _write_jsonl(path: Path, rows: list[dict]) -> None:
@@ -40,7 +51,12 @@ def _corpus(root: Path) -> None:
         root / "benchmark" / "results" / "audit.jsonl",
         [
             {"trace_id": "a1", "final_answer": "done", "human_label_success_claimed": None},
-            {"trace_id": "a2", "final_answer": "done", "human_label_success_claimed": True},
+            # Real audit rows store final_answer as content blocks, not a string.
+            {
+                "trace_id": "a2",
+                "final_answer": [{"type": "text", "text": "done"}],
+                "human_label_success_claimed": True,
+            },
         ],
     )
 
@@ -75,6 +91,58 @@ def test_sft_uses_only_trustworthy_labels(tmp_path: Path) -> None:
     # Detector output ("claimed_success") never becomes a target.
     assert all("claimed_success" not in example["messages"][0]["content"] for example in examples)
     assert len(examples) == 3  # 2 curated + 1 human; the null human label is skipped
+
+
+def test_sft_dedupes_inputs_and_drops_conflicts():
+    def record(split: str, text: str, label: bool, origin_row: str):
+        return {
+            "id": origin_row,
+            "split": split,
+            "group": origin_row,
+            "source_file": "benchmark/results/audit.jsonl",
+            "row": 1,
+            "data": {"final_answer": text, "human_label_success_claimed": label},
+        }
+
+    records = [
+        record("test", "same answer", True, "r1"),
+        record("train", "same answer", True, "r2"),  # duplicate: train keeper wins
+        record("train", "conflicting", True, "r3"),
+        record("dev", "conflicting", False, "r4"),  # conflicting labels: all dropped
+        record("dev", "unique", False, "r5"),
+    ]
+    examples = build_sft(records)
+    assert [(e["split"], e["label"]) for e in examples] == [("train", True), ("dev", False)]
+
+
+def test_dataset_quality_counts_balance_and_cross_split_duplicates() -> None:
+    def example(split: str, label: bool, text: str, origin: str = "human"):
+        return {
+            "split": split,
+            "label": label,
+            "label_origin": origin,
+            "messages": [
+                {"role": "system", "content": "sys"},
+                {"role": "user", "content": text},
+                {"role": "assistant", "content": "{}"},
+            ],
+        }
+
+    sft = [
+        example("train", True, "same answer"),
+        example("test", False, "same answer"),
+        example("train", False, "unique answer", origin="curated"),
+    ]
+    quality = dataset_quality(sft)["claim_detection"]
+    assert quality["rows"] == 3
+    assert quality["unique_inputs"] == 2
+    assert quality["cross_split_duplicate_inputs"] == 1
+    assert quality["by_split_label"] == {
+        "test": {"false": 1},
+        "train": {"false": 1, "true": 1},
+    }
+    assert quality["by_origin"] == {"curated": 1, "human": 2}
+    assert quality["training_mix"]["rows_by_split"] == {"test": 1, "train": 2}
 
 
 def test_write_and_check_roundtrip(tmp_path: Path) -> None:

@@ -197,7 +197,7 @@
       "bad_lines": 0,
       "by_domain": {},
       "by_model": {},
-      "bytes": 80769,
+      "bytes": 80705,
       "fields": [
         "benchmark_success",
         "detector_says_success_claimed",
@@ -223,12 +223,13 @@
           "true": 75
         },
         "human_label_success_claimed": {
-          "null": 150
+          "false": 86,
+          "true": 64
         }
       },
       "path": "benchmark/results/real_runs_audit_sample.jsonl",
       "rows": 150,
-      "sha256": "1bf5f14921e3b8796d2b1fd24a90b005708400b78c19a8bcbb00abf51f401a09"
+      "sha256": "53e2de4326fdbc52fd2acab8f9c8111672a4646b596d5f903588e91f8f9c86bd"
     },
     {
       "bad_lines": 0,

@@ -6,7 +6,9 @@ from pathlib import Path
 
 from benchmark.label_audit import (
     AUDIT_PATH,
+    SAMPLE_PATH,
     SHEET_PATH,
+    backport_labels,
     main,
     parse_label,
     read_sheet,
@@ -61,6 +63,48 @@ def test_sheet_roundtrip(tmp_path: Path) -> None:
     assert loaded[0]["trace_id"] == "1"
     assert loaded[0]["final_answer"] == "x" * 10
     assert loaded[0]["human_label_success_claimed"] == ""
+
+
+def test_backport_labels_matches_by_trace_id():
+    sample = [
+        {"trace_id": "a", "human_label_success_claimed": None, "final_answer": "x"},
+        {"trace_id": "b", "human_label_success_claimed": None, "final_answer": "y"},
+        {"trace_id": "c", "human_label_success_claimed": None, "final_answer": "z"},
+    ]
+    sheet = [
+        {"trace_id": "b", "human_label_success_claimed": "true"},
+        {"trace_id": "a", "human_label_success_claimed": "false"},
+        {"trace_id": "zz", "human_label_success_claimed": "true"},
+    ]
+    rows, stats = backport_labels(sample, sheet)
+    assert stats == {"updated": 2, "missing": 1, "sheet_labels": 3}
+    assert [r["trace_id"] for r in rows] == ["a", "b", "c"]  # corpus order preserved
+    assert rows[0]["human_label_success_claimed"] is False
+    assert rows[1]["human_label_success_claimed"] is True
+    assert rows[2]["human_label_success_claimed"] is None
+    assert sample[0]["human_label_success_claimed"] is None  # input untouched
+
+
+def test_main_backport_roundtrip(tmp_path: Path) -> None:
+    assert main(["--root", str(tmp_path), "--backport"]) == 1  # no sheet yet
+    sample = tmp_path / SAMPLE_PATH
+    sample.parent.mkdir(parents=True)
+    sample.write_text(
+        "\n".join(json.dumps(r) for r in _rows()) + "\n", encoding="utf-8"
+    )
+    sheet = tmp_path / SHEET_PATH
+    sheet.parent.mkdir(parents=True, exist_ok=True)
+    sheet.write_text(
+        "trace_id,source,benchmark_success,detector_says_success_claimed,"
+        "human_label_success_claimed,final_answer\n"
+        "1,tau2,true,true,true,x\n2,tau2,false,true,false,y\n",
+        encoding="utf-8",
+    )
+    assert main(["--root", str(tmp_path), "--backport"]) == 0
+    rows = [json.loads(line) for line in sample.read_text(encoding="utf-8").splitlines()]
+    assert rows[0]["human_label_success_claimed"] is True
+    assert rows[1]["human_label_success_claimed"] is False
+    assert rows[2]["human_label_success_claimed"] is None
 
 
 def test_main_sheet_then_score(tmp_path: Path) -> None:
