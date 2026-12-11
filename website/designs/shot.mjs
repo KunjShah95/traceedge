@@ -20,7 +20,7 @@ const html = process.argv[2], out = process.argv[3];
 const browser = await chromium.launch({ executablePath: exe });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1020 }, deviceScaleFactor: 2 });
 await page.goto('file:///' + html.replace(/\\/g, '/'), { waitUntil: 'networkidle', timeout: 60000 }).catch(() => {});
-await page.waitForTimeout(600);
+await page.waitForTimeout(1800);
 await page.screenshot({ path: out, fullPage: true });
 await browser.close();
 console.log('saved', out);
