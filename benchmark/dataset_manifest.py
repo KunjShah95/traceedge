@@ -27,7 +27,11 @@ MANIFEST_PATH = "benchmark/results/dataset_manifest.json"
 MANIFEST_VERSION = 1
 
 # Fields that identify a task/group. Splits (ML1.2) are made over these, never rows.
-GROUP_FIELDS = ("task_id", "item_id", "trace_id", "scenario_id")
+GROUP_FIELDS = ("task_id", "item_id", "trace_id", "scenario_id", "id")
+
+# Composite group keys: task ids are reused across models/domains, so a task is
+# only unique together with the model and domain that ran it.
+GROUP_COMPOSITES = (("model", "domain", "task_id"),)
 
 # Fields that carry a label. Values are counted so label balance is visible.
 LABEL_FIELDS = (
@@ -76,6 +80,8 @@ def summarise_jsonl(path: Path) -> dict[str, Any]:
     bad_lines = 0
     fields: set[str] = set()
     groups: dict[str, set[str]] = {field: set() for field in GROUP_FIELDS}
+    composites = {"+".join(parts): parts for parts in GROUP_COMPOSITES}
+    groups.update({key: set() for key in composites})
     group_missing: Counter = Counter()
     labels: dict[str, Counter] = {field: Counter() for field in LABEL_FIELDS}
     by_model: Counter = Counter()
@@ -101,6 +107,12 @@ def summarise_jsonl(path: Path) -> dict[str, Any]:
                     group_missing[field] += 1
                 else:
                     groups[field].add(str(value))
+            for key, parts in composites.items():
+                values = [record.get(part) for part in parts]
+                if any(value is None or value == "" for value in values):
+                    group_missing[key] += 1
+                else:
+                    groups[key].add("|".join(str(value) for value in values))
             for field in LABEL_FIELDS:
                 if field in record:
                     _count(labels[field], record[field])
@@ -110,11 +122,11 @@ def summarise_jsonl(path: Path) -> dict[str, Any]:
                 by_domain[str(record["domain"])] += 1
 
     group_keys: dict[str, Any] = {}
-    for field in GROUP_FIELDS:
-        if groups[field]:
-            joined = "\n".join(sorted(groups[field]))
+    for field, values in groups.items():
+        if values:
+            joined = "\n".join(sorted(values))
             group_keys[field] = {
-                "unique": len(groups[field]),
+                "unique": len(values),
                 "missing": group_missing[field],
                 "sha256": _sha256_bytes(joined.encode("utf-8")),
             }

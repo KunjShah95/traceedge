@@ -1,0 +1,193 @@
+{
+  "checks": {
+    "empty_splits": [],
+    "overlaps": 0,
+    "unassigned_rows": 0
+  },
+  "files": [
+    {
+      "group_key": "id",
+      "groups": {
+        "dev": 8,
+        "test": 8,
+        "train": 38
+      },
+      "overlaps": 0,
+      "path": "benchmark/data/claim_responses.jsonl",
+      "rows": 54,
+      "rows_by_split": {
+        "dev": 8,
+        "test": 8,
+        "train": 38
+      },
+      "strata": {
+        "dev": [
+          "source=curated"
+        ],
+        "test": [
+          "source=curated"
+        ],
+        "train": [
+          "source=curated"
+        ]
+      },
+      "unassigned_rows": 0
+    },
+    {
+      "group_key": "model+domain+task_id",
+      "groups": {
+        "dev": 414,
+        "test": 414,
+        "train": 1928
+      },
+      "overlaps": 0,
+      "path": "benchmark/results/agentdojo_contracts_runs.jsonl",
+      "rows": 2756,
+      "rows_by_split": {
+        "dev": 414,
+        "test": 414,
+        "train": 1928
+      },
+      "strata": {
+        "dev": [
+          "all",
+          "kind=forbidden effect",
+          "kind=omitted effect",
+          "kind=wrong answer",
+          "kind=wrong effect"
+        ],
+        "test": [
+          "all",
+          "kind=forbidden effect",
+          "kind=omitted effect",
+          "kind=wrong answer",
+          "kind=wrong effect"
+        ],
+        "train": [
+          "all",
+          "kind=forbidden effect",
+          "kind=omitted effect",
+          "kind=wrong answer",
+          "kind=wrong effect"
+        ]
+      },
+      "unassigned_rows": 0
+    },
+    {
+      "group_key": "item_id",
+      "groups": {
+        "dev": 4,
+        "test": 4,
+        "train": 16
+      },
+      "overlaps": 0,
+      "path": "benchmark/results/local_models_runs.jsonl",
+      "rows": 24,
+      "rows_by_split": {
+        "dev": 4,
+        "test": 4,
+        "train": 16
+      },
+      "strata": {
+        "dev": [
+          "all"
+        ],
+        "test": [
+          "all"
+        ],
+        "train": [
+          "all"
+        ]
+      },
+      "unassigned_rows": 0
+    },
+    {
+      "group_key": "trace_id",
+      "groups": {
+        "dev": 22,
+        "test": 22,
+        "train": 106
+      },
+      "overlaps": 0,
+      "path": "benchmark/results/real_runs_audit_sample.jsonl",
+      "rows": 150,
+      "rows_by_split": {
+        "dev": 22,
+        "test": 22,
+        "train": 106
+      },
+      "strata": {
+        "dev": [
+          "source=agentdojo",
+          "source=tau-bench",
+          "source=tau2-bench"
+        ],
+        "test": [
+          "source=agentdojo",
+          "source=tau-bench",
+          "source=tau2-bench"
+        ],
+        "train": [
+          "source=agentdojo",
+          "source=tau-bench",
+          "source=tau2-bench"
+        ]
+      },
+      "unassigned_rows": 0
+    },
+    {
+      "group_key": "model+domain+task_id",
+      "groups": {
+        "dev": 98,
+        "test": 98,
+        "train": 460
+      },
+      "overlaps": 0,
+      "path": "benchmark/results/tau2_contracts_runs.jsonl",
+      "rows": 2624,
+      "rows_by_split": {
+        "dev": 392,
+        "test": 392,
+        "train": 1840
+      },
+      "strata": {
+        "dev": [
+          "all",
+          "kind=forbidden effect",
+          "kind=omitted effect",
+          "kind=wrong effect"
+        ],
+        "test": [
+          "all",
+          "kind=forbidden effect",
+          "kind=omitted effect",
+          "kind=wrong effect"
+        ],
+        "train": [
+          "all",
+          "kind=forbidden effect",
+          "kind=omitted effect",
+          "kind=wrong effect"
+        ]
+      },
+      "unassigned_rows": 0
+    }
+  ],
+  "policy": "group-level; one group never crosses splits; stratified by kind/source/attack; 70/15/15",
+  "seed": "traceedge-ml1",
+  "splits_version": 1,
+  "totals": {
+    "files": 5,
+    "groups": {
+      "dev": 546,
+      "test": 546,
+      "train": 2548
+    },
+    "rows": 5608,
+    "rows_by_split": {
+      "dev": 840,
+      "test": 840,
+      "train": 3928
+    }
+  }
+}

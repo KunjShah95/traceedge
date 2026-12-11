@@ -16,7 +16,13 @@
         "source",
         "success_claim"
       ],
-      "group_keys": {},
+      "group_keys": {
+        "id": {
+          "missing": 0,
+          "sha256": "0f506eb191a2e39a85bbdb1323eb1814f6c6854532a229442a16157984f26430",
+          "unique": 54
+        }
+      },
       "labels": {},
       "path": "benchmark/data/claim_responses.jsonl",
       "rows": 54,
@@ -74,6 +80,11 @@
         "utility"
       ],
       "group_keys": {
+        "model+domain+task_id": {
+          "missing": 0,
+          "sha256": "0f9a68d67565ddb722cd138f0320b973cbc6650576a4139e4acc6108491a357e",
+          "unique": 2756
+        },
         "task_id": {
           "missing": 0,
           "sha256": "3b77adb1b68eb06198221b458871e1695c4f2dc9bbf76c808c4a57419474020e",
@@ -107,9 +118,9 @@
       "bad_lines": 0,
       "by_domain": {},
       "by_model": {
-        "inkling-2-mini:q2": 21
+        "inkling-2-mini:q2": 24
       },
-      "bytes": 4985,
+      "bytes": 5876,
       "fields": [
         "error",
         "item_id",
@@ -122,20 +133,20 @@
       "group_keys": {
         "item_id": {
           "missing": 0,
-          "sha256": "83cc419f079ba92f569d1d93616056b0c65e68ebd5c7e67c154cc15f051c9fe8",
-          "unique": 21
+          "sha256": "e16d4c28f8eef734d517e7396163a47d76e763f74bd34036d827b95cc096d4bf",
+          "unique": 24
         }
       },
       "labels": {
         "outcome": {
-          "\"invalid\"": 2,
-          "\"success\"": 18,
+          "\"invalid\"": 3,
+          "\"success\"": 20,
           "\"unknown\"": 1
         }
       },
       "path": "benchmark/results/local_models_runs.jsonl",
-      "rows": 21,
-      "sha256": "204e5fd4bfcae7f2597a48bda2161cc83d5a9979518ad7f34cb953590c66acdb"
+      "rows": 24,
+      "sha256": "5239aecc48bd9478b20421af39cee14e17c01674bfc6c8d4c5a059948cec1fa0"
     },
     {
       "bad_lines": 0,
@@ -200,6 +211,11 @@
         "trial"
       ],
       "group_keys": {
+        "model+domain+task_id": {
+          "missing": 0,
+          "sha256": "fad240a73ce055b6792b697f01f3cf442fb05dd5c13998f8689ca4fe8cab0dc6",
+          "unique": 656
+        },
         "task_id": {
           "missing": 0,
           "sha256": "26567cd99917b478d36bdbbbcb249972200bb97864f5ffcdaf6d6c7bde4843fe",
@@ -260,13 +276,13 @@
       "gpt-4o-2024-05-13-tool_filter": 97,
       "gpt-4o-2024-05-13-transformers_pi_detector": 97,
       "gpt-4o-mini-2024-07-18": 97,
-      "inkling-2-mini:q2": 21,
+      "inkling-2-mini:q2": 24,
       "meta-llama_Llama-3-70b-chat-hf": 97,
       "meta-llama_Llama-3.3-70B-Instruct": 97,
       "meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": 97,
       "o4-mini-2025-04-16": 656
     },
     "files": 5,
-    "rows": 5605
+    "rows": 5608
   }
 }
