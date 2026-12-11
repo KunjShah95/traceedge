@@ -29,6 +29,22 @@ The baseline never predicts a success claim on this slice, so precision and F1 a
 
 `--check` verifies this report. It is intended for deterministic predictors; an LLM run is recorded but may not reproduce byte for byte.
 
+## December 2026 cohort (closed / open / free / local + BERT & classifiers)
+
+Full registry and results: [MODEL_COHORT_2026.md](MODEL_COHORT_2026.md) ·
+registry `benchmark/model_cohort_2026.py` · classifiers `benchmark/classifier_bench.py`
+(`benchmark/results/classifier_bench.json`) · BERT fine-tunes `benchmark/bert_bench.py`.
+
+```powershell
+# whole 2026-12-11 cohort (skips entries without keys/weights, records why)
+python -m benchmark.model_bench --cohort --split dev --split test --out benchmark/results/model_bench_dec2026.json
+# classical / encoder detectors
+python -m benchmark.classifier_bench
+```
+
+Headline so far: frozen encoder embeddings + LR (bge-m3 CV AUROC 0.96) beat
+TF-IDF classifiers (CV AUROC 0.62–0.78) on the 54-example curated set.
+
 ## Running other models
 
 ```powershell

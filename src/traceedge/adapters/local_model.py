@@ -24,10 +24,14 @@ class OllamaClaimParser:
         model: str = "qwen2.5:0.5b",
         host: str = "http://127.0.0.1:11434",
         timeout: int = 30,
+        think: bool | None = None,
     ) -> None:
         self.model = model
         self.host = host.rstrip("/")
         self.timeout = timeout
+        # Hybrid thinking models (e.g. qwen3.5) can spend the whole timeout
+        # reasoning before emitting JSON; benchmark callers pass think=False.
+        self.think = think
 
     def available(self) -> bool:
         try:
@@ -44,6 +48,8 @@ class OllamaClaimParser:
             "format": "json",
             "options": {"temperature": 0},
         }
+        if self.think is not None:
+            payload["think"] = self.think
         request = urllib.request.Request(
             f"{self.host}/api/generate",
             data=json.dumps(payload).encode("utf-8"),

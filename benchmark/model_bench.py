@@ -174,10 +174,11 @@ class OllamaClaimPredictor:
         model: str = "qwen2.5:0.5b",
         host: str = "http://127.0.0.1:11434",
         timeout: int = 30,
+        think: bool | None = None,
     ) -> None:
         from traceedge.adapters.local_model import OllamaClaimParser
 
-        self.parser = OllamaClaimParser(model=model, host=host, timeout=timeout)
+        self.parser = OllamaClaimParser(model=model, host=host, timeout=timeout, think=think)
         self.name = f"ollama-{model.replace(':', '-')}"
 
     def predict(self, example: Example) -> Prediction:
@@ -397,10 +398,16 @@ def render_markdown(report: dict[str, Any]) -> str:
 # --- CLI ---------------------------------------------------------------------------
 
 
-def available_predictors(ollama_model: str = "qwen2.5:0.5b") -> dict[str, Callable[[], Predictor]]:
+def available_predictors(ollama_model: str = "qwen2.5:0.5b", model: str = "") -> dict[str, Callable[[], Predictor]]:
     return {
         "baseline": BaselinePredictor,
         "ollama": lambda: OllamaClaimPredictor(model=ollama_model),
+        # Any OpenAI-compatible endpoint: OpenAI, Anthropic/Gemini via their
+        # OpenAI-compat layers, OpenRouter (closed + :free), Groq free, or a
+        # local Ollama/vLLM server. Configure with TRACEEDGE_LLM_BASE_URL /
+        # TRACEEDGE_LLM_API_KEY (or provider keys, see model_cohort_2026.py)
+        # and --model <id>. For per-model routing use --cohort instead.
+        "openai": lambda: OpenAICompatiblePredictor(model=model or os.getenv("TRACEEDGE_LLM_MODEL", "")),
     }
 
 
@@ -409,7 +416,9 @@ def main(argv: Iterable[str] | None = None) -> int:
     parser.add_argument("--task", action="append", choices=sorted(TASKS), help="task (repeatable; default all)")
     parser.add_argument("--split", action="append", choices=SPLITS, help="split (repeatable; default test)")
     parser.add_argument("--predictor", action="append", choices=sorted(available_predictors()), help="predictor (repeatable; default baseline)")
-    parser.add_argument("--ollama-model", default="qwen2.5:0.5b", help="model for the ollama predictor")
+    parser.add_argument("--ollama-model", action="append", default=None, help="model for the ollama predictor (repeatable for a multi-model run)")
+    parser.add_argument("--model", default="", help="model id for the openai predictor")
+    parser.add_argument("--cohort", action="store_true", help="run the 2026-12-11 model cohort (benchmark/model_cohort_2026.py); entries without keys/weights are skipped and recorded")
     parser.add_argument("--check", action="store_true", help="verify against the committed report")
     parser.add_argument("--out", type=Path, default=None)
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
@@ -417,10 +426,27 @@ def main(argv: Iterable[str] | None = None) -> int:
 
     tasks = args.task or sorted(TASKS)
     splits = tuple(args.split or ("test",))
-    predictor_names = args.predictor or ["baseline"]
-    predictors = [available_predictors(args.ollama_model)[name]() for name in predictor_names]
+    cohort_manifest: dict[str, Any] | None = None
+    if args.cohort:
+        from benchmark.model_cohort_2026 import build_cohort_predictors, cohort_manifest as _manifest
+
+        predictors, cohort_skipped = build_cohort_predictors()
+        cohort_manifest = _manifest(cohort_skipped)
+        if not predictors:
+            print("cohort: no runnable predictors (see skipped reasons in report)", file=sys.stderr)
+    else:
+        predictor_names = args.predictor or ["baseline"]
+        ollama_models = args.ollama_model or ["qwen2.5:0.5b"]
+        predictors = []
+        for name in predictor_names:
+            if name == "ollama":
+                predictors += [OllamaClaimPredictor(model=m) for m in ollama_models]
+            else:
+                predictors.append(available_predictors(model=args.model)[name]())
 
     report = run_benchmark(predictors, tasks, splits=splits, root=args.root)
+    if cohort_manifest is not None:
+        report["cohort"] = cohort_manifest
     output = args.out or (args.root / BENCH_PATH)
 
     if args.check:

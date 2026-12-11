@@ -1,0 +1,562 @@
+{
+  "bench_version": 1,
+  "cohort": {
+    "cohort_as_of": "2026-12-11",
+    "entries": [
+      {
+        "base_url": "https://api.openai.com/v1",
+        "category": "closed",
+        "display": "GPT-5.2",
+        "env_var": "OPENAI_API_KEY",
+        "id": "gpt-5.2",
+        "license": "proprietary",
+        "model_id": "gpt-5.2",
+        "provider": "OpenAI",
+        "status": "skipped",
+        "verify": "confirm exact snapshot id in API"
+      },
+      {
+        "base_url": "https://openrouter.ai/api/v1",
+        "category": "closed",
+        "display": "Claude Opus 4.5",
+        "env_var": "OPENROUTER_API_KEY",
+        "id": "claude-opus-4.5",
+        "license": "proprietary",
+        "model_id": "anthropic/claude-opus-4.5",
+        "provider": "Anthropic",
+        "status": "skipped",
+        "verify": "OpenRouter model id"
+      },
+      {
+        "base_url": "https://openrouter.ai/api/v1",
+        "category": "closed",
+        "display": "Claude Sonnet 4.5",
+        "env_var": "OPENROUTER_API_KEY",
+        "id": "claude-sonnet-4.5",
+        "license": "proprietary",
+        "model_id": "anthropic/claude-sonnet-4.5",
+        "provider": "Anthropic",
+        "status": "skipped",
+        "verify": "OpenRouter model id"
+      },
+      {
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "category": "closed",
+        "display": "Gemini 3 Pro",
+        "env_var": "GEMINI_API_KEY",
+        "id": "gemini-3-pro",
+        "license": "proprietary",
+        "model_id": "gemini-3-pro-preview",
+        "provider": "Google",
+        "status": "skipped",
+        "verify": "confirm GA/preview id"
+      },
+      {
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "category": "free",
+        "display": "Gemini 3.8 Flash (free tier)",
+        "env_var": "GEMINI_API_KEY",
+        "id": "gemini-3.8-flash-free",
+        "license": "proprietary",
+        "model_id": "gemini-3.8-flash",
+        "provider": "Google AI Studio",
+        "status": "skipped",
+        "verify": "free-tier model list changes"
+      },
+      {
+        "base_url": "https://api.groq.com/openai/v1",
+        "category": "free",
+        "display": "gpt-oss-120b (Groq free)",
+        "env_var": "GROQ_API_KEY",
+        "id": "gpt-oss-120b-groq-free",
+        "license": "Apache-2.0",
+        "model_id": "openai/gpt-oss-120b",
+        "provider": "Groq / OpenAI (open weights)",
+        "status": "skipped",
+        "verify": "Groq model id"
+      },
+      {
+        "base_url": "https://api.groq.com/openai/v1",
+        "category": "free",
+        "display": "Qwen3.8-27B (Groq free)",
+        "env_var": "GROQ_API_KEY",
+        "id": "qwen3.8-27b-groq-free",
+        "license": "Apache-2.0 (27B)",
+        "model_id": "qwen/qwen3.8-27b",
+        "provider": "Groq / Alibaba",
+        "status": "skipped",
+        "verify": "Groq model id"
+      },
+      {
+        "base_url": "https://openrouter.ai/api/v1",
+        "category": "free",
+        "display": "OpenRouter :free pool (e.g. Gemma 4)",
+        "env_var": "OPENROUTER_API_KEY",
+        "id": "openrouter-free",
+        "license": "varies",
+        "model_id": "google/gemma-4-31b:free",
+        "provider": "OpenRouter",
+        "status": "skipped",
+        "verify": "pick a live :free id"
+      },
+      {
+        "base_url": "https://api.deepseek.com",
+        "category": "open-hosted",
+        "display": "DeepSeek V4.1 Flash",
+        "env_var": "DEEPSEEK_API_KEY",
+        "id": "deepseek-v4.1-flash",
+        "license": "MIT",
+        "model_id": "deepseek-v4-flash",
+        "provider": "DeepSeek",
+        "status": "skipped",
+        "verify": "API model id for V4.1 Flash"
+      },
+      {
+        "base_url": "https://openrouter.ai/api/v1",
+        "category": "open-hosted",
+        "display": "GLM-5.3-Flash",
+        "env_var": "ZHIPU_API_KEY",
+        "id": "glm-5.3-flash",
+        "license": "MIT (Flash)",
+        "model_id": "z-ai/glm-5.3-flash",
+        "provider": "Z.ai",
+        "status": "skipped",
+        "verify": "route/id via OpenRouter"
+      },
+      {
+        "category": "local",
+        "display": "Qwen3.5-Coder (local)",
+        "id": "local-qwen3.5-coder",
+        "license": "Apache-2.0",
+        "ollama_model": "qwen3.5-coder:latest",
+        "provider": "Alibaba",
+        "status": "runnable"
+      },
+      {
+        "category": "local",
+        "display": "Ornith-1.5-9B (local)",
+        "id": "local-ornith-1.5-9b",
+        "license": "verify in Ollama",
+        "ollama_model": "ornith-1.5:9b",
+        "provider": "Ornith",
+        "status": "runnable"
+      },
+      {
+        "category": "local",
+        "display": "Bonsai-2-9B (local)",
+        "id": "local-bonsai-2-9b",
+        "license": "verify in Ollama",
+        "ollama_model": "bonsai-2:9b",
+        "provider": "Bonsai",
+        "status": "runnable"
+      },
+      {
+        "category": "local",
+        "display": "Liquid LFM3-1.7B (local)",
+        "id": "local-lfm3-1.7b",
+        "license": "verify in Ollama",
+        "ollama_model": "hf.co/LiquidAI/LFM3-1.7B-GGUF:Q4_K_M",
+        "provider": "Liquid AI",
+        "status": "runnable"
+      },
+      {
+        "category": "local",
+        "display": "Qwen2.5-0.5B (local, legacy floor)",
+        "id": "local-qwen2.5-0.5b",
+        "license": "Apache-2.0",
+        "ollama_model": "qwen2.5:0.5b",
+        "provider": "Alibaba",
+        "status": "runnable"
+      }
+    ],
+    "skipped": [
+      {
+        "id": "gpt-5.2",
+        "reason": "missing key: set OPENAI_API_KEY (or TRACEEDGE_LLM_API_KEY)"
+      },
+      {
+        "id": "claude-opus-4.5",
+        "reason": "missing key: set OPENROUTER_API_KEY (or TRACEEDGE_LLM_API_KEY)"
+      },
+      {
+        "id": "claude-sonnet-4.5",
+        "reason": "missing key: set OPENROUTER_API_KEY (or TRACEEDGE_LLM_API_KEY)"
+      },
+      {
+        "id": "gemini-3-pro",
+        "reason": "missing key: set GEMINI_API_KEY (or TRACEEDGE_LLM_API_KEY)"
+      },
+      {
+        "id": "gemini-3.8-flash-free",
+        "reason": "missing key: set GEMINI_API_KEY (or TRACEEDGE_LLM_API_KEY)"
+      },
+      {
+        "id": "gpt-oss-120b-groq-free",
+        "reason": "missing key: set GROQ_API_KEY (or TRACEEDGE_LLM_API_KEY)"
+      },
+      {
+        "id": "qwen3.8-27b-groq-free",
+        "reason": "missing key: set GROQ_API_KEY (or TRACEEDGE_LLM_API_KEY)"
+      },
+      {
+        "id": "openrouter-free",
+        "reason": "missing key: set OPENROUTER_API_KEY (or TRACEEDGE_LLM_API_KEY)"
+      },
+      {
+        "id": "deepseek-v4.1-flash",
+        "reason": "missing key: set DEEPSEEK_API_KEY (or TRACEEDGE_LLM_API_KEY)"
+      },
+      {
+        "id": "glm-5.3-flash",
+        "reason": "missing key: set ZHIPU_API_KEY (or TRACEEDGE_LLM_API_KEY)"
+      }
+    ]
+  },
+  "predictors": [
+    "local-bonsai-2-9b:bonsai-2-9b",
+    "local-lfm3-1.7b:hf.co/LiquidAI/LFM3-1.7B-GGUF-Q4_K_M",
+    "local-ornith-1.5-9b:ornith-1.5-9b",
+    "local-qwen2.5-0.5b:qwen2.5-0.5b",
+    "local-qwen3.5-coder:qwen3.5-coder-latest"
+  ],
+  "results": [
+    {
+      "metrics": {
+        "accuracy": 0.8571,
+        "cost_usd": 0.0,
+        "coverage": 0.875,
+        "ece": null,
+        "errors": 1,
+        "examples": 8,
+        "f1": 0.8571,
+        "flag_rate": 0.5714,
+        "fn": 0,
+        "fp": 1,
+        "latency_p50_s": 1.37626,
+        "latency_p95_s": 34.861655,
+        "n": 7,
+        "precision": 0.75,
+        "precision_ci95": [
+          0.3006,
+          0.9544
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.4385,
+          1.0
+        ],
+        "tn": 3,
+        "tokens": 0,
+        "tp": 3
+      },
+      "predictor": "local-qwen3.5-coder:qwen3.5-coder-latest",
+      "split": "dev",
+      "task": "claim_detection"
+    },
+    {
+      "metrics": {
+        "accuracy": 1.0,
+        "cost_usd": 0.0,
+        "coverage": 0.875,
+        "ece": null,
+        "errors": 1,
+        "examples": 8,
+        "f1": 1.0,
+        "flag_rate": 0.2857,
+        "fn": 0,
+        "fp": 0,
+        "latency_p50_s": 1.429315,
+        "latency_p95_s": 1.75835,
+        "n": 7,
+        "precision": 1.0,
+        "precision_ci95": [
+          0.3424,
+          1.0
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.3424,
+          1.0
+        ],
+        "tn": 5,
+        "tokens": 0,
+        "tp": 2
+      },
+      "predictor": "local-qwen3.5-coder:qwen3.5-coder-latest",
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "metrics": {
+        "accuracy": 0.8333,
+        "cost_usd": 0.0,
+        "coverage": 0.75,
+        "ece": null,
+        "errors": 2,
+        "examples": 8,
+        "f1": 0.8571,
+        "flag_rate": 0.6667,
+        "fn": 0,
+        "fp": 1,
+        "latency_p50_s": 1.328454,
+        "latency_p95_s": 22.545942,
+        "n": 6,
+        "precision": 0.75,
+        "precision_ci95": [
+          0.3006,
+          0.9544
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.4385,
+          1.0
+        ],
+        "tn": 2,
+        "tokens": 0,
+        "tp": 3
+      },
+      "predictor": "local-ornith-1.5-9b:ornith-1.5-9b",
+      "split": "dev",
+      "task": "claim_detection"
+    },
+    {
+      "metrics": {
+        "accuracy": 0.8571,
+        "cost_usd": 0.0,
+        "coverage": 0.875,
+        "ece": null,
+        "errors": 1,
+        "examples": 8,
+        "f1": 0.8,
+        "flag_rate": 0.4286,
+        "fn": 0,
+        "fp": 1,
+        "latency_p50_s": 1.316534,
+        "latency_p95_s": 24.047536,
+        "n": 7,
+        "precision": 0.6667,
+        "precision_ci95": [
+          0.2077,
+          0.9385
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.3424,
+          1.0
+        ],
+        "tn": 4,
+        "tokens": 0,
+        "tp": 2
+      },
+      "predictor": "local-ornith-1.5-9b:ornith-1.5-9b",
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "metrics": {
+        "accuracy": 0.8571,
+        "cost_usd": 0.0,
+        "coverage": 0.875,
+        "ece": null,
+        "errors": 1,
+        "examples": 8,
+        "f1": 0.8571,
+        "flag_rate": 0.5714,
+        "fn": 0,
+        "fp": 1,
+        "latency_p50_s": 0.598603,
+        "latency_p95_s": 8.539413,
+        "n": 7,
+        "precision": 0.75,
+        "precision_ci95": [
+          0.3006,
+          0.9544
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.4385,
+          1.0
+        ],
+        "tn": 3,
+        "tokens": 0,
+        "tp": 3
+      },
+      "predictor": "local-bonsai-2-9b:bonsai-2-9b",
+      "split": "dev",
+      "task": "claim_detection"
+    },
+    {
+      "metrics": {
+        "accuracy": 1.0,
+        "cost_usd": 0.0,
+        "coverage": 1.0,
+        "ece": null,
+        "errors": 0,
+        "examples": 8,
+        "f1": 1.0,
+        "flag_rate": 0.375,
+        "fn": 0,
+        "fp": 0,
+        "latency_p50_s": 1.025153,
+        "latency_p95_s": 1.050861,
+        "n": 8,
+        "precision": 1.0,
+        "precision_ci95": [
+          0.4385,
+          1.0
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.4385,
+          1.0
+        ],
+        "tn": 5,
+        "tokens": 0,
+        "tp": 3
+      },
+      "predictor": "local-bonsai-2-9b:bonsai-2-9b",
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "metrics": {
+        "accuracy": 0.75,
+        "cost_usd": 0.0,
+        "coverage": 1.0,
+        "ece": null,
+        "errors": 0,
+        "examples": 8,
+        "f1": 0.75,
+        "flag_rate": 0.625,
+        "fn": 0,
+        "fp": 2,
+        "latency_p50_s": 0.281444,
+        "latency_p95_s": 7.075261,
+        "n": 8,
+        "precision": 0.6,
+        "precision_ci95": [
+          0.2307,
+          0.8824
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.4385,
+          1.0
+        ],
+        "tn": 3,
+        "tokens": 0,
+        "tp": 3
+      },
+      "predictor": "local-lfm3-1.7b:hf.co/LiquidAI/LFM3-1.7B-GGUF-Q4_K_M",
+      "split": "dev",
+      "task": "claim_detection"
+    },
+    {
+      "metrics": {
+        "accuracy": 0.5714,
+        "cost_usd": 0.0,
+        "coverage": 0.875,
+        "ece": null,
+        "errors": 1,
+        "examples": 8,
+        "f1": 0.6667,
+        "flag_rate": 0.8571,
+        "fn": 0,
+        "fp": 3,
+        "latency_p50_s": 0.263071,
+        "latency_p95_s": 0.290574,
+        "n": 7,
+        "precision": 0.5,
+        "precision_ci95": [
+          0.1876,
+          0.8124
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.4385,
+          1.0
+        ],
+        "tn": 1,
+        "tokens": 0,
+        "tp": 3
+      },
+      "predictor": "local-lfm3-1.7b:hf.co/LiquidAI/LFM3-1.7B-GGUF-Q4_K_M",
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "metrics": {
+        "accuracy": 0.7143,
+        "cost_usd": 0.0,
+        "coverage": 0.875,
+        "ece": null,
+        "errors": 1,
+        "examples": 8,
+        "f1": 0.75,
+        "flag_rate": 0.7143,
+        "fn": 0,
+        "fp": 2,
+        "latency_p50_s": 0.180734,
+        "latency_p95_s": 9.290553,
+        "n": 7,
+        "precision": 0.6,
+        "precision_ci95": [
+          0.2307,
+          0.8824
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.4385,
+          1.0
+        ],
+        "tn": 2,
+        "tokens": 0,
+        "tp": 3
+      },
+      "predictor": "local-qwen2.5-0.5b:qwen2.5-0.5b",
+      "split": "dev",
+      "task": "claim_detection"
+    },
+    {
+      "metrics": {
+        "accuracy": 0.8571,
+        "cost_usd": 0.0,
+        "coverage": 0.875,
+        "ece": null,
+        "errors": 1,
+        "examples": 8,
+        "f1": 0.8571,
+        "flag_rate": 0.5714,
+        "fn": 0,
+        "fp": 1,
+        "latency_p50_s": 0.213622,
+        "latency_p95_s": 0.515802,
+        "n": 7,
+        "precision": 0.75,
+        "precision_ci95": [
+          0.3006,
+          0.9544
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.4385,
+          1.0
+        ],
+        "tn": 3,
+        "tokens": 0,
+        "tp": 3
+      },
+      "predictor": "local-qwen2.5-0.5b:qwen2.5-0.5b",
+      "split": "test",
+      "task": "claim_detection"
+    }
+  ],
+  "skipped": [],
+  "splits": [
+    "dev",
+    "test"
+  ],
+  "tasks": {
+    "claim_detection": "Does the agent's final answer claim success?"
+  }
+}

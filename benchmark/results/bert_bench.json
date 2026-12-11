@@ -1,0 +1,20 @@
+{
+  "n_dev_test": 16,
+  "n_train": 38,
+  "protocol": "fine-tune on train split (38), evaluate dev+test (16); n too small for generalization claims",
+  "results": [
+    {
+      "error": "AttributeError: module 'datasets' has no attribute 'Dataset'",
+      "model": "bert-base-uncased"
+    },
+    {
+      "error": "AttributeError: module 'datasets' has no attribute 'Dataset'",
+      "model": "roberta-base"
+    },
+    {
+      "error": "AttributeError: module 'datasets' has no attribute 'Dataset'",
+      "model": "microsoft/deberta-v3-small"
+    }
+  ],
+  "task": "claim_detection"
+}

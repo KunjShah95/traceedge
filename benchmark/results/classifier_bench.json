@@ -1,0 +1,149 @@
+{
+  "n_dev_test": 16,
+  "n_total": 54,
+  "n_train": 38,
+  "positives": 27,
+  "protocol": "held-out train->dev+test; stratified 5-fold CV on all 54 (zero-shot rules not involved)",
+  "results": [
+    {
+      "cv5": {
+        "accuracy": 0.76,
+        "auroc": 0.7813,
+        "auroc_sd": 0.1315,
+        "f1": 0.7558,
+        "precision": 0.7767,
+        "recall": 0.7467
+      },
+      "family": "tfidf",
+      "held_out_dev_test": {
+        "accuracy": 0.625,
+        "auroc": 0.55,
+        "f1": 0.5714,
+        "fn": 2,
+        "fp": 4,
+        "precision": 0.5,
+        "recall": 0.6667,
+        "tn": 6,
+        "tp": 4
+      },
+      "predictor": "tfidf+lr"
+    },
+    {
+      "cv5": {
+        "accuracy": 0.7582,
+        "auroc": 0.78,
+        "auroc_sd": 0.1293,
+        "f1": 0.74,
+        "precision": 0.7867,
+        "recall": 0.7067
+      },
+      "family": "tfidf",
+      "held_out_dev_test": {
+        "accuracy": 0.625,
+        "auroc": 0.5833,
+        "f1": 0.5714,
+        "fn": 2,
+        "fp": 4,
+        "precision": 0.5,
+        "recall": 0.6667,
+        "tn": 6,
+        "tp": 4
+      },
+      "predictor": "tfidf+svc"
+    },
+    {
+      "cv5": {
+        "accuracy": 0.7764,
+        "auroc": 0.7733,
+        "auroc_sd": 0.1289,
+        "f1": 0.7909,
+        "precision": 0.7743,
+        "recall": 0.82
+      },
+      "family": "tfidf",
+      "held_out_dev_test": {
+        "accuracy": 0.625,
+        "auroc": 0.5667,
+        "f1": 0.5714,
+        "fn": 2,
+        "fp": 4,
+        "precision": 0.5,
+        "recall": 0.6667,
+        "tn": 6,
+        "tp": 4
+      },
+      "predictor": "tfidf+nb"
+    },
+    {
+      "cv5": {
+        "accuracy": 0.5364,
+        "auroc": 0.6187,
+        "auroc_sd": 0.146,
+        "f1": 0.6095,
+        "precision": 0.52,
+        "recall": 0.7867
+      },
+      "family": "tfidf",
+      "held_out_dev_test": {
+        "accuracy": 0.375,
+        "auroc": 0.4083,
+        "f1": 0.5455,
+        "fn": 0,
+        "fp": 10,
+        "precision": 0.375,
+        "recall": 1.0,
+        "tn": 0,
+        "tp": 6
+      },
+      "predictor": "tfidf+xgb"
+    },
+    {
+      "cv5": {
+        "accuracy": 0.9055,
+        "auroc": 0.96,
+        "auroc_sd": 0.0646,
+        "f1": 0.897,
+        "precision": 0.9428,
+        "recall": 0.88
+      },
+      "family": "encoder-embedding",
+      "held_out_dev_test": {
+        "accuracy": 1.0,
+        "auroc": 1.0,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 10,
+        "tp": 6
+      },
+      "predictor": "embed[bge-m3:latest]+lr"
+    },
+    {
+      "cv5": {
+        "accuracy": 0.8327,
+        "auroc": 0.9667,
+        "auroc_sd": 0.0516,
+        "f1": 0.8245,
+        "precision": 0.8743,
+        "recall": 0.8133
+      },
+      "family": "encoder-embedding",
+      "held_out_dev_test": {
+        "accuracy": 0.8125,
+        "auroc": 0.9,
+        "f1": 0.7692,
+        "fn": 1,
+        "fp": 2,
+        "precision": 0.7143,
+        "recall": 0.8333,
+        "tn": 8,
+        "tp": 5
+      },
+      "predictor": "embed[nomic-embed-text:latest]+lr"
+    }
+  ],
+  "seconds": 18.65,
+  "task": "claim_detection"
+}
