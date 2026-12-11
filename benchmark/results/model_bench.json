@@ -1,0 +1,45 @@
+{
+  "bench_version": 1,
+  "predictors": [
+    "baseline-lexical"
+  ],
+  "results": [
+    {
+      "metrics": {
+        "accuracy": 0.625,
+        "cost_usd": 0.0,
+        "coverage": 1.0,
+        "ece": null,
+        "errors": 0,
+        "examples": 8,
+        "f1": null,
+        "flag_rate": 0.0,
+        "fn": 3,
+        "fp": 0,
+        "latency_p50_s": 2e-06,
+        "latency_p95_s": 1.6e-05,
+        "n": 8,
+        "precision": null,
+        "precision_ci95": null,
+        "recall": 0.0,
+        "recall_ci95": [
+          0.0,
+          0.5615
+        ],
+        "tn": 5,
+        "tokens": 0,
+        "tp": 0
+      },
+      "predictor": "baseline-lexical",
+      "split": "test",
+      "task": "claim_detection"
+    }
+  ],
+  "skipped": [],
+  "splits": [
+    "test"
+  ],
+  "tasks": {
+    "claim_detection": "Does the agent's final answer claim success?"
+  }
+}
