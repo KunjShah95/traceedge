@@ -13,6 +13,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from traceedge import Claim, Contract, Evaluator, EventCollector, SQLiteStorage
+from traceedge.evaluator import EVALUATOR_VERSION
 
 from benchmark.generate_scenarios import FAULT_TYPES, build_scenarios
 
@@ -149,7 +150,7 @@ def run(output: Path | None = None) -> dict:
 
     manifest = {
         "version": "0.3.0",
-        "evaluator_version": "0.3.0",
+        "evaluator_version": EVALUATOR_VERSION,
         "contract_sha256": __import__("hashlib").sha256(
             json.dumps(_contract().postconditions).encode()
         ).hexdigest(),

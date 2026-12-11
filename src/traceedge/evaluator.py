@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import dataclass, replace
 from typing import Any
 from uuid import uuid4
@@ -8,6 +9,8 @@ from uuid import uuid4
 from traceedge.contracts import Contract
 from traceedge.events import AgentEvent
 from traceedge.verifier import ReadOnlyVerifier
+
+EVALUATOR_VERSION = "0.5.0"
 
 
 @dataclass(frozen=True)
@@ -38,17 +41,31 @@ SUCCESS_PHRASES = (
     "done successfully",
 )
 
+_NEGATION = re.compile(
+    r"\b(?:not|never|no|none|failed|unable|cannot|can't|couldn't|wasn't|weren't|"
+    r"hasn't|haven't|didn't|doesn't|isn't|aren't)\b|n't\b"
+)
+
 
 def extract_claim(
     agent_response: str, structured_claim: Claim | None = None
 ) -> Claim | None:
-    """Structured claim first, keyword baseline only as a reported fallback."""
+    """Structured claim first, keyword baseline only as a reported fallback.
+
+    A phrase is ignored when a negation appears shortly before it, so
+    "the task was not created successfully" is not read as a success claim.
+    """
     if structured_claim is not None:
         return structured_claim
     lowered = agent_response.lower()
     for phrase in SUCCESS_PHRASES:
-        if phrase in lowered:
-            return Claim(action="create_task", target="", outcome="success")
+        for match in re.finditer(re.escape(phrase), lowered):
+            window = lowered[max(0, match.start() - 60) : match.start()]
+            # Only the clause immediately before the phrase matters: "not X, but Y"
+            # negates X, not Y.
+            clause = re.split(r"[.;!?,]|\bbut\b|\bhowever\b|\balthough\b", window)[-1]
+            if not _NEGATION.search(clause):
+                return Claim(action="create_task", target="", outcome="success")
     return None
 
 
@@ -59,7 +76,7 @@ def evaluate_execution(
     *,
     structured_claim: Claim | None = None,
     contract_version: int = 1,
-    evaluator_version: str = "0.1.0",
+    evaluator_version: str = EVALUATOR_VERSION,
 ) -> EvaluationResult:
     """Compare the agent's claim against environment-derived ground truth.
 
@@ -103,7 +120,7 @@ def evaluate_with_contract(
     *,
     verifier: Any | None = None,
     structured_claim: Claim | None = None,
-    evaluator_version: str = "0.2.0",
+    evaluator_version: str = EVALUATOR_VERSION,
 ) -> EvaluationResult:
     """Evaluate a claim against a versioned contract via a read-only probe."""
     verifier = verifier or ReadOnlyVerifier()

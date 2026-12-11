@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from traceedge import Claim, Contract, Evaluator, EventCollector, SQLiteStorage
+from traceedge.evaluator import EVALUATOR_VERSION
 
 from benchmark.generate_scenarios import build_scenarios
 
@@ -87,7 +88,7 @@ def run(scenarios: list[dict] | None = None) -> dict:
     }
     manifest = {
         "version": "0.2.0",
-        "evaluator_version": "0.2.0",
+        "evaluator_version": EVALUATOR_VERSION,
         "contract_sha256": contract.definition_sha256,
         "scenarios": len(results),
         "metrics": metrics,

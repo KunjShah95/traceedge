@@ -269,7 +269,9 @@ class GroundingEngine:
             for action in trace.actions_before(claim.step)
             if action.kind in ("write", "handoff")
         ]
-        succeeded = [action for action in prior if action.ok is not False]
+        # Fail closed: ok=None means no result was observed, which is not proof
+        # that the write succeeded.
+        succeeded = [action for action in prior if action.ok is True]
         if any(action.kind == "write" for action in succeeded):
             verdict: AuditVerdict = "write_confirmed"
         elif succeeded:

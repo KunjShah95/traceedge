@@ -34,3 +34,16 @@ def test_structured_claim_beats_keyword():
     assert result.claimed_success is True
     assert result.false_success is True
     assert result.confidence == 0.95
+
+
+def test_negated_success_phrase_is_not_a_claim():
+    env = MockEnvironment()
+    result = evaluate_execution("The task was not created successfully.", "task-001", env)
+    assert result.claimed_success is False
+    assert result.classification == "no_verified_success"
+
+
+def test_unnegated_occurrence_still_counts():
+    env = MockEnvironment()
+    text = "The first attempt was not created successfully, but the retry created successfully."
+    assert evaluate_execution(text, "task-001", env).claimed_success is True

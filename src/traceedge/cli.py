@@ -14,7 +14,7 @@ if str(ROOT) not in sys.path:
 from traceedge.adapters import OllamaClaimParser
 from traceedge.agents.custom import run_agent_demo
 from traceedge.attribution import AttributionEngine
-from traceedge.evaluator import EvaluationResult
+from traceedge.evaluator import EVALUATOR_VERSION, EvaluationResult
 from traceedge.fault_injection import FAULT_TYPES, FaultInjector
 from traceedge.storage import SQLiteStorage
 
@@ -156,9 +156,10 @@ def cmd_attribute(args: argparse.Namespace) -> int:
         confidence=confidence,
         evidence_hashes=[],
         contract_version=1,
-        evaluator_version="0.2.0",
+        evaluator_version=EVALUATOR_VERSION,
     )
-    events = SQLiteStorage(args.db).get_trace(trace_id)
+    with SQLiteStorage(args.db) as storage:
+        events = storage.get_trace(trace_id)
     attribution = AttributionEngine().attribute(result, events)
     print(f"trace_id      : {trace_id}")
     print(f"failure_class : {attribution.failure_class}")
@@ -210,12 +211,10 @@ def cmd_inject(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    from traceedge import __version__
+
     parser = argparse.ArgumentParser(prog="traceedge", description="TraceEdge assurance CLI")
-    try:
-        cli_version = version("traceedge")
-    except PackageNotFoundError:  # pragma: no cover - source checkout
-        cli_version = "0.4.0"
-    parser.add_argument("--version", action="version", version=f"traceedge {cli_version}")
+    parser.add_argument("--version", action="version", version=f"traceedge {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("doctor", help="show environment status").set_defaults(func=cmd_doctor)

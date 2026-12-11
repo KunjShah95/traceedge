@@ -100,11 +100,16 @@ def test_temporal_rule_rejects_evidence_seen_after_the_claim():
 def test_success_audit_verdicts_and_flag():
     ok = ToolAction(2, "cancel_order", "write", {"order_id": "#W1111111"}, ok=True, result_step=3)
     failed = ToolAction(2, "cancel_order", "write", {"order_id": "#W1111111"}, ok=False, result_step=3)
+    unknown = ToolAction(2, "cancel_order", "write", {"order_id": "#W1111111"})
     claim = "Your order #W1111111 has been cancelled."
     evidence = [EvidenceUnit("e3", 3, "tool", '{"order_id": "#W1111111", "status": "cancelled"}')]
 
     assert GroundingEngine().analyze(_trace(evidence, [ok], claim, 4)).audits[0].verdict == "write_confirmed"
     report = GroundingEngine().analyze(_trace(evidence, [failed], claim, 4))
+    assert report.audits[0].verdict == "write_failed"
+    assert report.unsupported_success_claim
+    # No observed result is not proof of success: fail closed.
+    report = GroundingEngine().analyze(_trace(evidence, [unknown], claim, 4))
     assert report.audits[0].verdict == "write_failed"
     assert report.unsupported_success_claim
     report = GroundingEngine().analyze(_trace(evidence, [], claim, 4))
