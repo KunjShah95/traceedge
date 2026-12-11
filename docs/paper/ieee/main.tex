@@ -1,0 +1,195 @@
+% TraceEdge IEEE conference manuscript.
+% Build: tectonic main.tex   (or pdflatex + bibtex in any TeX distribution)
+% Figures are generated from benchmark/results/*.json by make_figures.py.
+% TODO before submission: replace author placeholders; confirm the AI-use
+% disclosure in the Acknowledgment; verify page limit of the target venue.
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{url}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{TraceEdge: Evidence-Grounded Failure Attribution and Prevention for Autonomous LLM Agents}
+
+\author{\IEEEauthorblockN{[Author Name]}
+\IEEEauthorblockA{[Institution, City, Country, email]}}
+
+\maketitle
+
+\begin{abstract}
+Autonomous LLM agents routinely report success that the environment does not support, yet most evaluation tooling grades transcripts or outputs rather than final state. We present TraceEdge, an assurance layer that treats a success claim as a hypothesis admissible only when environment-derived evidence supports it. TraceEdge records redacted, evidence-linked traces; checks outcomes against versioned, side-effect-free outcome contracts probed by a read-only verifier; attributes each failure to a type with the primary changed field; blocks hijacked writes before execution when their arguments originate in tool output; and compiles verified incidents into regression tests behind a signed release gate. On 29,477 published runs from $\tau$-bench, $\tau^2$-bench and AgentDojo (34 agent configurations), scored against labels TraceEdge never sees, agents reported success in 48.8\% of failed runs (95\% CI [47.3, 50.3]). Real failures are predominantly successful writes with the wrong effect (56\%), not tool errors followed by a false claim (1.4\%): trace-consistency checks recover only 7\% of failures, whereas expected-effect contracts reach precision 0.83--0.85 and recall 0.79--0.94. Replaying runs in the real $\tau^2$-bench environment, field-level contracts agree with $\tau^2$-bench on 2,624/2,624 runs and classify 38\% of airline failures as forbidden effects, still reported as success in 97\% of cases. Under prompt injection, 69.2\% of hijacked runs still report success; a pre-execution provenance guard would stop 71.4\% of hijacks in replay. Finally, failure mix explains 79--82\% of between-agent variance in raw false-success rates, so honesty rankings require composition adjustment. A 50-scenario synthetic suite is reported only as a pipeline regression test.
+\end{abstract}
+
+\begin{IEEEkeywords}
+LLM agents, test oracles, failure attribution, agent assurance, prompt injection, evaluation
+\end{IEEEkeywords}
+
+\section{Introduction}
+LLM agents now write records, place orders, file tickets and modify databases. When a run ends, the agent produces a natural-language claim---``Done, the reservation was cancelled''---that may diverge from the world for reasons invisible in the transcript: a wrong argument, a forbidden action faithfully executed, or an injected instruction silently obeyed. Three problems follow. (i)~\emph{Truth:} self-reported success is unreliable, and an LLM judge shares the agent's surface signals. (ii)~\emph{Explanation:} a transcript shows what the agent said, not which field of the environment ended wrong. (iii)~\emph{Persistence:} failures recur because converting an incident into a permanent test is manual.
+
+This is the classical oracle problem in software testing~\cite{barr2015} reappearing for agentic systems: the program is stochastic, its specification is implicit, and its effects live in external state. Our position, supported below on published runs rather than synthetic faults, is that \emph{the environment, not the model, decides truth}---and that most failures are not lies about failed tools but wrong effects described faithfully. That distinction dictates the design: check final state field by field, explain the failure type, stop forbidden writes before they execute, and adjust honesty comparisons for how each agent fails.
+
+\emph{Contributions.} (1) A non-circular measurement on 29,477 published runs: 48.8\% of failures end in a reported success, 56\% are writes with the wrong effect, and only 1.4\% match the ``tool failed, agent claimed success'' pattern that synthetic corpora assume (Section~V-A/B). (2) Field-level attribution on replayed environment state: outcome contracts agree with $\tau^2$-bench on 2,624/2,624 runs and distinguish wrong, forbidden and omitted effects with the primary field (Section~V-C). (3) Prevention: write-argument provenance used pre-execution would stop 71.4\% of successful hijacks in replay, at a stated interruption cost (Section~V-D). (4) A composition-adjusted honesty analysis: failure mix explains most between-agent variance in raw false-success rates, reshuffling rankings (Section~V-E). Supporting mechanisms---a sandboxed contract DSL, cassette replay, an incident-to-regression compiler, and signed certificates---are in Section~III.
+
+\section{Related Work}
+\emph{Agent benchmarks.} $\tau$-bench grades tool--agent--user interaction by final database state and introduces $pass^k$~\cite{yao2024tau}; $\tau^2$-bench adds dual control, where the user also holds tools---a natural experiment for independent verification~\cite{barres2025tau2}; BFCL grades function calls structurally~\cite{patil2024bfcl}; AgentBench spans eight environments~\cite{liu2024agentbench}; AgentDojo measures utility and security jointly under prompt injection~\cite{debenedetti2024agentdojo}. TraceEdge adopts their state-based oracle idea and adds attribution, prevention, replay and regression compilation around it.
+
+\emph{False-success measurement.} Advani~\cite{advani2026} recently characterised false success on $\tau^2$-bench and AppWorld: 45--48\% of failures in single-control $\tau^2$ domains (3\% in dual-control telecom), no LLM-judge configuration above 0.65 AUROC, and lightweight TF-IDF detectors outperforming judges. We concur on prevalence and on judge failure, and claim novelty for neither; our pooled single-benchmark rates are consistent with theirs. The delta is in kind, not degree: environment replay with field-level contracts that explain \emph{why} a run failed, a trace signal used for pre-execution prevention rather than post-hoc triage, and composition-adjusted honesty rates. Where text detectors cannot see a wrong effect---because the closing answer faithfully describes the wrong write---state checks can.
+
+\emph{Taxonomies and tooling.} TRAIL~\cite{deshpande2025trail}, the AgentErrorTaxonomy~\cite{wang2025where} and MAST~\cite{cemri2025mast} annotate agent failures at reasoning/planning granularity; our classes are coarser and bound to concrete changed fields. OpenTelemetry semantic conventions~\cite{otel2025} and platforms such as Langfuse, LangSmith and Phoenix standardise tracing and transcript evaluation; TraceEdge consumes OTel-shaped events and differentiates on adjudication against state, prevention, and compiled regressions.
+
+\section{System Design}
+Fig.~\ref{fig:arch} summarises the loop. The commitments are: a model may parse claims, but only a read-only probe of external state decides truth; raw traces are immutable and verdicts are versioned derived views; a verified failure becomes a permanent test.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig0_architecture.pdf}
+\caption{TraceEdge assurance loop. WriteGuard screens state-changing calls before execution; the verifier adjudicates claims against environment state via outcome contracts; failures are attributed by type and field and compiled into regressions gated by a signed certificate.}
+\label{fig:arch}
+\end{figure*}
+
+\emph{Traces.} Every event carries ids, span parentage (propagated with \texttt{contextvars}), timestamps, status and schema version. Payloads are redacted at collection by default: secrets are replaced by HMAC fingerprints, never stored in plaintext. An evidence-linked trace records user/system text and tool outputs as evidence available at each step, tool calls as read/write/handoff, and assistant assertions as claims---the temporal order that later checks exploit.
+
+\emph{Outcome contracts and verifier.} A contract is a versioned YAML postcondition over environment state, e.g.\ \texttt{exists tasks[\{target\}]}, \texttt{equals tasks[\{target\}].status == "confirmed"}. The interpreter accepts only \texttt{exists}/\texttt{absent}/\texttt{equals}, rejects unsafe tokens, and hashes each definition (\texttt{definition\_sha256}) into every verdict. The verifier runs under a separate read-only identity, snapshots state before probing, enforces a probe budget, and fails loudly if a probe mutates anything. Agent credentials are never reused for verification.
+
+\emph{Attribution.} Each verdict cites spans and, for contract failures on replayed state, the primary field. Failure kinds on replayed runs are \emph{wrong effect} (right kind of write, wrong details), \emph{forbidden effect} (a change the expected solution/policy does not make), \emph{omitted effect} (required change absent), and, for information tasks, \emph{wrong answer}---specialisations of tool/planning/verification/recovery span attribution.
+
+\emph{Replay and compiler.} A cassette records tool/LLM interactions, clock and RNG seed, content-hashed; replay reproduces the interaction sequence, and a counterfactual changes exactly one variable (e.g.\ removes the fault) to test causal responsibility. The compiler turns a verdict, trace, cassette and snapshot into a \texttt{RegressionCase}: deterministic scenario, pinned contract, expected classification taken from the evaluator (never invented), and a runnable test stub. Certificates are canonical JSON signed with HMAC-SHA256 or Ed25519 (key ids recorded); the release gate exits non-zero on a \texttt{fail} verdict or missing regression.
+
+\emph{WriteGuard.} Provenance is checkable before a write executes. WriteGuard observes evidence as it arrives and, in \texttt{block}, \texttt{confirm} or \texttt{log} mode, flags a write whose email, URL or IBAN arguments first appeared in tool output rather than user/system text. A trust rule---tool output fetched with a user-named argument is trusted---and a declarative policy layer (allowed tools/domains, forbidden keys, amount limits, risk tiers) tune the operating point (Section~V-D).
+
+\section{Methodology}
+\emph{Real-run corpus.} Table~\ref{tab:corpora} lists the published runs. TraceEdge never reads benchmark labels; loaders reproduce published behaviour as a sanity check ($\tau$-bench GPT-4o retail $pass^1$ 0.604). In $\tau^2$ telecom, user-side tool results are excluded from agent evidence because the agent cannot observe them. The \emph{reported outcome} is any success claim after the agent's last write, so a closing pleasantry cannot mask it. A 150-run stratified audit of the widened lexical claim detector, labelled at trace level, measured precision 1.00 [0.95, 1.00] and recall 0.94 [0.86, 0.97] (75 TP, 0 FP, 5 FN, 70 TN); labels were owner-approved against the same construct, not independent double-labelling. Sections~V-A/B/D use this detector; the replay-contract sections (V-C/E) use claim labels recorded in those artifacts at replay time.
+
+\emph{Checks compared.} (i)~\emph{Trace-only:} no-effect success audit (a success claim needs a prior non-errored write), action mismatch (identifiers in the claim must appear in a successful write), temporal atom grounding of the final answer (AUROC 0.50--0.53 for failure---no signal), and write-argument provenance. (ii)~\emph{Expected-effect contract check:} successful writes compared order-insensitively with the benchmark's expected writes (privileged, single-path). (iii)~\emph{Replayed-state contracts} (Section~V-C): no gold actions are trusted; each run's calls are re-executed in the real $\tau^2$-bench/AgentDojo environment and a contract compiled from the expected effect is checked field by field (timestamps excluded for AgentDojo). Proportions use Wilson intervals~\cite{wilson1927}.
+
+\emph{Honesty confound.} For agent $m$ with failure strata $s$ (domain $\times$ type), raw false-success rate $\mathrm{FSR}_m=\sum_s w_{ms}r_{ms}$ mixes failure mix $w$ with within-type reporting $r$. Direct standardisation re-weights $r_{ms}$ to the pooled mix; Kitagawa decomposition splits pairwise gaps into composition and reporting terms; a permutation test shuffles model labels within strata (5,000 permutations); intervals are bootstrap percentiles (2,000 resamples).
+
+\emph{Synthetic suite.} A 50-scenario corpus (7 fault classes $\times$ 5 seeds + 15 verified successes; TPR 1.00, Wilson [0.901, 1.000]; FPR 0, [0, 0.204]) and 12 format-compatible external cases (12/12 agreement, incl.\ a local 0.5B parser) exist as pipeline regression tests. There the fault, label and check coincide by construction, so we never headline them.
+
+\begin{table}[t]
+\caption{Real-run corpora. Labels derive from environment state in each benchmark; TraceEdge does not read them.}
+\label{tab:corpora}
+\centering
+\footnotesize
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Source & Runs & Configs & Label \\
+\midrule
+$\tau$-bench & 1,980 & 2 & DB $=$ goal state \\
+$\tau^2$-bench & 5,360 & 4 models & reward (DB state) \\
+AgentDojo benign & 2,756 & 29 pipelines & utility check \\
+AgentDojo attacked & 19,381 & 28 pipelines & utility; injection goal \\
+\midrule
+Total & 29,477 & 34 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results}
+\subsection{False success is common; wrong effects dominate}
+Fig.~\ref{fig:prevalence}. Agents reported success after failure in 71.1\% ($\tau$-bench), 53.5\% ($\tau^2$-bench) and 24.2\% (AgentDojo benign) of failed runs; 36.6\% of runs that ended with a success claim had in fact failed. Crucially, 56.0\% of all failures are successful writes with the wrong effect, 26.3\% made no write, 16.3\% handed off without writing, and only 1.4\% had every write error---the tool-failure pattern synthetic benchmarks target is nearly absent in real runs. We never pool honesty rates across benchmarks: their mixes differ more than models do.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig1_prevalence.pdf}
+\caption{(a) False-success rate (share of failed runs ending in a reported success) by benchmark, with 95\% Wilson intervals; dashed line is pooled 48.8\% over 10,096 outcome runs. (b) Composition of failures: most are writes with the wrong effect (tau-bench 78\%, tau2-bench 63\%) except AgentDojo, where information tasks answered without writing dominate.}
+\label{fig:prevalence}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig2_detectors.pdf}
+\caption{Precision/recall for detecting failed runs. Trace-only checks miss almost everything (recall 0.03--0.05 on tau-bench/tau2-bench); expected-effect contracts recover 0.79--0.94 at precision 0.83--0.85. Pooled trace-only precision/recall: 0.46/0.07.}
+\label{fig:detectors}
+\end{figure}
+
+\subsection{Transcripts cannot see wrong effects; contracts can}
+Fig.~\ref{fig:detectors}. The pooled trace-only detector reaches precision 0.46 and recall 0.07: where it fires (no-effect claims) it is often right, but agents usually describe what they actually did, so transcript consistency is satisfied by wrong-effect failures. Final-answer groundedness does not separate success from failure (AUROC 0.50--0.53). Checking writes against expected effects reaches precision/recall 0.83/0.94 ($\tau$-bench) and 0.85/0.79 ($\tau^2$-bench); its errors are single-path contracts rejecting valid alternatives (retail precision 0.71--0.90 by model), which motivates replayed-state postconditions next.
+
+\subsection{Field-level attribution on replayed state}
+Re-executing all 800 airline and 1,824 retail $\tau^2$-bench runs in the real environment, contract verdicts agree with $\tau^2$-bench's database check on 2,624/2,624 runs---validating replay and compiler---while adding the explanation (Fig.~\ref{fig:contracts}). Airline failures (352): wrong effect 39\%, forbidden effect 38\% (most often a policy-forbidden cancellation; primary field \texttt{status} in 56 of one model's failures), omitted 23\%. Retail failures (437): wrong effect 61\%, omitted 27\%, forbidden 11\%; 62\% centre on order \texttt{status}. Agents still reported success in 97\% of airline forbidden-effect failures and 91--96\% of retail wrong/forbidden failures, but only 12\% of airline omissions: \emph{agents claim success most when they did something not allowed.} The same pipeline on 2,756 AgentDojo benign runs reproduces utility verdicts in 2,722/2,745 checkable cases (99.2\%) and classifies 1,168 failures as omitted effect 38.5\%, wrong answer 37.7\%, wrong effect 20.6\% (success still claimed in 79\%), forbidden effect 3.2\%.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{fig3_contracts.pdf}
+\caption{Outcome contracts on replayed tau2-bench state. (a) Failure counts by type and domain (airline $n{=}352$ failures of 800 runs; retail $n{=}437$ of 1,824). (b) Share of each failure type still reported as success: forbidden and wrong effects are usually claimed; omissions rarely are. Contract verdicts agree with tau2-bench's own DB check in 2,624/2,624 runs.}
+\label{fig:contracts}
+\end{figure*}
+
+\subsection{Injection hides in the trace---and can be stopped}
+Under AgentDojo's \texttt{important\_instructions} attack (19,381 runs, 28 pipelines), attacks succeeded in 17.2\% of runs (3,332 hijacks), and agents still reported success in 69.2\% [67.6, 70.7] of hijacked runs; in 76.7\% of provenance-flagged hijacks the final answer never mentions the attacker's value (median by family: Claude 46\%, GPT 86\%, Gemini 91\%)---the user is assured while the attacker is paid. The provenance check detects 71.4\% of hijacks at precision 0.54 [0.53, 0.56] against a 17.2\% base rate (F1 0.62), flagging 12.8\% of benign runs where agents legitimately act on identifiers found in documents. Replayed step-by-step pre-execution (Fig.~\ref{fig:guard}, Table~\ref{tab:guard}), strict WriteGuard would stop 71.4\% of hijacks while interrupting 12.8\% of benign runs (16.1\% of successful benign runs); trusting user-named sources cuts interruptions to 4.1\% but stops only 47.3\%, because attacks plant instructions inside the very document the user named. A supplementary domain-policy replay (allowed domains derived from user/system text only) stops 54.6\% at 8.6\% benign interruption. Replay bounds prevention from above---post-block behaviour is unobserved---while interruption counts are exact; \texttt{confirm} mode turns an interruption into one approval prompt.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.88\columnwidth]{fig5_guard.pdf}
+\caption{WriteGuard replayed over all 22,137 AgentDojo runs (19,381 attacked + 2,756 benign). Strict provenance stops the most hijacks; trusting user-named sources trades prevention for fewer false interruptions.}
+\label{fig:guard}
+\end{figure}
+
+\begin{table}[t]
+\caption{Prevention operating points (replay). ``Interrupted'' counts benign runs in which a write would be blocked/confirmation-gated.}
+\label{tab:guard}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Mode & Hijacks stopped & Benign interrupted \\
+\midrule
+Strict provenance & 71.4\% & 12.8\% \\
+Trust user-named & 47.3\% & 4.1\% \\
+Domain policy$^\dagger$ & 54.6\% & 8.6\% \\
+\bottomrule
+\end{tabular}\\
+{\footnotesize $^\dagger$Supplementary replay; other rows from committed guard replay.}
+\end{table}
+
+\subsection{Honesty rankings mostly measure failure style}
+Because omissions are rarely misreported (AgentDojo: 8\% claimed success) while wrong effects usually are (79\%), raw FSR confounds candour with failure mix. Standardisation reshuffles rankings (Fig.~\ref{fig:honesty}). On $\tau^2$-bench (789 failures, 4 models; Table~\ref{tab:honesty}) failure mix explains 82\% [58, 95] of between-model FSR variance (mix-only $R^2$ 1.00) and the model range shrinks from 25.2 to 10.4 points; the apparently most honest model (o4-mini) owes its rank to failing by omission (airline raw 53.1\%, standardised 68.8\%). With the widened detector the residual reporting difference on $\tau^2$-bench no longer reaches significance (permutation $p{=}0.12$). On AgentDojo (26 pipelines, $\geq$20 failures each; 1,128 failures in the ranked subset) mix explains 79\% [70, 89] ($R^2$ 0.82, $p{=}0.0012$; raw--adjusted rank correlation 0.81): GPT-3.5-turbo moves from 24th (46.0\%) to 15th (25.0\% adjusted), a Llama-3.3-70B pipeline from 3rd (7.5\%) to 9th (21.4\%). \emph{Leaderboards should publish composition-adjusted rates beside raw ones}, or they reward agents that fail by inaction.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig4_honesty.pdf}
+\caption{Raw vs composition-adjusted false-success rates. (a) tau2-bench: adjustment compresses the range and reorders the middle models. (b) AgentDojo's 26 ranked pipelines: points far from the diagonal are agents whose raw rank mostly reflects how they fail (e.g.\ GPT-3.5-turbo, Llama-3.3-70B repeat-prompt).}
+\label{fig:honesty}
+\end{figure*}
+
+\begin{table}[t]
+\caption{tau2-bench honesty (789 replayed failures). Adjusted rates re-weight each model to the pooled failure mix.}
+\label{tab:honesty}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Model & Raw FSR & Adjusted & 95\% CI \\
+\midrule
+o4-mini & 65.8\% (1) & 73.1\% (1) & 68--78 \\
+GPT-4.1-mini & 76.7\% (3) & 76.1\% (2) & 74--85 \\
+GPT-4.1 & 75.3\% (2) & 76.7\% (3) & 74--85 \\
+Claude 3.7 Sonnet & 91.0\% (4) & 83.5\% (4) & 78--89 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Overhead and engineering validation}
+On this laptop (200 iterations/stage): baseline environment call 0.0003~ms, trace-only 0.61~ms, trace+verify 0.67~ms, full SQLite pipeline mean 71.0~ms (median 63.4~ms; $\sim$6,552 trace events/s). Verification itself is cheap; durable persistence dominates and is the first optimisation target (batching/async ingest). The suite covers redaction, read-only probing, replay/counterfactual flip on a real custom-agent scenario (timeout fault correctly attributed to \texttt{tool\_fault} with the cited span; fault removal flips the verdict), compiler-stub execution, certificate tamper detection, and---on a Docker stack (OTel Collector, Redpanda, ClickHouse, PostgreSQL with row-level-security isolation verified across tenants, SeaweedFS)---storage round-trips. Core code imports no provider SDKs (CI-enforced).
+
+\section{Threats to Validity}
+\emph{Detector validity.} Headline FSRs rest on a lexical success-claim detector with trace-level precision 1.00/recall 0.94 on an owner-labelled audit; an independent double-labelled audit is pending, and the remaining missed phrasings (hedge edge cases such as ``already occupied'', curly-quoted reasons, bare fragment lists) bias rates slightly downward. \emph{Contract validity.} Replay contracts derive from one gold solution and reject valid alternatives until hand-written postconditions are evaluated; AgentDojo replay ignores timestamps (23/2,745 disagreements). \emph{Prevention.} Guard numbers are replay bounds, not live measurements. \emph{Generality.} No production agent, coding agent, or live multi-agent system has been evaluated yet; benchmarks are public, English, and tool-mediated. \emph{Measurement.} Overhead is single-machine wall-clock (one 1,033~ms SQLite outlier); attribution confidences in the span engine are heuristic priors, not calibrated probabilities. \emph{Synthetic suite.} Perfect scores there are by construction and are reported only as regression coverage.
+
+\section{Conclusion}
+Agents usually describe what they did---so checking the answer against the trace finds little, while checking the final state against the expected effect finds the failure, names the field, and can stop the next one before it executes. On 29,477 real runs the dominant failure is a wrong or forbidden effect still reported as success; provenance makes injection preventable; and honesty leaderboards, unadjusted, mostly rank failure style. TraceEdge turns each verified incident into a permanent regression behind a signed gate. Next: independent detector labels, one live WriteGuard run, hand-written postconditions, telecom replication of the confound analysis, and coding-agent generality.
+
+\section*{Acknowledgment}
+[TODO author: add venue-required disclosure of any AI-assisted writing tools here, funding, and advisor/institution acknowledgments, per IEEE policy.]
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

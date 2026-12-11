@@ -209,6 +209,7 @@ In these suites the fault, the label and the verifier's check describe the same 
 - [Dataset card](docs/DATASET_CARD.md) — corpus composition, label provenance, splits; audit labels in `benchmark/results/label_audit_trace_level.jsonl`.
 - [ML plan](docs/ML_PLAN.md) — dataset/benchmark/fine-tune loop (ML1–ML4) with exit checks.
 - [SDK plan](docs/SDK_PLAN.md) — complete SDK roadmap: API tiers, versioning/packaging, release gates to 1.0.
+- [Documentation plan](docs/DOC_PLAN.md) — doc architecture, single-source number rules, drift prevention.
 
 ## Status
 
