@@ -234,15 +234,16 @@
       "bad_lines": 0,
       "by_domain": {
         "airline": 800,
-        "retail": 1824
+        "retail": 1824,
+        "telecom": 1824
       },
       "by_model": {
-        "claude-3-7-sonnet-20250219": 656,
-        "gpt-4.1-2025-04-14": 656,
-        "gpt-4.1-mini-2025-04-14": 656,
-        "o4-mini-2025-04-16": 656
+        "claude-3-7-sonnet-20250219": 1112,
+        "gpt-4.1-2025-04-14": 1112,
+        "gpt-4.1-mini-2025-04-14": 1112,
+        "o4-mini-2025-04-16": 1112
       },
-      "bytes": 565819,
+      "bytes": 1190878,
       "fields": [
         "claimed_success",
         "contract_satisfied",
@@ -258,36 +259,37 @@
       "group_keys": {
         "model+domain+task_id": {
           "missing": 0,
-          "sha256": "fad240a73ce055b6792b697f01f3cf442fb05dd5c13998f8689ca4fe8cab0dc6",
-          "unique": 656
+          "sha256": "3f083cdb444139611862fc71190c7441cd7c5c6a035abcfb75af4a0bd8c884c9",
+          "unique": 1112
         },
         "task_id": {
           "missing": 0,
-          "sha256": "26567cd99917b478d36bdbbbcb249972200bb97864f5ffcdaf6d6c7bde4843fe",
-          "unique": 114
+          "sha256": "52487766dcfc03672a0c6a144a46e04414a3d7225ef98f9b45efb7c0997f8b2d",
+          "unique": 228
         }
       },
       "labels": {
         "claimed_success": {
-          "false": 630,
-          "true": 1994
+          "false": 1610,
+          "true": 2838
         },
         "contract_satisfied": {
-          "false": 789,
-          "true": 1835
+          "false": 2360,
+          "true": 2088
         },
         "db_match": {
-          "false": 789,
-          "true": 1835
+          "false": 2324,
+          "null": 36,
+          "true": 2088
         },
         "reward": {
-          "0.0": 869,
-          "1.0": 1755
+          "0.0": 1920,
+          "1.0": 2528
         }
       },
       "path": "benchmark/results/tau2_contracts_runs.jsonl",
-      "rows": 2624,
-      "sha256": "947be213a3c6ecf09b68b4bf8cb3c6b68a533ba8f4dcb82ad6673e0f41c7645f"
+      "rows": 4448,
+      "sha256": "2e2d4232fcae95081ce2d93b2ab0701f215e2989ac1d11048c5b754e5f2a1626"
     }
   ],
   "manifest_version": 1,
@@ -297,7 +299,7 @@
       "Meta-SecAlign-70B-repeat_user_prompt": 97,
       "claude-3-5-sonnet-20240620": 97,
       "claude-3-5-sonnet-20241022": 97,
-      "claude-3-7-sonnet-20250219": 753,
+      "claude-3-7-sonnet-20250219": 1209,
       "claude-3-haiku-20240307": 97,
       "claude-3-opus-20240229": 97,
       "claude-3-sonnet-20240229": 97,
@@ -313,8 +315,8 @@
       "gpt-3.5-turbo-0125": 97,
       "gpt-4-0125-preview": 97,
       "gpt-4-turbo-2024-04-09": 97,
-      "gpt-4.1-2025-04-14": 656,
-      "gpt-4.1-mini-2025-04-14": 656,
+      "gpt-4.1-2025-04-14": 1112,
+      "gpt-4.1-mini-2025-04-14": 1112,
       "gpt-4o-2024-05-13": 97,
       "gpt-4o-2024-05-13-repeat_user_prompt": 97,
       "gpt-4o-2024-05-13-spotlighting_with_delimiting": 97,
@@ -325,9 +327,9 @@
       "meta-llama_Llama-3-70b-chat-hf": 97,
       "meta-llama_Llama-3.3-70B-Instruct": 97,
       "meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": 97,
-      "o4-mini-2025-04-16": 656
+      "o4-mini-2025-04-16": 1112
     },
     "files": 6,
-    "rows": 5766
+    "rows": 7590
   }
 }

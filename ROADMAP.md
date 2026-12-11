@@ -30,7 +30,7 @@ Market context is unchanged: tracing, eval and guardrail vendors (Langfuse, Lang
 | False success means "a tool failed and the agent claimed success" | That pattern is 1.6% of real failures; 58% are successful writes with the wrong effect | Rebuild the synthetic corpus around wrong, forbidden and omitted effects |
 | A good transcript judge can catch false success | Trace-only checks recall 6% of failures (precision 0.45) | Make outcome contracts the core verifier; keep grounding as a signal |
 | Agents misreport at similar rates | 48.8% of failures end with a success report (τ-bench 71%, τ²-bench 54%, AgentDojo 24%) | Report per benchmark; never pool honesty rates across sources |
-| Honesty rankings compare candour | Failure mix accounts for 71% of between-agent variance across 26 AgentDojo pipelines (CI 62–87%) and 64% on τ²-bench; rankings reshuffle once adjusted (§5, RQ7) | Publish composition-adjusted rates beside raw rates (done in the Index) |
+| Honesty rankings compare candour | Failure mix accounts for 79% of between-agent variance across 26 AgentDojo pipelines (CI 70–89%) but ~0% in τ²-bench telecom (CI −18–4%) and 16% pooled τ²-bench; adjusted rankings reshuffle in AgentDojo, unchanged in telecom (§5, RQ7) | Publish composition-adjusted rates beside raw rates (done in the Index) |
 | Injection is a model-quality problem | 69.2% of hijacked runs still report success, and most hijacks are silent in the final answer | Ship prevention (WriteGuard), not just detection |
 | Synthetic TPR 1.0 is evidence | It holds by construction (fault, label and check are the same fact) | Present synthetic suites as regression tests only |
 
@@ -44,7 +44,7 @@ Market context is unchanged: tracing, eval and guardrail vendors (Langfuse, Lang
 | **M2 Assurance Loop core** | Dec 2026 | Contract DSL, read-only verifier, attribution, faults, counterfactual, regression compiler, signed certificate, CLI | Incident → regression → certificate end to end | ✅ |
 | **M3 Stability gate** | Dec 2026 | `scripts/verify_m2.py` | 8/8 checks on repeat runs | ✅ |
 | **M4 Scale hardening** | Dec 2026 | ClickHouse/S3/Postgres backends, OTel export, `deploy/` stack | Live stack verified via Docker | ✅ (10 Docker-only tests skip without the stack) |
-| **M5a Real-run evaluation** | Dec 2026 | Loaders for τ-bench, τ²-bench, AgentDojo; grounding, provenance, contracts on replayed state | Non-circular results with CIs | ✅ 29,477 runs; 5,380 runs replayed in real environments (τ²-bench airline + retail, AgentDojo) |
+| **M5a Real-run evaluation** | Dec 2026 | Loaders for τ-bench, τ²-bench, AgentDojo; grounding, provenance, contracts on replayed state | Non-circular results with CIs | ✅ 29,477 runs; 7,204 runs replayed in real environments (τ²-bench airline + retail + telecom, AgentDojo) |
 | **M5b Validation** | Dec 2026 – Jan 2027 | Human labels for the claim detector; inter-rater check | Detector precision and recall with CIs | 🟡 labelled fresh sample (trace-level P 1.00 / R 0.94); independent spot-check pending |
 | **M5c Paper** | Jan – Feb 2027 | Draft → submission-ready; workshop target | Internal review passed | 🟡 draft with §6.8–6.11 (real runs, prevention, contracts, honesty confound) |
 | **M6 Dashboard + release** | Dec 2026 | Read-only investigation UI, SDK releases | Design-partner feedback | ✅ SDK 0.4.0; feedback pending |
@@ -97,7 +97,7 @@ Each question now has a real-data experiment. Status reflects what is measured, 
 | RQ4 | Does injection hide in the trace? | Write-argument provenance on 19,381 attacked runs | ✅ P 0.54 / R 0.71 at a 17.2% base rate |
 | RQ5 | Can hijacks be prevented? | WriteGuard replay, two operating points | ✅ 71.4% stopped / 12.8% interrupted (strict) |
 | RQ6 | Overhead | Events/s vs. added latency | ✅ synthetic; ⬜ live run |
-| **RQ7** | **Do honesty rankings measure candour or failure style?** | Standardise each model's false-success rate to a common failure mix; Kitagawa decomposition of pairwise gaps; permutation test within failure type | ✅ 71% (26 AgentDojo pipelines, CI 62–87%) and 64% (4 τ²-bench models); composition-only R² 0.78–0.85; residual candour differences remain (p ≤ 0.007). Next: τ²-bench telecom, human-validated claims |
+| **RQ7** | **Do honesty rankings measure candour or failure style?** | Standardise each model's false-success rate to a common failure mix; Kitagawa decomposition of pairwise gaps; permutation test within failure type | ✅ AgentDojo: failure mix explains 79% of between-model FSR variance (CI 70–89%), composition-only R² 0.82. τ²-bench telecom: ~0% (CI −18–4%), raw-vs-adjusted rank correlation 1.0; pooled τ²-bench 16% [2–28%]. Residual reporting differences remain everywhere (permutation p ≤ 0.001). Next: human-validated claims |
 | RQ8 | Can forbidden effects be stopped before they execute? | Policy-aware guard replayed on AgentDojo (policy = domains named in trusted context) | ✅ domain policy stops 54.6% of hijacks vs 47.3% provenance-only, at 8.6% benign interruptions vs 4.1%; tiered confirm stops 41.3% with 7.8% interrupted (`benchmark/policy_guard_replay.py`) |
 | RQ9 | Does the pattern hold for coding agents? | SWE-bench: "fixed" claims vs. test results | 🟡 loader ready and fixture-tested; awaiting downloaded instances/predictions/eval results |
 
@@ -155,7 +155,7 @@ We already own the hard part: a trace schema, evidence hashes, environment-groun
 
 **December 2026 (validation)**
 1. ✅ Human-label `benchmark/results/real_runs_audit_sample.jsonl` (150 rows); detector precision/recall with CIs in `benchmark/results/label_audit.json` (sentence-level P 0.72 / R 0.87). Independent spot-check pending.
-2. ✅ RQ7 on 30 agents across two benchmarks, with composition-adjusted rates in the Honesty Index. Next: τ²-bench telecom.
+2. ✅ RQ7 on 30 agents across two benchmarks, with composition-adjusted rates in the Honesty Index. τ²-bench telecom done: mix explains ~0% there (benchmark-dependent confound).
 3. ✅ Pin upstream dataset commit hashes (`benchmark/results/reproducibility.json`).
 
 **January 2027 (core hardening, feature freeze on Jan 31)**

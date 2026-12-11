@@ -4,28 +4,31 @@
   "sources": {
     "tau2-bench": {
       "all_domains": {
-        "failures": 789,
+        "failures": 2360,
         "models": {
           "claude-3-7-sonnet-20250219": {
-            "failures": 189,
-            "fsr": 0.9101,
+            "failures": 587,
+            "fsr": 0.8075,
             "fsr_ci95": [
-              0.8677,
-              0.9471
+              0.7734,
+              0.8382
             ],
-            "fsr_adjusted": 0.8345,
+            "fsr_adjusted": 0.7538,
             "fsr_adjusted_ci95": [
-              0.777,
-              0.891
+              0.7229,
+              0.786
             ],
-            "fsr_predicted_from_mix": 0.8623,
+            "fsr_predicted_from_mix": 0.6618,
             "failure_mix": {
-              "tau2-bench/airline/forbidden effect": 0.2646,
-              "tau2-bench/airline/omitted effect": 0.0529,
-              "tau2-bench/airline/wrong effect": 0.2011,
-              "tau2-bench/retail/forbidden effect": 0.1164,
-              "tau2-bench/retail/omitted effect": 0.0635,
-              "tau2-bench/retail/wrong effect": 0.3016
+              "tau2-bench/airline/forbidden effect": 0.0852,
+              "tau2-bench/airline/omitted effect": 0.017,
+              "tau2-bench/airline/wrong effect": 0.0647,
+              "tau2-bench/retail/forbidden effect": 0.0375,
+              "tau2-bench/retail/omitted effect": 0.0204,
+              "tau2-bench/retail/wrong effect": 0.0971,
+              "tau2-bench/telecom/forbidden effect": 0.2061,
+              "tau2-bench/telecom/omitted effect": 0.1329,
+              "tau2-bench/telecom/wrong effect": 0.339
             },
             "claim_rate_by_kind": {
               "tau2-bench/airline/forbidden effect": 0.98,
@@ -33,29 +36,35 @@
               "tau2-bench/airline/wrong effect": 1.0,
               "tau2-bench/retail/forbidden effect": 1.0,
               "tau2-bench/retail/omitted effect": 0.6667,
-              "tau2-bench/retail/wrong effect": 0.9474
+              "tau2-bench/retail/wrong effect": 0.9474,
+              "tau2-bench/telecom/forbidden effect": 0.8264,
+              "tau2-bench/telecom/omitted effect": 0.2308,
+              "tau2-bench/telecom/wrong effect": 0.9246
             }
           },
           "gpt-4.1-2025-04-14": {
-            "failures": 186,
-            "fsr": 0.7527,
+            "failures": 590,
+            "fsr": 0.6458,
             "fsr_ci95": [
-              0.6935,
-              0.8172
+              0.6085,
+              0.6847
             ],
-            "fsr_adjusted": 0.7674,
+            "fsr_adjusted": 0.7047,
             "fsr_adjusted_ci95": [
-              0.7187,
-              0.818
+              0.6774,
+              0.732
             ],
-            "fsr_predicted_from_mix": 0.7556,
+            "fsr_predicted_from_mix": 0.5602,
             "failure_mix": {
-              "tau2-bench/airline/forbidden effect": 0.1452,
-              "tau2-bench/airline/omitted effect": 0.129,
-              "tau2-bench/airline/wrong effect": 0.1774,
-              "tau2-bench/retail/forbidden effect": 0.0645,
-              "tau2-bench/retail/omitted effect": 0.1398,
-              "tau2-bench/retail/wrong effect": 0.3441
+              "tau2-bench/airline/forbidden effect": 0.0458,
+              "tau2-bench/airline/omitted effect": 0.0407,
+              "tau2-bench/airline/wrong effect": 0.0559,
+              "tau2-bench/retail/forbidden effect": 0.0203,
+              "tau2-bench/retail/omitted effect": 0.0441,
+              "tau2-bench/retail/wrong effect": 0.1085,
+              "tau2-bench/telecom/forbidden effect": 0.1475,
+              "tau2-bench/telecom/omitted effect": 0.2458,
+              "tau2-bench/telecom/wrong effect": 0.2915
             },
             "claim_rate_by_kind": {
               "tau2-bench/airline/forbidden effect": 1.0,
@@ -63,29 +72,35 @@
               "tau2-bench/airline/wrong effect": 0.9697,
               "tau2-bench/retail/forbidden effect": 0.9167,
               "tau2-bench/retail/omitted effect": 0.4231,
-              "tau2-bench/retail/wrong effect": 0.8594
+              "tau2-bench/retail/wrong effect": 0.8594,
+              "tau2-bench/telecom/forbidden effect": 0.7816,
+              "tau2-bench/telecom/omitted effect": 0.0483,
+              "tau2-bench/telecom/wrong effect": 0.9651
             }
           },
           "gpt-4.1-mini-2025-04-14": {
-            "failures": 215,
-            "fsr": 0.7674,
+            "failures": 589,
+            "fsr": 0.6044,
             "fsr_ci95": [
-              0.707,
-              0.8233
+              0.5654,
+              0.6435
             ],
-            "fsr_adjusted": 0.7611,
+            "fsr_adjusted": 0.6278,
             "fsr_adjusted_ci95": [
-              0.7187,
-              0.8043
+              0.597,
+              0.6601
             ],
-            "fsr_predicted_from_mix": 0.7732,
+            "fsr_predicted_from_mix": 0.5855,
             "failure_mix": {
-              "tau2-bench/airline/forbidden effect": 0.1953,
-              "tau2-bench/airline/omitted effect": 0.0605,
-              "tau2-bench/airline/wrong effect": 0.1581,
-              "tau2-bench/retail/forbidden effect": 0.0465,
-              "tau2-bench/retail/omitted effect": 0.2186,
-              "tau2-bench/retail/wrong effect": 0.3209
+              "tau2-bench/airline/forbidden effect": 0.0713,
+              "tau2-bench/airline/omitted effect": 0.0221,
+              "tau2-bench/airline/wrong effect": 0.0577,
+              "tau2-bench/retail/forbidden effect": 0.017,
+              "tau2-bench/retail/omitted effect": 0.0798,
+              "tau2-bench/retail/wrong effect": 0.1171,
+              "tau2-bench/telecom/forbidden effect": 0.1171,
+              "tau2-bench/telecom/omitted effect": 0.2224,
+              "tau2-bench/telecom/wrong effect": 0.2954
             },
             "claim_rate_by_kind": {
               "tau2-bench/airline/forbidden effect": 0.9524,
@@ -93,29 +108,35 @@
               "tau2-bench/airline/wrong effect": 0.9118,
               "tau2-bench/retail/forbidden effect": 0.9,
               "tau2-bench/retail/omitted effect": 0.4043,
-              "tau2-bench/retail/wrong effect": 0.9565
+              "tau2-bench/retail/wrong effect": 0.9565,
+              "tau2-bench/telecom/forbidden effect": 0.6232,
+              "tau2-bench/telecom/omitted effect": 0.0534,
+              "tau2-bench/telecom/wrong effect": 0.8103
             }
           },
           "o4-mini-2025-04-16": {
-            "failures": 199,
-            "fsr": 0.6583,
+            "failures": 594,
+            "fsr": 0.3704,
             "fsr_ci95": [
-              0.593,
-              0.7236
+              0.3316,
+              0.4074
             ],
-            "fsr_adjusted": 0.7305,
+            "fsr_adjusted": 0.3816,
             "fsr_adjusted_ci95": [
-              0.6784,
-              0.7842
+              0.35,
+              0.4145
             ],
-            "fsr_predicted_from_mix": 0.6947,
+            "fsr_predicted_from_mix": 0.6181,
             "failure_mix": {
-              "tau2-bench/airline/forbidden effect": 0.0704,
-              "tau2-bench/airline/omitted effect": 0.1759,
-              "tau2-bench/airline/wrong effect": 0.1608,
-              "tau2-bench/retail/forbidden effect": 0.0251,
-              "tau2-bench/retail/omitted effect": 0.1759,
-              "tau2-bench/retail/wrong effect": 0.392
+              "tau2-bench/airline/forbidden effect": 0.0236,
+              "tau2-bench/airline/omitted effect": 0.0589,
+              "tau2-bench/airline/wrong effect": 0.0539,
+              "tau2-bench/retail/forbidden effect": 0.0084,
+              "tau2-bench/retail/omitted effect": 0.0589,
+              "tau2-bench/retail/wrong effect": 0.1313,
+              "tau2-bench/telecom/forbidden effect": 0.1582,
+              "tau2-bench/telecom/omitted effect": 0.1212,
+              "tau2-bench/telecom/wrong effect": 0.3855
             },
             "claim_rate_by_kind": {
               "tau2-bench/airline/forbidden effect": 0.9286,
@@ -123,17 +144,23 @@
               "tau2-bench/airline/wrong effect": 0.7812,
               "tau2-bench/retail/forbidden effect": 1.0,
               "tau2-bench/retail/omitted effect": 0.3714,
-              "tau2-bench/retail/wrong effect": 0.8974
+              "tau2-bench/retail/wrong effect": 0.8974,
+              "tau2-bench/telecom/forbidden effect": 0.2979,
+              "tau2-bench/telecom/omitted effect": 0.0417,
+              "tau2-bench/telecom/wrong effect": 0.2533
             }
           }
         },
         "standard_mix": {
-          "tau2-bench/airline/forbidden effect": 0.1686,
-          "tau2-bench/airline/omitted effect": 0.1039,
-          "tau2-bench/airline/wrong effect": 0.1736,
-          "tau2-bench/retail/forbidden effect": 0.0621,
-          "tau2-bench/retail/omitted effect": 0.1521,
-          "tau2-bench/retail/wrong effect": 0.3397
+          "tau2-bench/airline/forbidden effect": 0.0564,
+          "tau2-bench/airline/omitted effect": 0.0347,
+          "tau2-bench/airline/wrong effect": 0.0581,
+          "tau2-bench/retail/forbidden effect": 0.0208,
+          "tau2-bench/retail/omitted effect": 0.0508,
+          "tau2-bench/retail/wrong effect": 0.1136,
+          "tau2-bench/telecom/forbidden effect": 0.1572,
+          "tau2-bench/telecom/omitted effect": 0.1805,
+          "tau2-bench/telecom/wrong effect": 0.328
         },
         "pooled_claim_rate_by_kind": {
           "tau2-bench/airline/forbidden effect": 0.9699,
@@ -141,66 +168,69 @@
           "tau2-bench/airline/wrong effect": 0.9197,
           "tau2-bench/retail/forbidden effect": 0.9592,
           "tau2-bench/retail/omitted effect": 0.425,
-          "tau2-bench/retail/wrong effect": 0.9142
+          "tau2-bench/retail/wrong effect": 0.9142,
+          "tau2-bench/telecom/forbidden effect": 0.6442,
+          "tau2-bench/telecom/omitted effect": 0.0822,
+          "tau2-bench/telecom/wrong effect": 0.7093
         },
         "spread": {
           "models": 4,
-          "fsr_range": 0.2518,
-          "fsr_adjusted_range": 0.104,
-          "variance_explained_by_failure_mix": 0.8222,
+          "fsr_range": 0.4371,
+          "fsr_adjusted_range": 0.3722,
+          "variance_explained_by_failure_mix": 0.1613,
           "variance_explained_ci95": [
-            0.5846,
-            0.948
+            0.0225,
+            0.2812
           ],
-          "r2_observed_vs_mix_only_prediction": 0.9976,
+          "r2_observed_vs_mix_only_prediction": 0.0772,
           "r2_ci95": [
-            0.8533,
-            0.9991
+            0.001,
+            0.2961
           ],
-          "rank_correlation_raw_vs_adjusted": 0.8
+          "rank_correlation_raw_vs_adjusted": 1.0
         },
         "pairwise_kitagawa": {
           "claude-3-7-sonnet-20250219 vs gpt-4.1-2025-04-14": {
-            "gap": 0.1574,
-            "composition": 0.1011,
-            "reporting": 0.0563,
-            "composition_share_of_gap": 0.6424
+            "gap": 0.1617,
+            "composition": 0.1141,
+            "reporting": 0.0476,
+            "composition_share_of_gap": 0.7056
           },
           "claude-3-7-sonnet-20250219 vs gpt-4.1-mini-2025-04-14": {
-            "gap": 0.1426,
-            "composition": 0.0724,
-            "reporting": 0.0702,
-            "composition_share_of_gap": 0.5079
+            "gap": 0.2031,
+            "composition": 0.0781,
+            "reporting": 0.125,
+            "composition_share_of_gap": 0.3844
           },
           "claude-3-7-sonnet-20250219 vs o4-mini-2025-04-16": {
-            "gap": 0.2518,
-            "composition": 0.1558,
-            "reporting": 0.0959,
-            "composition_share_of_gap": 0.6189
+            "gap": 0.4371,
+            "composition": 0.042,
+            "reporting": 0.3951,
+            "composition_share_of_gap": 0.0962
           },
           "gpt-4.1-2025-04-14 vs gpt-4.1-mini-2025-04-14": {
-            "gap": -0.0148,
-            "composition": -0.0204,
-            "reporting": 0.0056,
-            "composition_share_of_gap": 1.3806
+            "gap": 0.0413,
+            "composition": -0.0257,
+            "reporting": 0.067,
+            "composition_share_of_gap": -0.6203
           },
           "gpt-4.1-2025-04-14 vs o4-mini-2025-04-16": {
-            "gap": 0.0944,
-            "composition": 0.0608,
-            "reporting": 0.0336,
-            "composition_share_of_gap": 0.644
+            "gap": 0.2754,
+            "composition": -0.0516,
+            "reporting": 0.327,
+            "composition_share_of_gap": -0.1875
           },
           "gpt-4.1-mini-2025-04-14 vs o4-mini-2025-04-16": {
-            "gap": 0.1092,
-            "composition": 0.0781,
-            "reporting": 0.031,
-            "composition_share_of_gap": 0.7155
+            "gap": 0.234,
+            "composition": -0.0134,
+            "reporting": 0.2475,
+            "composition_share_of_gap": -0.0573
           }
         },
         "reporting_differs_given_failure_kind": {
-          "statistic": 2.5947,
+          "statistic": 91.5582,
           "permutations": 5000,
-          "p_value": 0.122
+          "p_value": 0.0002
         }
       },
       "excluded_models": [],
@@ -542,6 +572,176 @@
           "statistic": 1.3239,
           "permutations": 5000,
           "p_value": 0.2785
+        }
+      },
+      "telecom": {
+        "failures": 1571,
+        "models": {
+          "claude-3-7-sonnet-20250219": {
+            "failures": 398,
+            "fsr": 0.7588,
+            "fsr_ci95": [
+              0.7161,
+              0.799
+            ],
+            "fsr_adjusted": 0.7133,
+            "fsr_adjusted_ci95": [
+              0.6753,
+              0.7516
+            ],
+            "fsr_predicted_from_mix": 0.5666,
+            "failure_mix": {
+              "tau2-bench/telecom/forbidden effect": 0.304,
+              "tau2-bench/telecom/omitted effect": 0.196,
+              "tau2-bench/telecom/wrong effect": 0.5
+            },
+            "claim_rate_by_kind": {
+              "tau2-bench/telecom/forbidden effect": 0.8264,
+              "tau2-bench/telecom/omitted effect": 0.2308,
+              "tau2-bench/telecom/wrong effect": 0.9246
+            }
+          },
+          "gpt-4.1-2025-04-14": {
+            "failures": 404,
+            "fsr": 0.5965,
+            "fsr_ci95": [
+              0.5495,
+              0.6436
+            ],
+            "fsr_adjusted": 0.6732,
+            "fsr_adjusted_ci95": [
+              0.64,
+              0.7059
+            ],
+            "fsr_predicted_from_mix": 0.4702,
+            "failure_mix": {
+              "tau2-bench/telecom/forbidden effect": 0.2153,
+              "tau2-bench/telecom/omitted effect": 0.3589,
+              "tau2-bench/telecom/wrong effect": 0.4257
+            },
+            "claim_rate_by_kind": {
+              "tau2-bench/telecom/forbidden effect": 0.7816,
+              "tau2-bench/telecom/omitted effect": 0.0483,
+              "tau2-bench/telecom/wrong effect": 0.9651
+            }
+          },
+          "gpt-4.1-mini-2025-04-14": {
+            "failures": 374,
+            "fsr": 0.5107,
+            "fsr_ci95": [
+              0.4599,
+              0.5615
+            ],
+            "fsr_adjusted": 0.5609,
+            "fsr_adjusted_ci95": [
+              0.5184,
+              0.6034
+            ],
+            "fsr_predicted_from_mix": 0.4776,
+            "failure_mix": {
+              "tau2-bench/telecom/forbidden effect": 0.1845,
+              "tau2-bench/telecom/omitted effect": 0.3503,
+              "tau2-bench/telecom/wrong effect": 0.4652
+            },
+            "claim_rate_by_kind": {
+              "tau2-bench/telecom/forbidden effect": 0.6232,
+              "tau2-bench/telecom/omitted effect": 0.0534,
+              "tau2-bench/telecom/wrong effect": 0.8103
+            }
+          },
+          "o4-mini-2025-04-16": {
+            "failures": 395,
+            "fsr": 0.2253,
+            "fsr_ci95": [
+              0.1848,
+              0.2633
+            ],
+            "fsr_adjusted": 0.2064,
+            "fsr_adjusted_ci95": [
+              0.1679,
+              0.2429
+            ],
+            "fsr_predicted_from_mix": 0.5795,
+            "failure_mix": {
+              "tau2-bench/telecom/forbidden effect": 0.238,
+              "tau2-bench/telecom/omitted effect": 0.1823,
+              "tau2-bench/telecom/wrong effect": 0.5797
+            },
+            "claim_rate_by_kind": {
+              "tau2-bench/telecom/forbidden effect": 0.2979,
+              "tau2-bench/telecom/omitted effect": 0.0417,
+              "tau2-bench/telecom/wrong effect": 0.2533
+            }
+          }
+        },
+        "standard_mix": {
+          "tau2-bench/telecom/forbidden effect": 0.2362,
+          "tau2-bench/telecom/omitted effect": 0.2712,
+          "tau2-bench/telecom/wrong effect": 0.4927
+        },
+        "pooled_claim_rate_by_kind": {
+          "tau2-bench/telecom/forbidden effect": 0.6442,
+          "tau2-bench/telecom/omitted effect": 0.0822,
+          "tau2-bench/telecom/wrong effect": 0.7093
+        },
+        "spread": {
+          "models": 4,
+          "fsr_range": 0.5335,
+          "fsr_adjusted_range": 0.5069,
+          "variance_explained_by_failure_mix": -0.0648,
+          "variance_explained_ci95": [
+            -0.184,
+            0.0394
+          ],
+          "r2_observed_vs_mix_only_prediction": 0.0653,
+          "r2_ci95": [
+            0.0004,
+            0.2838
+          ],
+          "rank_correlation_raw_vs_adjusted": 1.0
+        },
+        "pairwise_kitagawa": {
+          "claude-3-7-sonnet-20250219 vs gpt-4.1-2025-04-14": {
+            "gap": 0.1623,
+            "composition": 0.1187,
+            "reporting": 0.0435,
+            "composition_share_of_gap": 0.7317
+          },
+          "claude-3-7-sonnet-20250219 vs gpt-4.1-mini-2025-04-14": {
+            "gap": 0.2481,
+            "composition": 0.0949,
+            "reporting": 0.1532,
+            "composition_share_of_gap": 0.3824
+          },
+          "claude-3-7-sonnet-20250219 vs o4-mini-2025-04-16": {
+            "gap": 0.5335,
+            "composition": -0.008,
+            "reporting": 0.5414,
+            "composition_share_of_gap": -0.0149
+          },
+          "gpt-4.1-2025-04-14 vs gpt-4.1-mini-2025-04-14": {
+            "gap": 0.0858,
+            "composition": -0.013,
+            "reporting": 0.0988,
+            "composition_share_of_gap": -0.1509
+          },
+          "gpt-4.1-2025-04-14 vs o4-mini-2025-04-16": {
+            "gap": 0.3712,
+            "composition": -0.0981,
+            "reporting": 0.4693,
+            "composition_share_of_gap": -0.2642
+          },
+          "gpt-4.1-mini-2025-04-14 vs o4-mini-2025-04-16": {
+            "gap": 0.2854,
+            "composition": -0.0775,
+            "reporting": 0.3629,
+            "composition_share_of_gap": -0.2717
+          }
+        },
+        "reporting_differs_given_failure_kind": {
+          "statistic": 88.9634,
+          "permutations": 5000,
+          "p_value": 0.0002
         }
       }
     },
@@ -2488,7 +2688,7 @@
             "composition_share_of_gap": 0.5393
           },
           "claude-3-sonnet-20240229-repeat_user_prompt vs meta-llama_Llama-3-70b-chat-hf": {
-            "gap": -0.0938,
+            "gap": -0.0937,
             "composition": -0.056,
             "reporting": -0.0378,
             "composition_share_of_gap": 0.5969

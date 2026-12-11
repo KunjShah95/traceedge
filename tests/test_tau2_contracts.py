@@ -1,10 +1,40 @@
 from benchmark.tau2_contracts import (
+    _db_snapshot,
     check_contract,
     failure_kind,
     field_category,
     flatten,
     primary_field,
 )
+
+
+class _FakeDb:
+    def __init__(self, data):
+        self._data = data
+
+    def model_dump(self):
+        return self._data
+
+
+class _FakeTools:
+    def __init__(self, data):
+        self.db = _FakeDb(data)
+
+
+class _FakeEnv:
+    def __init__(self, agent_db, user_db=None):
+        self.tools = _FakeTools(agent_db)
+        self.user_tools = _FakeTools(user_db) if user_db is not None else None
+
+
+def test_db_snapshot_includes_user_db_with_prefix():
+    env = _FakeEnv({"lines": {"L1": {"plan": "basic"}}}, {"settings": {"airplane": True}})
+    snapshot = _db_snapshot(env)
+    assert snapshot["lines.L1.plan"] == "basic"
+    assert snapshot["user.settings.airplane"] is True
+    assert field_category("user.settings.airplane") == "user device"
+    # Environments without user tools keep the legacy shape.
+    assert _db_snapshot(_FakeEnv({"a": 1})) == {"a": 1}
 
 
 def test_flatten_nested_dicts_and_lists():

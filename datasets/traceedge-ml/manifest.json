@@ -10,21 +10,21 @@
       "benchmark/results/label_audit_trace_level.jsonl": 150,
       "benchmark/results/local_models_runs.jsonl": 32,
       "benchmark/results/real_runs_audit_sample.jsonl": 150,
-      "benchmark/results/tau2_contracts_runs.jsonl": 2624
+      "benchmark/results/tau2_contracts_runs.jsonl": 4448
     },
     "by_split": {
-      "dev": 863,
-      "test": 863,
-      "train": 4040
+      "dev": 1135,
+      "test": 1135,
+      "train": 5320
     },
     "label_origins": {
       "curated": 54,
-      "environment": 16429,
-      "model": 5712
+      "environment": 21865,
+      "model": 7536
     },
     "path": "datasets/traceedge-ml/records.jsonl",
-    "rows": 5766,
-    "sha256": "46c5b7b2a61ec7c1aea7ece2320e3690b5b7376415e50d657bdbd0f65551082a"
+    "rows": 7590,
+    "sha256": "60768d02802ff9b789d3e54580bc14972adb81c8600dd63494f8eea583886aff"
   },
   "schema_version": 1,
   "sft": {

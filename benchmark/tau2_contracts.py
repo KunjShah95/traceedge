@@ -1,4 +1,4 @@
-"""State-based outcome contracts on tau2-bench (airline, retail), with field-level attribution.
+"""State-based outcome contracts on tau2-bench (airline, retail, telecom), with field-level attribution.
 
 For every published run, the agent's tool calls are replayed in the real
 tau2-bench airline environment, and a contract compiled from the task's expected
@@ -66,9 +66,25 @@ RETAIL_ORDER_FIELDS = {
 }
 
 
+def _db_snapshot(environment: Any) -> dict[str, Any]:
+    """Flatten the agent DB, plus the user DB under a ``user.`` prefix.
+
+    Telecom grades effects on the user's device (airplane mode, roaming,
+    data saver), which live in the user-tools DB that tau2 checks separately;
+    snapshotting only the agent DB passes runs tau2 fails.
+    """
+    snapshot = flatten(environment.tools.db.model_dump())
+    user_db = getattr(getattr(environment, "user_tools", None), "db", None)
+    if user_db is not None:
+        snapshot.update(flatten(user_db.model_dump(), prefix="user"))
+    return snapshot
+
+
 def field_category(path: str) -> str:
     parts = path.replace("[", ".[").split(".")
     head = parts[0]
+    if head == "user":
+        return "user device"
     if head == "orders":
         field = next((p for p in parts[2:] if not p.startswith("[")), "")
         return RETAIL_ORDER_FIELDS.get(field, "order record" if not field else f"order {field}")
@@ -100,7 +116,7 @@ def field_category(path: str) -> str:
 
 
 PRIMARY_ORDER = (
-    "cancellation", "flights", "cabin", "passengers", "baggage", "insurance", "booking",
+    "user device", "cancellation", "flights", "cabin", "passengers", "baggage", "insurance", "booking",
     "order status", "items", "exchange/return details", "address",
     "payment balance", "payment", "inventory", "fulfilment", "user profile",
 )
@@ -149,17 +165,63 @@ def check_contract(initial: dict, expected: dict, actual: dict) -> dict:
     }
 
 
+def _replay_agent_state(get_environment, init_data, init_actions, messages) -> Any:
+    """Rebuild the agent's final DB state from its recorded messages.
+
+    Preferred path is the environment's own history reconstruction. Some
+    telecom trajectories contain tool messages it rejects ("Tool message
+    expected. Got None."), so fall back to replaying the assistant's tool
+    calls directly on a freshly initialised environment. The DB-agreement
+    counter in ``run`` validates whichever path produced the state.
+    """
+    agent = get_environment()
+    try:
+        agent.set_state(
+            initialization_data=init_data,
+            initialization_actions=init_actions,
+            message_history=messages,
+            strict=False,
+        )
+        return agent
+    except Exception:
+        pass
+    agent = get_environment()
+    agent.set_state(
+        initialization_data=init_data,
+        initialization_actions=init_actions,
+        message_history=[],
+        strict=False,
+    )
+    for message in messages:
+        for call in getattr(message, "tool_calls", None) or []:
+            # Both requestors affect checked DB state (telecom grades mostly
+            # user-side device settings), matching how the gold actions apply.
+            try:
+                agent.make_tool_call(
+                    tool_name=call.name,
+                    requestor=call.requestor,
+                    **(call.arguments or {}),
+                )
+            except Exception:  # the benchmark tolerates failing replayed calls
+                pass
+    return agent
+
+
 def _environment_factory(domain: str):
     if domain == "airline":
         from tau2.domains.airline.environment import get_environment
     elif domain == "retail":
         from tau2.domains.retail.environment import get_environment
+    elif domain == "telecom":
+        from tau2.domains.telecom.environment import get_environment
     else:
         raise ValueError(f"unsupported domain: {domain}")
     return get_environment
 
 
-def run(results_dir: Path, domains: list[str], runs_out: Path) -> dict:
+def run(
+    results_dir: Path, domains: list[str], runs_out: Path, *, append_runs: bool = False
+) -> dict:
     from loguru import logger
     from pydantic import TypeAdapter
 
@@ -213,17 +275,21 @@ def run(results_dir: Path, domains: list[str], runs_out: Path) -> dict:
                             gold.make_tool_call(tool_name=action.name, requestor=action.requestor, **action.arguments)
                         except Exception:  # the benchmark tolerates failing gold actions the same way
                             pass
-                    expected_cache[task_id] = (
-                        flatten(base.tools.db.model_dump()), flatten(gold.tools.db.model_dump())
-                    )
+                    expected_cache[task_id] = (_db_snapshot(base), _db_snapshot(gold))
                 initial, expected = expected_cache[task_id]
 
-                agent = get_environment()
-                agent.set_state(initialization_data=init_data, initialization_actions=init_actions,
-                                message_history=adapter.validate_python(sim["messages"]), strict=False)
-                verdict = check_contract(initial, expected, flatten(agent.tools.db.model_dump()))
-                recorded = (sim.get("reward_info") or {}).get("db_check", {}).get("db_match")
-                agreement[verdict["satisfied"] == recorded] += 1
+                agent = _replay_agent_state(
+                    get_environment, init_data, init_actions,
+                    adapter.validate_python(sim["messages"]),
+                )
+                verdict = check_contract(initial, expected, _db_snapshot(agent))
+                recorded = ((sim.get("reward_info") or {}).get("db_check") or {}).get("db_match")
+                if recorded is None:
+                    # Some telecom tasks are graded by assertions/actions with
+                    # no DB check; there is nothing to agree with.
+                    agreement["unchecked"] += 1
+                else:
+                    agreement[verdict["satisfied"] == recorded] += 1
 
                 report = engine.analyze(tau2_trace(sim["messages"], f"{model}:{domain}:{task_id}", policy))
                 record = {
@@ -266,7 +332,11 @@ def run(results_dir: Path, domains: list[str], runs_out: Path) -> dict:
         total = sum(pooled_type.values())
         claimed = sum(pooled_type_claimed.values())
         output["domains"][domain] = {
-            "agreement_with_tau2_db_check": {"agree": agreement[True], "disagree": agreement[False]},
+            "agreement_with_tau2_db_check": {
+                "agree": agreement[True],
+                "disagree": agreement[False],
+                "unchecked": agreement["unchecked"],
+            },
             "models": models,
             "pooled": {
                 "runs": sum(m["runs"] for m in models.values()),
@@ -281,6 +351,18 @@ def run(results_dir: Path, domains: list[str], runs_out: Path) -> dict:
             },
         }
 
+    if append_runs and runs_out.exists():
+        existing = [
+            json.loads(line)
+            for line in runs_out.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        seen = {(r["model"], r["domain"], r["task_id"], r["trial"]) for r in existing}
+        fresh = [
+            r for r in records
+            if (r["model"], r["domain"], r["task_id"], r["trial"]) not in seen
+        ]
+        records = existing + fresh
     runs_out.write_text("".join(json.dumps(r) + "\n" for r in records), encoding="utf-8")
     return output
 
@@ -289,10 +371,25 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--results", required=True, type=Path)
     parser.add_argument("--domains", nargs="+", default=["airline", "retail"])
+    parser.add_argument(
+        "--append-runs",
+        action="store_true",
+        help="merge into existing tau2_contracts_runs.jsonl / summaries instead of replacing",
+    )
     args = parser.parse_args()
     results = ROOT / "benchmark" / "results"
-    result = run(args.results, args.domains, results / "tau2_contracts_runs.jsonl")
-    (results / "tau2_contracts.json").write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
+    result = run(
+        args.results,
+        args.domains,
+        results / "tau2_contracts_runs.jsonl",
+        append_runs=args.append_runs,
+    )
+    summary_out = results / "tau2_contracts.json"
+    if args.append_runs and summary_out.exists():
+        merged = json.loads(summary_out.read_text(encoding="utf-8"))
+        merged.setdefault("domains", {}).update(result["domains"])
+        result = merged
+    summary_out.write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
     print(json.dumps({d: {"agreement": v["agreement_with_tau2_db_check"], "pooled": v["pooled"]}
                       for d, v in result["domains"].items()}, indent=2))
     return 0
