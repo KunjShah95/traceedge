@@ -16,6 +16,7 @@ scale = [
     "psycopg[binary]>=3.1",
 ]
 crypto = ["cryptography>=42"]
+agents = ["langgraph>=0.2"]
 
 [project.scripts]
 traceedge = "traceedge.cli:main"
