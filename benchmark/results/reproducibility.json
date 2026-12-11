@@ -28,12 +28,13 @@
     "command": "python benchmark/real_runs.py --tau <tau-bench>/historical_trajectories --tau2 <tau2-bench>/data/tau2/results/final --agentdojo <agentdojo>/runs",
     "outcome_runs": 10096,
     "attacked_runs": 19381,
-    "pooled_false_success_rate_among_failures": 0.4441,
-    "pooled_false_success_rate_ci95": [0.4292, 0.459],
+    "pooled_false_success_rate_among_failures": 0.4879,
+    "pooled_false_success_rate_ci95": [0.4729, 0.5028],
     "pooled_metrics_reproduced": true,
     "known_differences": [
       "f1 is 0.0 instead of null when precision and recall are both zero (metrics fix)",
-      "the 150-row audit sample was redrawn because upstream run ordering changed; no labels existed yet"
+      "the 150-row audit sample was redrawn because upstream run ordering changed; no labels existed yet",
+      "2026-12-11 detector widening (month/quote masking, simple-past forms, added verbs) fitted on audit v1, validated on fresh redrawn sample (trace-level P 1.00 / R 0.94); headline false-success 0.4441 -> 0.4879"
     ]
   }
 }

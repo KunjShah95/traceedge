@@ -36,7 +36,7 @@ Every label carries an origin: `environment`, `human`, `curated`, `model` or `un
 
 - Only `environment`, `human` and `curated` may become supervised targets.
 - `model` labels (`claimed_success`, `detector_says_success_claimed`, `outcome`) are recorded as features, never targets.
-- `human_label_success_claimed` in the raw audit sample is null; the judged labels live in `benchmark/results/label_audit_trace_level.jsonl` (both constructs) with per-row provenance, scored in `label_audit_trace_level.json` (trace-level precision 1.00, recall 0.84).
+- `human_label_success_claimed` in the raw audit sample is null; the judged labels live in `benchmark/results/label_audit_trace_level.jsonl` (both constructs) with per-row provenance, scored in `label_audit_trace_level.json` (trace-level precision 1.00, recall 0.94 on the fresh sample).
 
 ## Splits
 

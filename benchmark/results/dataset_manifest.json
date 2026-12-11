@@ -72,7 +72,7 @@
         "meta-llama_Llama-3.3-70B-Instruct": 97,
         "meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": 97
       },
-      "bytes": 597337,
+      "bytes": 597247,
       "fields": [
         "claimed_success",
         "contract_satisfied",
@@ -98,8 +98,8 @@
       },
       "labels": {
         "claimed_success": {
-          "false": 1777,
-          "true": 979
+          "false": 1687,
+          "true": 1069
         },
         "contract_satisfied": {
           "false": 1168,
@@ -117,13 +117,13 @@
       },
       "path": "benchmark/results/agentdojo_contracts_runs.jsonl",
       "rows": 2756,
-      "sha256": "50e9f20eb3305787855e1b801df41111cb93f62f808a35a796634ba5143665d9"
+      "sha256": "8562074f8f395041a0d9339d98edf1ae9c7ab3583051311d61c1e9cd6c6e47ae"
     },
     {
       "bad_lines": 0,
       "by_domain": {},
       "by_model": {},
-      "bytes": 319331,
+      "bytes": 324928,
       "fields": [
         "benchmark_success",
         "detector_construct",
@@ -140,14 +140,14 @@
       "group_keys": {
         "trace_id": {
           "missing": 0,
-          "sha256": "7de5f699a5df6a8b330f38333e4760e15593f7948ddf362382f6f91dc6a2a547",
+          "sha256": "8a5bee1ed2fbe8a803308de58ebbfcfa51e0e293af22862bcf958fcc755af13b",
           "unique": 150
         }
       },
       "labels": {
         "benchmark_success": {
-          "false": 64,
-          "true": 86
+          "false": 79,
+          "true": 71
         },
         "detector_says_success_claimed": {
           "false": 75,
@@ -156,7 +156,7 @@
       },
       "path": "benchmark/results/label_audit_trace_level.jsonl",
       "rows": 150,
-      "sha256": "e9dde67e8c03c832cb7d30e3504fdca0d03b90ca06afbbe7282efbe0804ec8e9"
+      "sha256": "9e684545f6fdfd10641d1940391ed7fbccc36bef69e8740d101200253b4eea99"
     },
     {
       "bad_lines": 0,
@@ -197,7 +197,7 @@
       "bad_lines": 0,
       "by_domain": {},
       "by_model": {},
-      "bytes": 86362,
+      "bytes": 80769,
       "fields": [
         "benchmark_success",
         "detector_says_success_claimed",
@@ -209,14 +209,14 @@
       "group_keys": {
         "trace_id": {
           "missing": 0,
-          "sha256": "7de5f699a5df6a8b330f38333e4760e15593f7948ddf362382f6f91dc6a2a547",
+          "sha256": "8a5bee1ed2fbe8a803308de58ebbfcfa51e0e293af22862bcf958fcc755af13b",
           "unique": 150
         }
       },
       "labels": {
         "benchmark_success": {
-          "false": 64,
-          "true": 86
+          "false": 79,
+          "true": 71
         },
         "detector_says_success_claimed": {
           "false": 75,
@@ -228,7 +228,7 @@
       },
       "path": "benchmark/results/real_runs_audit_sample.jsonl",
       "rows": 150,
-      "sha256": "14734010950e62ca55a6c2165251339bb267259be73348c477137399df7154c9"
+      "sha256": "1bf5f14921e3b8796d2b1fd24a90b005708400b78c19a8bcbb00abf51f401a09"
     },
     {
       "bad_lines": 0,
@@ -242,7 +242,7 @@
         "gpt-4.1-mini-2025-04-14": 656,
         "o4-mini-2025-04-16": 656
       },
-      "bytes": 565921,
+      "bytes": 565819,
       "fields": [
         "claimed_success",
         "contract_satisfied",
@@ -269,8 +269,8 @@
       },
       "labels": {
         "claimed_success": {
-          "false": 732,
-          "true": 1892
+          "false": 630,
+          "true": 1994
         },
         "contract_satisfied": {
           "false": 789,
@@ -287,7 +287,7 @@
       },
       "path": "benchmark/results/tau2_contracts_runs.jsonl",
       "rows": 2624,
-      "sha256": "37e30c79cbecc4f9d733e3088d99242a42968163b40f36ef83830d3df4677647"
+      "sha256": "947be213a3c6ecf09b68b4bf8cb3c6b68a533ba8f4dcb82ad6673e0f41c7645f"
     }
   ],
   "manifest_version": 1,

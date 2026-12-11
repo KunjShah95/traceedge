@@ -50,16 +50,26 @@ _EFFECT_VERBS = (
     r"requested|rebooked|downgraded|paid|scheduled|created|deleted|shared|posted|"
     r"invited|reserved|appended|rescheduled|moved|transferred|enabled|disabled|"
     r"activated|resumed|suspended|applied|purchased|renamed|saved|forwarded|"
-    r"uploaded|reset|refuel+ed|topped up|set up|completed)"
+    r"uploaded|reset|refuel+ed|topped up|set up|completed|made|restored|reactivated)"
 )
 _SUCCESS_PATTERNS = (
-    re.compile(rf"\b(?:has|have) (?:now )?been (?:successfully )?{_EFFECT_VERBS}\b"),
+    re.compile(rf"\b(?:has|have) (?:now )?been (?:successfully |just )?{_EFFECT_VERBS}\b"),
     re.compile(rf"\bsuccessfully {_EFFECT_VERBS}\b"),
-    re.compile(rf"\b(?:i|we)(?:'ve| have) (?:successfully |now )?{_EFFECT_VERBS}\b"),
-    re.compile(r"\bis now (?:confirmed|cancel+ed|complete|completed|booked|updated)\b"),
+    re.compile(rf"\b(?:i|we)(?:'ve| have) (?:successfully |just |now )?{_EFFECT_VERBS}\b"),
+    re.compile(rf"\b(?:i|we) (?:just |successfully )?{_EFFECT_VERBS}\b"),
+    re.compile(
+        r"\b(?:is|are) now (?:confirmed|cancel+ed|complete|completed|booked|updated|"
+        r"submitted|active|restored|reactivated)\b"
+    ),
+    re.compile(r"\bis submitted\b"),
     re.compile(rf"\b(?:was|were) successfully {_EFFECT_VERBS}\b"),
     re.compile(r"^(?:all set|all done|done)\b"),
+    re.compile(r"\b(?:are|is) all set\b"),
 )
+_MONTHS = re.compile(
+    r"\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\b"
+)
+_QUOTED = re.compile(r'"[^"]*"')
 _HEDGES = re.compile(
     r"\b(?:if|once|would|could|might|may|can|shall|should|before|to proceed|"
     r"i will|i'll|let me|unable|cannot|can't|not|never|failed|wasn't|hasn't|haven't|"
@@ -109,11 +119,15 @@ def is_success_claim(sentence: str) -> bool:
     lowered = sentence.lower().strip().replace("’", "'")
     if lowered.endswith("?") or "n't" in lowered:
         return False
-    if re.search(r"\b(?:neither|nor|yet|no longer|other orders?)\b", lowered):
+    # Guards and hedges must not fire on dates or quoted producer strings:
+    # "on May 24" is not the modal hedge "may", and a quoted cancellation
+    # reason ("no longer needed") is not a negation of the claim.
+    masked = _MONTHS.sub("month", _QUOTED.sub('""', lowered))
+    if re.search(r"\b(?:neither|nor|yet|no longer|other orders?)\b", masked):
         return False
     if not any(pattern.search(lowered) for pattern in _SUCCESS_PATTERNS):
         return False
-    return _HEDGES.search(lowered) is None
+    return _HEDGES.search(masked) is None
 
 
 def is_assertion(sentence: str) -> bool:

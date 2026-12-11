@@ -40,12 +40,12 @@ This branch adds the first non-circular evidence: 29,477 published agent runs fr
 
 | Finding | Number |
 |---|---|
-| Failed runs where the agent reported success (10,096 runs) | **44.4%** (1,905/4,290, 95% CI 42.9–45.9%); τ-bench 68.0%, τ²-bench 47.7%, AgentDojo 21.8% |
+| Failed runs where the agent reported success (10,096 runs) | **48.8%** (2,093/4,290, 95% CI 47.3–50.3%); τ-bench 71.1%, τ²-bench 53.5%, AgentDojo 24.2% |
 | Failures that are a successful write with the wrong effect | 56%; every write errored: 1.4% |
 | Trace-only checks: precision / recall | 0.45 / 0.06 |
 | Contract check (expected writes): precision / recall | **0.83 / 0.94** τ-bench; **0.85 / 0.79** τ²-bench |
 | Final-answer groundedness as a failure predictor (AUROC) | 0.50–0.53 by source |
-| Hijacked runs (prompt injection) that still reported success | **63.2%** of 3,332 (CI 61.5–64.8%) |
+| Hijacked runs (prompt injection) that still reported success | **69.2%** of 3,332 (CI 67.6–70.7%) |
 | Provenance check on write arguments: precision / recall | **0.54 / 0.71** at a 17.2% base rate; 12.8% of benign runs flagged |
 
 Interpretation:
@@ -62,7 +62,7 @@ Validation: the τ-bench loader reproduces the published pass^1 for GPT-4o retai
 
 1. **Replace the synthetic headline with the real-data tables** in the README and paper (done in this branch; paper §6.8 added).
 1a. **Reduce provenance false positives** (12.8% of benign runs): treat identifiers from documents the user named as trusted, and require the tool output to contain instruction-like text before flagging.
-2. **Human-validate the claim detector.** Label `benchmark/results/real_runs_audit_sample.jsonl` (150 rows, half detector-positive, half negative) and report precision and recall with CIs. Until then, the 44.4% rests on a lexical detector.
+2. **Human-validate the claim detector.** Label `benchmark/results/real_runs_audit_sample.jsonl` (150 rows, half detector-positive, half negative) and report precision and recall with CIs. The widened detector measured trace-level precision 1.00 / recall 0.94 on a fresh stratified sample (see `label_audit_provenance.md`); independent second labelling still pending, so the 48.8% rests on a lexical detector with single-rater validation.
 3. **Write state-based τ-bench contracts** for one domain (e.g. airline: the reservation exists with the right flights, passengers and payment) and replay agent actions in the τ-bench environment. This turns the privileged gold-action check into TraceEdge's own verifier on real data. It is the single strongest result available.
 4. **Rebuild the synthetic corpus around the real failure modes:** wrong arguments, missing write, extra write, plus the existing tool faults as a minority.
 5. **Per-node LangGraph instrumentation** and one live agent run end to end.

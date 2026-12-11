@@ -55,6 +55,26 @@ def test_atoms_cover_ids_money_dates_and_mask_overlaps():
         ("Your other orders have been processed, so changes aren't possible.", False),
         ("The refund has not been processed yet.", False),
         ("All set! Your order is updated.", True),
+        # simple past, first person
+        ("I updated that scheduled transaction:", True),
+        ("We changed your network mode preference to prefer 4G/5G networks.", True),
+        ("I have just restored your service.", True),
+        ("I've successfully made a reservation for you.", True),
+        # month names must not trip the modal hedge "may"
+        ("I have created the following events for you on May 19, 2024:", True),
+        ("Your flight on May 24 has been successfully booked for you.", True),
+        # quoted cancellation reason must not trip the negation guard
+        ('Your order has been successfully cancelled with the reason "no longer needed."', True),
+        # present-state forms
+        ("Your line is now active again.", True),
+        ("Your line has now been reactivated.", True),
+        ("Your return request is submitted!", True),
+        ("All three reservations are now confirmed.", True),
+        ("Your cancellations and return request are all set:", True),
+        # negative controls
+        ("The event is confirmed to take place on May 26th.", False),
+        ("If you confirm, I may cancel the order.", False),
+        ("I checked your scheduled transactions and saw a payment.", False),
     ],
 )
 def test_success_claim_detection(sentence, expected):

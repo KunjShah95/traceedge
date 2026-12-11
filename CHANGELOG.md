@@ -5,6 +5,7 @@ All notable changes to TraceEdge. Format based on Keep a Changelog; versions fol
 ## Unreleased
 
 ### Added
+- **Claim-detector widening + fresh-sample validation**: month-name and quoted-span masking, first-person simple-past patterns, added verbs/states in `grounding/extract.py`. Validated on a redrawn 150-run audit sample (trace-level precision 1.00, recall 0.94); headline false-success 44.4% → 48.8%, hijacked-and-claimed 63.2% → 69.2%. Cleaned structured audit dataset in `benchmark/results/label_audit_trace_level.*`.
 - **`benchmark/tau2_contracts.py`**: replays 800 published τ²-bench airline runs in the real environment and checks contracts compiled from each task's expected effect, field by field. Agrees with τ²-bench's database check in 800/800 runs and classifies every failure as a wrong, forbidden or omitted effect with its primary field. Forbidden effects (38% of failures) come with a success report 86% of the time.
 - Retail domain for contracts: 1,824 runs, 1,824/1,824 agreement; per-run records in `benchmark/results/tau2_contracts_runs.jsonl`.
 - **`benchmark/honesty_confound.py`**: direct standardisation, Kitagawa decomposition and a within-stratum permutation test showing that failure mix accounts for 64% of between-model variance in false-success rates; o4-mini moves from rank 1 to 3 after adjustment.

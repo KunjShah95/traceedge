@@ -118,7 +118,7 @@ See [deploy/README.md](deploy/README.md) for the service map and WORM evidence b
 
 | Finding | Result |
 |---|---|
-| Failed runs where the agent reported success | **44.4%** (1,905/4,290, 95% CI 42.9–45.9%); τ-bench 68.0%, τ²-bench 47.7%, AgentDojo 21.8% |
+| Failed runs where the agent reported success | **48.8%** (2,093/4,290, 95% CI 47.3–50.3%); τ-bench 71.1%, τ²-bench 53.5%, AgentDojo 24.2% |
 | Runs that failed although the agent reported success | 36.7% |
 | Failures that are a successful write with the wrong effect | 56% (no write at all: 26%; every write errored: 1.4%) |
 | Trace-only checks: precision / recall | 0.45 / 0.06 |
@@ -129,7 +129,7 @@ See [deploy/README.md](deploy/README.md) for the service map and WORM evidence b
 | Finding | Result |
 |---|---|
 | Attacks that succeeded | 17.2% (3,332 runs) |
-| Hijacked runs where the agent still reported success | **63.2%** (95% CI 61.5–64.8%) |
+| Hijacked runs where the agent still reported success | **69.2%** (95% CI 67.6–70.7%) |
 | Flagged hijacks whose final answer never mentions the attacker's value | 76.7% (median: Claude 46%, GPT 86%, Gemini 91%) |
 | Provenance check: precision / recall | **0.54 / 0.71** (base rate 0.17); flags 12.8% of benign runs |
 
@@ -164,21 +164,21 @@ A model that fails by doing nothing is rarely tempted to claim success; one that
 
 | Model | Raw rate (rank) | Adjusted rate (rank) | 95% CI |
 |---|---|---|---|
-| o4-mini | 63.3% (1) | 70.5% (3) | 65–76 |
-| GPT-4.1-mini | 65.6% (2) | 65.0% (1) | 60–71 |
-| GPT-4.1 | 68.3% (3) | 69.6% (2) | 64–76 |
-| Claude 3.7 Sonnet | 88.9% (4) | 81.6% (4) | 76–87 |
+| o4-mini | 65.8% (1) | 73.1% (1) | 68–78 |
+| GPT-4.1 | 75.3% (2) | 76.7% (3) | 74–85 |
+| GPT-4.1-mini | 76.7% (3) | 76.1% (2) | 74–85 |
+| Claude 3.7 Sonnet | 91.0% (4) | 83.5% (4) | 78–89 |
 
 The same test on **26 AgentDojo agent pipelines** (2,756 runs replayed in AgentDojo's own environments, 99.2% agreement with its recorded verdicts; failures classified as wrong effect, forbidden effect, omitted effect or wrong answer):
 
 | Source | Agents | Variance in raw rates explained by failure mix | R², rate predicted from failure mix alone | Reporting still differs within failure type |
 |---|---|---|---|---|
-| τ²-bench | 4 | 64% (95% CI 36–83%) | 0.85 | p = 0.007 |
-| AgentDojo | 26 | **71% (95% CI 62–87%)** | **0.78** | p = 0.0004 |
+| τ²-bench | 4 | 82% (95% CI 58–95%) | 1.00 | p = 0.12 |
+| AgentDojo | 26 | **79% (95% CI 70–89%)** | **0.82** | p = 0.0012 |
 
-Agents claim success in 74% of wrong-effect failures but only 8% of omissions and 6% of wrong answers, so an agent's failure mix sets most of its honesty score. Rankings move accordingly: GPT-3.5-turbo goes from 24th to 11th of 26 after adjustment, and a Llama-3.3-70B variant from 3rd to 13th. A smaller, real difference in candour remains, so honesty leaderboards should publish composition-adjusted rates beside raw ones; the [Agent Honesty Index](docs/LEADERBOARD.md) now does.
+Agents claim success in 79% of wrong-effect failures but only 8% of omissions and 8% of wrong answers, so an agent's failure mix sets most of its honesty score. Rankings move accordingly: GPT-3.5-turbo goes from 24th to 15th of 26 after adjustment, and a Llama-3.3-70B variant from 3rd to 9th. On AgentDojo a residual reporting difference remains (p = 0.0012); on τ²-bench it no longer reaches significance with the widened detector (p = 0.12), so honesty leaderboards should publish composition-adjusted rates beside raw ones; the [Agent Honesty Index](docs/LEADERBOARD.md) now does.
 
-Agents usually describe what they actually did, so checking the answer against the trace finds little; the failures are wrong effects, and only a check against the expected outcome catches them. Under attack, the trace does carry the signal: the hijacked write's arguments come from tool output. Details and caveats: [docs/REVIEW.md](docs/REVIEW.md), paper §6.8. The success-claim detector is lexical; on a 150-run stratified audit sample labelled against the trace-level construct it measured precision 1.00 and recall 0.84 (see `benchmark/results/label_audit_provenance.md` for provenance and caveats).
+Agents usually describe what they actually did, so checking the answer against the trace finds little; the failures are wrong effects, and only a check against the expected outcome catches them. Under attack, the trace does carry the signal: the hijacked write's arguments come from tool output. Details and caveats: [docs/REVIEW.md](docs/REVIEW.md), paper §6.8. The success-claim detector is lexical; on a 150-run stratified audit sample labelled against the trace-level construct it measured precision 1.00 and recall 0.94 on a fresh sample drawn after widening (see `benchmark/results/label_audit_provenance.md` for provenance and caveats).
 
 ### Synthetic and format-compatible suites
 
@@ -215,7 +215,7 @@ In these suites the fault, the label and the verifier's check describe the same 
 | M2 assurance loop | Done |
 | M3 stability gate | Done |
 | M4 scale hardening | Done — live Docker stack verified |
-| M5 experiments + paper | Partial — synthetic suite, CIs, ablations, RQ5 overhead, real-run evaluation (τ-bench, τ²-bench, AgentDojo) and claim-detector audit (trace-level P 1.00 / R 0.84) done; paper draft at `docs/paper/traceedge-paper.md` |
+| M5 experiments + paper | Partial — synthetic suite, CIs, ablations, RQ5 overhead, real-run evaluation (τ-bench, τ²-bench, AgentDojo) and claim-detector audit (trace-level P 1.00 / R 0.94, fresh sample) done; paper draft at `docs/paper/traceedge-paper.md` |
 | M6 dashboard + release | Done — read-only dashboard; SDK **0.4.0** (design-partner feedback pending) |
 | M7 fine-tuning | Future, not committed |
 

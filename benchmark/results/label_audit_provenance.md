@@ -56,10 +56,29 @@ politely afterwards. Against the trace-level construct:
 | Recall | 0.843 [0.753, 0.904] |
 | F1 | 0.915 |
 
-Reweighting the stratified recall by the pooled detector prevalence (0.514)
-gives 0.85. The 14 false negatives use phrasing outside the pattern list
-("successfully made a reservation", "is submitted", "has been restored",
-"now confirmed", bare "cancelled; refunded" lists). Because precision is
-effectively 1 and recall < 1, headline false-success rates are more likely
-understated than overstated. Same provenance as above: assistant-judged,
-owner-approved; independent spot-check still required.
+## Detector widening and fresh-sample validation (2026-12-11, later)
+
+The 14 trace-level false negatives in v1 motivated pattern widening in
+`src/traceedge/grounding/extract.py`: mask month names (the date "May" tripped
+the modal hedge `may`), mask quoted spans (a quoted cancellation reason
+"no longer needed" tripped the negation guard), allow first-person simple-past
+effect claims ("I updated…", "we changed…"), allow the adverbs "just", and add
+verbs/states *made, restored, reactivated, submitted, active* plus
+"(is|are) now …" and "are all set". On the v1 labels the widened detector
+scores P 1.00 / R 1.00 — expected, since the patterns were fitted to those
+misses, so that number is **in-sample** and is not cited as validation.
+
+Validation therefore used the audit sample redrawn by the post-widening
+`real_runs.py` run (147 of 150 rows new; 3 carried over by `trace_id`). The
+cleaned dataset files now hold this fresh sample. Widened-detector scores on
+it: trace-level **precision 1.000 [0.951, 1.000], recall 0.938 [0.862, 0.973]**
+(75 TP, 0 FP, 5 FN, 70 TN); final-answer precision 0.787, recall 0.922.
+Remaining misses: an "already occupied" hedge, a "were not in …" negation
+hedge, a curly-quoted cancellation reason, a bare fragment summary list, and
+one "glad I could assist with the exchanges" summary. Headline rates moved
+with the widened detector: pooled false-success 44.4% → 48.8%, hijacked runs
+claiming success 63.2% → 69.2%. The τ²-bench honesty-confound claimed labels
+in `tau2_contracts_runs.jsonl` / `agentdojo_contracts_runs.jsonl` were
+recomputed with the widened detector from the published messages (192 flips)
+and `honesty_confound.py` re-run; contract verdicts/kinds are unchanged
+(they come from environment replay, not the claim detector).
