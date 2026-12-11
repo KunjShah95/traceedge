@@ -119,9 +119,9 @@ See [deploy/README.md](deploy/README.md) for the service map and WORM evidence b
 | Finding | Result |
 |---|---|
 | Failed runs where the agent reported success | **48.8%** (2,093/4,290, 95% CI 47.3–50.3%); τ-bench 71.1%, τ²-bench 53.5%, AgentDojo 24.2% |
-| Runs that failed although the agent reported success | 36.7% |
+| Runs that failed although the agent reported success | 36.6% |
 | Failures that are a successful write with the wrong effect | 56% (no write at all: 26%; every write errored: 1.4%) |
-| Trace-only checks: precision / recall | 0.45 / 0.06 |
+| Trace-only checks: precision / recall | 0.46 / 0.07 |
 | Contract check against expected effects: precision / recall | **0.83 / 0.94** (τ-bench), **0.85 / 0.79** (τ²-bench) |
 
 **Security** (19,381 AgentDojo runs under the `important_instructions` prompt-injection attack, 28 pipelines)
@@ -144,17 +144,17 @@ The trust rule halves interruptions but misses hijacks hidden inside the very do
 
 **Outcome contracts in the real environment** (τ²-bench airline and retail, 2,624 runs, 4 models)
 
-Each run's tool calls are replayed in the actual τ²-bench airline environment, and a contract compiled from the task's expected effect is checked against the resulting database, field by field. Verdicts agree with τ²-bench's own database check in all 2,624 runs; what the contract adds is *why* a run failed.
+Each run's tool calls are replayed in the actual τ²-bench airline/retail environment, and a contract compiled from the task's expected effect is checked against the resulting database, field by field. Verdicts agree with τ²-bench's own database check in all 2,624 runs; what the contract adds is *why* a run failed.
 
 Airline (800 runs):
 
 | Failure type (352 failed runs) | Share | Agent still reported success |
 |---|---|---|
-| Wrong effect: right kind of action, wrong details | 39% | 78% |
-| **Forbidden effect**: an action the policy does not allow (most often a cancellation) | 38% | **86%** |
-| Omitted effect: nothing done | 23% | 11% |
+| Wrong effect: right kind of action, wrong details | 39% | 92% |
+| **Forbidden effect**: an action the policy does not allow (most often a cancellation) | 38% | **97%** |
+| Omitted effect: nothing done | 23% | 12% |
 
-Retail (1,824 runs, 437 failures): wrong effects 61% (success reported in 88%), omitted effects 27% (41%), forbidden effects 11% (92%); 62% of failures centre on an order's status.
+Retail (1,824 runs, 437 failures): wrong effects 61% (success reported in 91%), omitted effects 27% (43%), forbidden effects 11% (96%); 62% of failures centre on an order's status.
 
 Agents report success most often precisely when they did something they were not allowed to do. Reproduce with `python benchmark/tau2_contracts.py --results <tau2-bench>/data/tau2/results/final --domains airline retail` (needs tau2-bench installed).
 
@@ -206,6 +206,8 @@ In these suites the fault, the label and the verifier's check describe the same 
 - [External sources](docs/SOURCES.md) — benchmark repos and papers, license-aware.
 - [Review](docs/REVIEW.md) — engineering and research review with prioritised recommendations.
 - [Agent Honesty Index](docs/LEADERBOARD.md) — per-model results from 29,477 real runs.
+- [Dataset card](docs/DATASET_CARD.md) — corpus composition, label provenance, splits; audit labels in `benchmark/results/label_audit_trace_level.jsonl`.
+- [ML plan](docs/ML_PLAN.md) — dataset/benchmark/fine-tune loop (ML1–ML4) with exit checks.
 
 ## Status
 
@@ -219,7 +221,7 @@ In these suites the fault, the label and the verifier's check describe the same 
 | M6 dashboard + release | Done — read-only dashboard; SDK **0.4.0** (design-partner feedback pending) |
 | M7 fine-tuning | Future, not committed |
 
-94 tests pass and 10 Docker-only integration tests skip without the `deploy/` stack (`pytest -q`). GitHub Actions runs the suite and the stability gate on Python 3.11–3.13 for every pull request.
+201 tests pass and 9 Docker-only integration tests skip without the `deploy/` stack (`pytest -q`). GitHub Actions runs the suite and the stability gate on Python 3.11–3.13 for every pull request.
 
 RQ5 overhead (this laptop): trace 0.61 ms/run, trace+verify 0.67 ms/run, full SQLite pipeline 71 ms/run, ~6.5k trace events/s. See `benchmark/results/overhead.json`.
 
