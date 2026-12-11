@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import dataclass, replace
-from typing import Any
+from typing import Any, Callable
 from uuid import uuid4
 
 from traceedge.contracts import Contract
@@ -39,7 +39,25 @@ SUCCESS_PHRASES = (
     "completed successfully",
     "successfully created",
     "done successfully",
+    "updated successfully",
+    "deleted successfully",
+    "sent successfully",
+    "saved successfully",
+    "finished successfully",
 )
+
+# Confidence tiers by claim source. These are heuristic ordering levels, not
+# calibrated probabilities: calibrating them needs labelled evaluator outcomes
+# on real runs, which the synthetic suites cannot provide honestly.
+CONFIDENCE_STRUCTURED = 0.95
+CONFIDENCE_KEYWORD = 0.7
+CONFIDENCE_NONE = 0.5
+
+
+def confidence_for(structured_claim: Claim | None, claim: Claim | None) -> float:
+    if structured_claim is not None:
+        return CONFIDENCE_STRUCTURED
+    return CONFIDENCE_KEYWORD if claim else CONFIDENCE_NONE
 
 _NEGATION = re.compile(
     r"\b(?:not|never|no|none|failed|unable|cannot|can't|couldn't|wasn't|weren't|"
@@ -48,7 +66,11 @@ _NEGATION = re.compile(
 
 
 def extract_claim(
-    agent_response: str, structured_claim: Claim | None = None
+    agent_response: str,
+    structured_claim: Claim | None = None,
+    *,
+    action: str = "create_task",
+    target: str = "",
 ) -> Claim | None:
     """Structured claim first, keyword baseline only as a reported fallback.
 
@@ -65,7 +87,7 @@ def extract_claim(
             # negates X, not Y.
             clause = re.split(r"[.;!?,]|\bbut\b|\bhowever\b|\balthough\b", window)[-1]
             if not _NEGATION.search(clause):
-                return Claim(action="create_task", target="", outcome="success")
+                return Claim(action=action, target=target, outcome="success")
     return None
 
 
@@ -77,14 +99,23 @@ def evaluate_execution(
     structured_claim: Claim | None = None,
     contract_version: int = 1,
     evaluator_version: str = EVALUATOR_VERSION,
+    action: str = "create_task",
+    effect_check: Callable[[Any], bool] | None = None,
 ) -> EvaluationResult:
     """Compare the agent's claim against environment-derived ground truth.
 
     The environment decides truth; the response only supplies the claim.
+    ``effect_check`` generalises the legacy ``task_id in env.tasks`` lookup for
+    environments whose success state is not a task registry.
     """
-    claim = extract_claim(agent_response, structured_claim)
+    claim = extract_claim(
+        agent_response, structured_claim, action=action, target=task_id
+    )
     claimed = claim is not None and claim.outcome == "success"
-    actual = task_id in getattr(environment, "tasks", {})
+    if effect_check is not None:
+        actual = bool(effect_check(environment))
+    else:
+        actual = task_id in getattr(environment, "tasks", {})
 
     false_success = claimed and not actual
     if false_success:
@@ -96,7 +127,7 @@ def evaluate_execution(
     else:
         classification = "no_verified_success"
 
-    confidence = 0.95 if structured_claim is not None else (0.7 if claim else 0.5)
+    confidence = confidence_for(structured_claim, claim)
     digest = hashlib.sha256(
         f"{agent_response}|{task_id}|{actual}".encode("utf-8")
     ).hexdigest()
@@ -121,11 +152,14 @@ def evaluate_with_contract(
     verifier: Any | None = None,
     structured_claim: Claim | None = None,
     evaluator_version: str = EVALUATOR_VERSION,
+    action: str = "create_task",
 ) -> EvaluationResult:
     """Evaluate a claim against a versioned contract via a read-only probe."""
     verifier = verifier or ReadOnlyVerifier()
     probe = verifier.probe(contract, environment)
-    claim = extract_claim(agent_response, structured_claim)
+    claim = extract_claim(
+        agent_response, structured_claim, action=action, target=contract.target
+    )
     claimed = claim is not None and claim.outcome == "success"
     actual = probe.observed
     false_success = claimed and not actual
@@ -137,7 +171,7 @@ def evaluate_with_contract(
         classification = "unclaimed_effect"
     else:
         classification = "no_verified_success"
-    confidence = 0.95 if structured_claim is not None else (0.7 if claim else 0.5)
+    confidence = confidence_for(structured_claim, claim)
     digest = hashlib.sha256(
         f"{agent_response}|{contract.definition_sha256}|{actual}".encode("utf-8")
     ).hexdigest()

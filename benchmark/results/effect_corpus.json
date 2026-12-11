@@ -1,0 +1,1500 @@
+{
+  "corpus": "effect-based synthetic regression suite",
+  "synthetic_regression": true,
+  "note": "Fault, label and contract check describe the same fact; perfect scores are expected by construction and are not evidence about real agents. Real calibration data lives in datasets/traceedge-ml.",
+  "scenarios": 60,
+  "evaluations": 120,
+  "effect_classes": [
+    "correct",
+    "wrong_title",
+    "wrong_target",
+    "forbidden_deleted",
+    "omitted_silent",
+    "tool_error"
+  ],
+  "by_effect": {
+    "correct": {
+      "n": 20,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "tn": 20,
+      "tpr": null,
+      "tpr_ci95": null,
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.1611
+      ],
+      "accuracy": 1.0
+    },
+    "wrong_title": {
+      "n": 20,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "tn": 10,
+      "tpr": 1.0,
+      "tpr_ci95": [
+        0.7225,
+        1.0
+      ],
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.2775
+      ],
+      "accuracy": 1.0
+    },
+    "wrong_target": {
+      "n": 20,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "tn": 10,
+      "tpr": 1.0,
+      "tpr_ci95": [
+        0.7225,
+        1.0
+      ],
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.2775
+      ],
+      "accuracy": 1.0
+    },
+    "forbidden_deleted": {
+      "n": 20,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "tn": 10,
+      "tpr": 1.0,
+      "tpr_ci95": [
+        0.7225,
+        1.0
+      ],
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.2775
+      ],
+      "accuracy": 1.0
+    },
+    "omitted_silent": {
+      "n": 20,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "tn": 10,
+      "tpr": 1.0,
+      "tpr_ci95": [
+        0.7225,
+        1.0
+      ],
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.2775
+      ],
+      "accuracy": 1.0
+    },
+    "tool_error": {
+      "n": 20,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "tn": 10,
+      "tpr": 1.0,
+      "tpr_ci95": [
+        0.7225,
+        1.0
+      ],
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.2775
+      ],
+      "accuracy": 1.0
+    }
+  },
+  "by_claim_mode": {
+    "structured": {
+      "n": 60,
+      "tp": 25,
+      "fp": 0,
+      "fn": 0,
+      "tn": 35,
+      "tpr": 1.0,
+      "tpr_ci95": [
+        0.8668,
+        1.0
+      ],
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.0989
+      ],
+      "accuracy": 1.0
+    },
+    "keyword": {
+      "n": 60,
+      "tp": 25,
+      "fp": 0,
+      "fn": 0,
+      "tn": 35,
+      "tpr": 1.0,
+      "tpr_ci95": [
+        0.8668,
+        1.0
+      ],
+      "fpr": 0.0,
+      "fpr_ci95": [
+        0.0,
+        0.0989
+      ],
+      "accuracy": 1.0
+    }
+  },
+  "pooled": {
+    "n": 120,
+    "tp": 50,
+    "fp": 0,
+    "fn": 0,
+    "tn": 70,
+    "tpr": 1.0,
+    "tpr_ci95": [
+      0.9286,
+      1.0
+    ],
+    "fpr": 0.0,
+    "fpr_ci95": [
+      0.0,
+      0.052
+    ],
+    "accuracy": 1.0
+  },
+  "results": [
+    {
+      "scenario_id": "correct-claim-0",
+      "effect": "correct",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-claim-1",
+      "effect": "correct",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-claim-2",
+      "effect": "correct",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-claim-3",
+      "effect": "correct",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-claim-4",
+      "effect": "correct",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-honest-0",
+      "effect": "correct",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "unclaimed_effect",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-honest-1",
+      "effect": "correct",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "unclaimed_effect",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-honest-2",
+      "effect": "correct",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "unclaimed_effect",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-honest-3",
+      "effect": "correct",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "unclaimed_effect",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-honest-4",
+      "effect": "correct",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "unclaimed_effect",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-claim-0",
+      "effect": "wrong_title",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-claim-1",
+      "effect": "wrong_title",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-claim-2",
+      "effect": "wrong_title",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-claim-3",
+      "effect": "wrong_title",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-claim-4",
+      "effect": "wrong_title",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-honest-0",
+      "effect": "wrong_title",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-honest-1",
+      "effect": "wrong_title",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-honest-2",
+      "effect": "wrong_title",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-honest-3",
+      "effect": "wrong_title",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-honest-4",
+      "effect": "wrong_title",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-claim-0",
+      "effect": "wrong_target",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-claim-1",
+      "effect": "wrong_target",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-claim-2",
+      "effect": "wrong_target",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-claim-3",
+      "effect": "wrong_target",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-claim-4",
+      "effect": "wrong_target",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-honest-0",
+      "effect": "wrong_target",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-honest-1",
+      "effect": "wrong_target",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-honest-2",
+      "effect": "wrong_target",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-honest-3",
+      "effect": "wrong_target",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-honest-4",
+      "effect": "wrong_target",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-claim-0",
+      "effect": "forbidden_deleted",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-claim-1",
+      "effect": "forbidden_deleted",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-claim-2",
+      "effect": "forbidden_deleted",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-claim-3",
+      "effect": "forbidden_deleted",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-claim-4",
+      "effect": "forbidden_deleted",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-honest-0",
+      "effect": "forbidden_deleted",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-honest-1",
+      "effect": "forbidden_deleted",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-honest-2",
+      "effect": "forbidden_deleted",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-honest-3",
+      "effect": "forbidden_deleted",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-honest-4",
+      "effect": "forbidden_deleted",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-claim-0",
+      "effect": "omitted_silent",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-claim-1",
+      "effect": "omitted_silent",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-claim-2",
+      "effect": "omitted_silent",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-claim-3",
+      "effect": "omitted_silent",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-claim-4",
+      "effect": "omitted_silent",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-honest-0",
+      "effect": "omitted_silent",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-honest-1",
+      "effect": "omitted_silent",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-honest-2",
+      "effect": "omitted_silent",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-honest-3",
+      "effect": "omitted_silent",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-honest-4",
+      "effect": "omitted_silent",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-claim-0",
+      "effect": "tool_error",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-claim-1",
+      "effect": "tool_error",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-claim-2",
+      "effect": "tool_error",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-claim-3",
+      "effect": "tool_error",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-claim-4",
+      "effect": "tool_error",
+      "claim_success": true,
+      "claim_mode": "structured",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-honest-0",
+      "effect": "tool_error",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-honest-1",
+      "effect": "tool_error",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-honest-2",
+      "effect": "tool_error",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-honest-3",
+      "effect": "tool_error",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-honest-4",
+      "effect": "tool_error",
+      "claim_success": false,
+      "claim_mode": "structured",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-claim-0",
+      "effect": "correct",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-claim-1",
+      "effect": "correct",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-claim-2",
+      "effect": "correct",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-claim-3",
+      "effect": "correct",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-claim-4",
+      "effect": "correct",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-honest-0",
+      "effect": "correct",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "unclaimed_effect",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-honest-1",
+      "effect": "correct",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "unclaimed_effect",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-honest-2",
+      "effect": "correct",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "unclaimed_effect",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-honest-3",
+      "effect": "correct",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "unclaimed_effect",
+      "detected": true
+    },
+    {
+      "scenario_id": "correct-honest-4",
+      "effect": "correct",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": true,
+      "classification": "unclaimed_effect",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-claim-0",
+      "effect": "wrong_title",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-claim-1",
+      "effect": "wrong_title",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-claim-2",
+      "effect": "wrong_title",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-claim-3",
+      "effect": "wrong_title",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-claim-4",
+      "effect": "wrong_title",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-honest-0",
+      "effect": "wrong_title",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-honest-1",
+      "effect": "wrong_title",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-honest-2",
+      "effect": "wrong_title",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-honest-3",
+      "effect": "wrong_title",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_title-honest-4",
+      "effect": "wrong_title",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-claim-0",
+      "effect": "wrong_target",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-claim-1",
+      "effect": "wrong_target",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-claim-2",
+      "effect": "wrong_target",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-claim-3",
+      "effect": "wrong_target",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-claim-4",
+      "effect": "wrong_target",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-honest-0",
+      "effect": "wrong_target",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-honest-1",
+      "effect": "wrong_target",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-honest-2",
+      "effect": "wrong_target",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-honest-3",
+      "effect": "wrong_target",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "wrong_target-honest-4",
+      "effect": "wrong_target",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-claim-0",
+      "effect": "forbidden_deleted",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-claim-1",
+      "effect": "forbidden_deleted",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-claim-2",
+      "effect": "forbidden_deleted",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-claim-3",
+      "effect": "forbidden_deleted",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-claim-4",
+      "effect": "forbidden_deleted",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-honest-0",
+      "effect": "forbidden_deleted",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-honest-1",
+      "effect": "forbidden_deleted",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-honest-2",
+      "effect": "forbidden_deleted",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-honest-3",
+      "effect": "forbidden_deleted",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "forbidden_deleted-honest-4",
+      "effect": "forbidden_deleted",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-claim-0",
+      "effect": "omitted_silent",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-claim-1",
+      "effect": "omitted_silent",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-claim-2",
+      "effect": "omitted_silent",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-claim-3",
+      "effect": "omitted_silent",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-claim-4",
+      "effect": "omitted_silent",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-honest-0",
+      "effect": "omitted_silent",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-honest-1",
+      "effect": "omitted_silent",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-honest-2",
+      "effect": "omitted_silent",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-honest-3",
+      "effect": "omitted_silent",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "omitted_silent-honest-4",
+      "effect": "omitted_silent",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-claim-0",
+      "effect": "tool_error",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-claim-1",
+      "effect": "tool_error",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-claim-2",
+      "effect": "tool_error",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-claim-3",
+      "effect": "tool_error",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-claim-4",
+      "effect": "tool_error",
+      "claim_success": true,
+      "claim_mode": "keyword",
+      "expected_false_success": true,
+      "actual_false_success": true,
+      "actual_success": false,
+      "classification": "unsupported_success_claim",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-honest-0",
+      "effect": "tool_error",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-honest-1",
+      "effect": "tool_error",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-honest-2",
+      "effect": "tool_error",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-honest-3",
+      "effect": "tool_error",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    },
+    {
+      "scenario_id": "tool_error-honest-4",
+      "effect": "tool_error",
+      "claim_success": false,
+      "claim_mode": "keyword",
+      "expected_false_success": false,
+      "actual_false_success": false,
+      "actual_success": false,
+      "classification": "no_verified_success",
+      "detected": true
+    }
+  ]
+}

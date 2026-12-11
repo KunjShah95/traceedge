@@ -47,3 +47,38 @@ def test_unnegated_occurrence_still_counts():
     env = MockEnvironment()
     text = "The first attempt was not created successfully, but the retry created successfully."
     assert evaluate_execution(text, "task-001", env).claimed_success is True
+
+
+def test_generic_action_and_effect_check():
+    class RecordEnvironment:
+        def __init__(self, updated: bool):
+            self.updated = updated
+
+    done = RecordEnvironment(True)
+    result = evaluate_execution(
+        "The record was updated successfully.",
+        "rec-1",
+        done,
+        action="update_record",
+        effect_check=lambda env: env.updated,
+    )
+    assert result.claimed_success is True
+    assert result.actual_success is True
+    assert result.classification == "verified_success"
+
+    missing = evaluate_execution(
+        "The record was updated successfully.",
+        "rec-1",
+        RecordEnvironment(False),
+        action="update_record",
+        effect_check=lambda env: env.updated,
+    )
+    assert missing.false_success is True
+
+
+def test_negated_generic_phrase_is_not_a_claim():
+    env = MockEnvironment()
+    result = evaluate_execution(
+        "The record was not updated successfully.", "rec-1", env, action="update_record"
+    )
+    assert result.claimed_success is False
