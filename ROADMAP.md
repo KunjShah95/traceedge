@@ -107,7 +107,7 @@ Reproducibility: every experiment script documents the upstream fetch, results a
 
 ## 6. Model lab: own framework, datasets, benchmarks, fine-tunes
 
-**Goal:** a self-owned loop that turns agent traces into versioned datasets, benchmarks current models on the same tasks, and trains small specialised models on the collected real + synthetic data.
+**Goal:** a self-owned loop that turns agent traces into versioned datasets, benchmarks current models on the same tasks, and trains small specialised models on the collected real + synthetic data. **Executable plan:** [docs/ML_PLAN.md](docs/ML_PLAN.md).
 
 We already own the hard part: a trace schema, evidence hashes, environment-grounded labels, deterministic replay and a fault taxonomy. That is a labelling machine; the models are downstream of it.
 
