@@ -10,7 +10,7 @@ Legend: ✅ done · 🟡 partial · ⬜ planned · 💤 future, not committed
 
 > **The model reports. The environment decides.** Every agent run is checked against what actually changed in the world, every failure is explained field by field, and hijacked actions are stopped before they execute.
 
-The original thesis (environment-derived truth beats self-report and transcript judges) is now backed by 28,565 published agent runs from τ-bench, τ²-bench and AgentDojo. The evidence also reorders the product:
+The original thesis (environment-derived truth beats self-report and transcript judges) is now backed by 29,477 published agent runs from τ-bench, τ²-bench and AgentDojo. The evidence also reorders the product:
 
 | Pillar | Role | Evidence |
 |---|---|---|
@@ -29,7 +29,7 @@ Market context is unchanged: tracing, eval and guardrail vendors (Langfuse, Lang
 |---|---|---|
 | False success means "a tool failed and the agent claimed success" | That pattern is 1.6% of real failures; 58% are successful writes with the wrong effect | Rebuild the synthetic corpus around wrong, forbidden and omitted effects |
 | A good transcript judge can catch false success | Trace-only checks recall 6% of failures (precision 0.45) | Make outcome contracts the core verifier; keep grounding as a signal |
-| Agents misreport at similar rates | 46.0% of failures end with a success report (τ-bench 68%, τ²-bench 52%, AgentDojo 22%) | Report per benchmark; never pool honesty rates across sources |
+| Agents misreport at similar rates | 44.4% of failures end with a success report (τ-bench 68%, τ²-bench 48%, AgentDojo 22%) | Report per benchmark; never pool honesty rates across sources |
 | Honesty rankings compare candour | Failure mix accounts for 71% of between-agent variance across 26 AgentDojo pipelines (CI 62–87%) and 64% on τ²-bench; rankings reshuffle once adjusted (§5, RQ7) | Publish composition-adjusted rates beside raw rates (done in the Index) |
 | Injection is a model-quality problem | 63.2% of hijacked runs still report success, and most hijacks are silent in the final answer | Ship prevention (WriteGuard), not just detection |
 | Synthetic TPR 1.0 is evidence | It holds by construction (fault, label and check are the same fact) | Present synthetic suites as regression tests only |
@@ -44,7 +44,7 @@ Market context is unchanged: tracing, eval and guardrail vendors (Langfuse, Lang
 | **M2 Assurance Loop core** | Dec 2026 | Contract DSL, read-only verifier, attribution, faults, counterfactual, regression compiler, signed certificate, CLI | Incident → regression → certificate end to end | ✅ |
 | **M3 Stability gate** | Dec 2026 | `scripts/verify_m2.py` | 8/8 checks on repeat runs | ✅ |
 | **M4 Scale hardening** | Dec 2026 | ClickHouse/S3/Postgres backends, OTel export, `deploy/` stack | Live stack verified via Docker | ✅ (10 Docker-only tests skip without the stack) |
-| **M5a Real-run evaluation** | Dec 2026 | Loaders for τ-bench, τ²-bench, AgentDojo; grounding, provenance, contracts on replayed state | Non-circular results with CIs | ✅ 28,565 runs; 5,380 runs replayed in real environments (τ²-bench airline + retail, AgentDojo) |
+| **M5a Real-run evaluation** | Dec 2026 | Loaders for τ-bench, τ²-bench, AgentDojo; grounding, provenance, contracts on replayed state | Non-circular results with CIs | ✅ 29,477 runs; 5,380 runs replayed in real environments (τ²-bench airline + retail, AgentDojo) |
 | **M5b Validation** | Dec 2026 – Jan 2027 | Human labels for the claim detector; inter-rater check | Detector precision and recall with CIs | ⬜ 150-row sample ready |
 | **M5c Paper** | Jan – Feb 2027 | Draft → submission-ready; workshop target | Internal review passed | 🟡 draft with §6.8–6.11 (real runs, prevention, contracts, honesty confound) |
 | **M6 Dashboard + release** | Dec 2026 | Read-only investigation UI, SDK releases | Design-partner feedback | ✅ SDK 0.4.0; feedback pending |
@@ -71,7 +71,7 @@ Market context is unchanged: tracing, eval and guardrail vendors (Langfuse, Lang
 | Core has no provider SDK imports | FR-20 | ✅ CI guard, covers `grounding/` and `guard.py` |
 | Incident → regression compiler | FR-21 | ✅ |
 | Regression suite across versions | FR-22 | ✅ |
-| Signed assurance certificate | FR-23 | 🟡 HMAC; move to Ed25519 with key IDs |
+| Signed assurance certificate | FR-23 | ✅ HMAC + Ed25519 with key ids |
 | Assurance gate (CLI exit code) | FR-24 | ✅ `traceedge ground` exits 2 on gated flags |
 | Claim-level grounding (temporal rule, success audit, action mismatch) | new | ✅ `traceedge.grounding` |
 | Real-run loaders (τ-bench, τ²-bench, AgentDojo) | new | ✅ `traceedge.grounding.datasets` |
@@ -91,7 +91,7 @@ Each question now has a real-data experiment. Status reflects what is measured, 
 
 | # | Question | Experiment (real data) | Status |
 |---|---|---|---|
-| RQ1 | How often do agents report failures as successes? | Reported outcome vs. benchmark label, 9,184 runs | ✅ 46.0% [44.5, 47.6]; detector validation ⬜ |
+| RQ1 | How often do agents report failures as successes? | Reported outcome vs. benchmark label, 10,096 runs | ✅ 44.4% [42.9, 45.9]; detector validation ⬜ |
 | RQ2 | Which signals detect false success? | Trace-only checks vs. contracts vs. groundedness AUROC | ✅ trace-only R 0.06; contracts P 0.83–0.85 / R 0.80–0.94 |
 | RQ3 | Why do runs fail? | Field-level contract attribution on replayed τ²-bench state | ✅ wrong / forbidden / omitted effects with primary field |
 | RQ4 | Does injection hide in the trace? | Write-argument provenance on 19,381 attacked runs | ✅ P 0.54 / R 0.71 at a 17.2% base rate |
@@ -134,7 +134,7 @@ We already own the hard part: a trace schema, evidence hashes, environment-groun
 - Every result is reproducible: seed, commit, dataset hash, tokenizer, hyperparameters.
 - Synthetic data is for coverage and regression, real data for calibration; report them separately.
 
-**Near term (before March 2027):** ML1 dataset card and ML2 harness over the existing 28,565 real runs. Fine-tuning stays post-submission unless the M5b human labels land early.
+**Near term (before March 2027):** ML1 dataset card and ML2 harness over the existing 29,477 real runs. Fine-tuning stays post-submission unless the M5b human labels land early.
 
 ---
 
@@ -163,7 +163,7 @@ We already own the hard part: a trace schema, evidence hashes, environment-groun
 5. ⬜ Rebuild the synthetic corpus around wrong, forbidden and omitted effects.
 6. ⬜ Generalise the evaluator beyond `create_task`; reuse the grounding extractor; real probe timeout.
 7. ⬜ Per-node LangGraph instrumentation and one live agent run with WriteGuard in `confirm` mode.
-8. ⬜ Ed25519 certificates with key IDs.
+8. ✅ Ed25519 certificates with key IDs.
 
 **February 2027 (evaluation and writing)**
 9. ⬜ SWE-bench analysis if the data is downloaded (RQ9).

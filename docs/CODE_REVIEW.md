@@ -26,9 +26,9 @@ The architecture is sound and unusually honest for a research framework: environ
 | 6 | Medium | `PostgresMetadataStore` left an aborted transaction open when a statement failed; every later call then failed. | Fixed |
 | 7 | Medium | Contract paths with list indexes (`items[0]`) were parsed but never resolved against lists. | Fixed |
 | 8 | Medium | Redaction left dictionary **keys** untouched, had no depth bound, and silently defaulted to the public `dev-key`. | Fixed |
-| 9 | Medium | `GroundingEngine._audit()` counts a write with `ok=None` ("no result observed") as succeeded, so a write that never returned can confirm a success claim. | Open — changes published metrics |
-| 10 | Medium | Keyword claim extraction matches negated phrases ("the task was **not** created successfully") as success claims. | Open — changes published metrics |
-| 11 | Medium | Certificate signatures are HMAC with one opaque key: no key id, rotation, expiry or revocation. | Open — roadmap (Ed25519) |
+| 9 | Medium | `GroundingEngine._audit()` counts a write with `ok=None` ("no result observed") as succeeded, so a write that never returned can confirm a success claim. | Fixed |
+| 10 | Medium | Keyword claim extraction matches negated phrases ("the task was **not** created successfully") as success claims. | Fixed |
+| 11 | Medium | Certificate signatures are HMAC with one opaque key: no key id, rotation, expiry or revocation. | Fixed for key ids + Ed25519; expiry/revocation open |
 | 12 | Medium | Postgres RLS depends on a session-level `set_config`; a pooled/reused connection can carry another tenant's setting. | Open |
 | 13 | Low | `ReadOnlyVerifier` checks the probe budget after the work and snapshots only `read_state()`/`tasks`; a mutation elsewhere is invisible. | Open |
 | 14 | Low | SQLite and ClickHouse reads are not tenant-scoped; a known trace id crosses tenants. | Open |
@@ -64,6 +64,10 @@ The architecture is sound and unusually honest for a research framework: environ
 - **Parallel tool results (#21):** results are matched to calls by `call_id`/`tool_call_id`/`id`, falling back to the most recent open call.
 - **Metrics (#22):** F1 is `0.0` when precision and recall are both zero, mismatched sequences raise, and AUROC uses average ranks in O(n log n).
 - **AgentDojo calls (#23):** dict-shaped `function` entries keep their name and arguments.
+- **Success audit (#9):** a write counts only when `ok is True`; an unobserved result now fails closed.
+- **Negated claims (#10):** the keyword extractor ignores a phrase negated in its own clause and still finds an unnegated later occurrence.
+- **Evaluator version:** one constant (`EVALUATOR_VERSION = "0.5.0"`) is used by the evaluator, CLI and benchmark runners instead of three hardcoded values.
+- **Regeneration:** the real-run analysis was rerun against pinned upstream commits and reproduces the published pooled metrics (see `benchmark/results/reproducibility.json`); the synthetic experiments were rerun with the new evaluator.
 
 Regression tests live in `tests/test_hardening.py` and `tests/test_storage_backends.py`.
 
@@ -71,7 +75,7 @@ Regression tests live in `tests/test_hardening.py` and `tests/test_storage_backe
 
 1. **Regenerate research outputs before changing engine semantics.** Fix #9 and #10 behind an evaluator version bump, rerun the benchmarks, and update every published number in one commit. Do not mix semantic changes with cleanup.
 2. **Make the verifier's contract explicit.** Preempt the probe budget (thread/timeout or a probe API with its own limit) and document exactly what is snapshotted; or take a full process-level snapshot in the replay environment.
-3. **Finish the certificate chain.** Ed25519 with key ids, an expiry, and a revocation list. HMAC is fine for demos, not for release gates.
+3. **Finish the certificate chain.** Ed25519 with key ids is in place; an expiry and a revocation list are still missing.
 4. **Tenant isolation end to end.** `SET LOCAL` inside every Postgres transaction, tenant predicates on SQLite/ClickHouse reads, and a test that tenant A cannot read tenant B's trace id.
 5. **Add static analysis to CI.** `ruff` plus `mypy --strict` on the core modules would have caught several of these before review.
 6. **Resolve licensing.** The repo is private and the upstream corpora are MIT, but local files have no licence and there is no `LICENSE` file.

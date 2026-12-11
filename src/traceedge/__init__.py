@@ -7,7 +7,7 @@ except PackageNotFoundError:  # pragma: no cover - source checkout
     __version__ = "0.4.0"
 
 from traceedge.agents import CustomTaskAgent, TaskEnvironment, run_agent_demo
-from traceedge.assurance import AssuranceCertificate, AssuranceIssuer
+from traceedge.assurance import AssuranceCertificate, AssuranceIssuer, Ed25519Issuer, ed25519_keypair
 from traceedge.attribution import AttributionEngine, AttributionResult
 from traceedge.collector import EventCollector
 from traceedge.compiler import IncidentCompiler, RegressionCase
@@ -46,6 +46,8 @@ __all__ = [
     "CounterfactualComparison",
     "CounterfactualRunner",
     "CustomTaskAgent",
+    "Ed25519Issuer",
+    "ed25519_keypair",
     "FAULT_TYPES",
     "Fault",
     "FaultInjector",

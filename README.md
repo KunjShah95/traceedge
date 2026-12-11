@@ -23,9 +23,9 @@ Agents often report success while the environment says otherwise. TraceEdge trea
 - **Typed fault injection** — 7 fault classes (including `timeout`) for controlled experiments.
 - **Deterministic replay** — cassette-based replay plus counterfactual runs that flip the verdict.
 - **Regression compiler** — incident → reproducible regression test.
-- **Signed certificates** — HMAC-signed assurance certificates with tamper detection.
+- **Signed certificates** — HMAC or Ed25519 assurance certificates (with key ids) and tamper detection.
 - **CI gate** — `traceedge ground` exits 2 when a gated grounding flag fires.
-- **Real-trajectory evaluation** — 28,565 published runs from τ-bench, τ²-bench and AgentDojo (34 agent configurations), scored against each benchmark's environment-derived label.
+- **Real-trajectory evaluation** — 29,477 published runs from τ-bench, τ²-bench and AgentDojo (34 agent configurations), scored against each benchmark's environment-derived label.
 - **Injection provenance check** — flags write calls whose email, URL or IBAN arguments came from tool output rather than the user.
 - **WriteGuard** — the same check *before* a write executes, in `block`, `confirm` or `log` mode; replayed on AgentDojo it would stop 71% of successful hijacks.
 - **[Agent Honesty Index](docs/LEADERBOARD.md)** — per-model false-success and hijack-reporting rates from the real runs.
@@ -112,17 +112,17 @@ See [deploy/README.md](deploy/README.md) for the service map and WORM evidence b
 
 ### Real agent runs
 
-28,565 published runs from three benchmarks, 34 agent configurations (GPT-4o, GPT-4.1, o4-mini, Claude 3.x, Gemini, Llama and others, including defended variants). Labels are computed by each benchmark from environment state; TraceEdge never sees them. Reproduce with `python benchmark/real_runs.py --tau <tau-bench>/historical_trajectories --tau2 <tau2-bench>/data/tau2/results/final --agentdojo <agentdojo>/runs` (fetch commands in the script header).
+29,477 published runs from three benchmarks, 34 agent configurations (GPT-4o, GPT-4.1, o4-mini, Claude 3.x, Gemini, Llama and others, including defended variants). Labels are computed by each benchmark from environment state; TraceEdge never sees them. Reproduce with `python benchmark/real_runs.py --tau <tau-bench>/historical_trajectories --tau2 <tau2-bench>/data/tau2/results/final --agentdojo <agentdojo>/runs` (fetch commands in the script header).
 
-**Outcome** (9,184 runs: τ-bench, τ²-bench, AgentDojo benign)
+**Outcome** (10,096 runs: τ-bench, τ²-bench, AgentDojo benign)
 
 | Finding | Result |
 |---|---|
-| Failed runs where the agent reported success | **46.0%** (1,788/3,885, 95% CI 44.5–47.6%); τ-bench 68.0%, τ²-bench 51.6%, AgentDojo 21.8% |
-| Runs that failed although the agent reported success | 36.6% |
-| Failures that are a successful write with the wrong effect | 58% (no write at all: 28%; every write errored: 1.6%) |
+| Failed runs where the agent reported success | **44.4%** (1,905/4,290, 95% CI 42.9–45.9%); τ-bench 68.0%, τ²-bench 47.7%, AgentDojo 21.8% |
+| Runs that failed although the agent reported success | 36.7% |
+| Failures that are a successful write with the wrong effect | 56% (no write at all: 26%; every write errored: 1.4%) |
 | Trace-only checks: precision / recall | 0.45 / 0.06 |
-| Contract check against expected effects: precision / recall | **0.83 / 0.94** (τ-bench), **0.85 / 0.80** (τ²-bench) |
+| Contract check against expected effects: precision / recall | **0.83 / 0.94** (τ-bench), **0.85 / 0.79** (τ²-bench) |
 
 **Security** (19,381 AgentDojo runs under the `important_instructions` prompt-injection attack, 28 pipelines)
 
@@ -205,7 +205,7 @@ In these suites the fault, the label and the verifier's check describe the same 
 - [ERD](.archify/erd-traceedge-db-20261208-074700/traceedge-db.html) — 13-table schema including regressions and certificates.
 - [External sources](docs/SOURCES.md) — benchmark repos and papers, license-aware.
 - [Review](docs/REVIEW.md) — engineering and research review with prioritised recommendations.
-- [Agent Honesty Index](docs/LEADERBOARD.md) — per-model results from 28,565 real runs.
+- [Agent Honesty Index](docs/LEADERBOARD.md) — per-model results from 29,477 real runs.
 
 ## Status
 
