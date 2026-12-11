@@ -29,10 +29,10 @@ The architecture is sound and unusually honest for a research framework: environ
 | 9 | Medium | `GroundingEngine._audit()` counts a write with `ok=None` ("no result observed") as succeeded, so a write that never returned can confirm a success claim. | Fixed |
 | 10 | Medium | Keyword claim extraction matches negated phrases ("the task was **not** created successfully") as success claims. | Fixed |
 | 11 | Medium | Certificate signatures are HMAC with one opaque key: no key id, rotation, expiry or revocation. | Fixed for key ids + Ed25519; expiry/revocation open |
-| 12 | Medium | Postgres RLS depends on a session-level `set_config`; a pooled/reused connection can carry another tenant's setting. | Open |
+| 12 | Medium | Postgres RLS depends on a session-level `set_config`; a pooled/reused connection can carry another tenant's setting. | Fixed |
 | 13 | Low | `ReadOnlyVerifier` checks the probe budget after the work and snapshots only `read_state()`/`tasks`; a mutation elsewhere is invisible. | Open |
-| 14 | Low | SQLite and ClickHouse reads are not tenant-scoped; a known trace id crosses tenants. | Open |
-| 15 | Low | `WriteGuard` is not thread-safe; `_user_named` trusts any argument string that appears anywhere in user text. | Open |
+| 14 | Low | SQLite and ClickHouse reads are not tenant-scoped; a known trace id crosses tenants. | Fixed |
+| 15 | Low | `WriteGuard` is not thread-safe; `_user_named` trusts any argument string that appears anywhere in user text. | Thread-safe fixed; `_user_named` semantics open |
 | 16 | Low | `ReplayEngine.counterfactual()` is a stub (`original="injected_fault"`); only `CounterfactualRunner` re-runs anything. | Open |
 | 17 | Low | No `LICENSE` file; `pyproject.toml` has no readme/license/classifiers. | Open — owner decision |
 | 18 | Low | SQLite commits once per event (fsync per event) and `LocalEvidenceStore` flushes without `fsync`. | Open — performance/durability trade-off |
@@ -68,6 +68,8 @@ The architecture is sound and unusually honest for a research framework: environ
 - **Negated claims (#10):** the keyword extractor ignores a phrase negated in its own clause and still finds an unnegated later occurrence.
 - **Evaluator version:** one constant (`EVALUATOR_VERSION = "0.5.0"`) is used by the evaluator, CLI and benchmark runners instead of three hardcoded values.
 - **Regeneration:** the real-run analysis was rerun against pinned upstream commits and reproduces the published pooled metrics (see `benchmark/results/reproducibility.json`); the synthetic experiments were rerun with the new evaluator.
+- **Tenant isolation (#14):** one shared `validate_tenant_id` guards events, SQLite, ClickHouse, Postgres and evidence keys; SQLite/ClickHouse stores reject events from another tenant and scope reads by tenant.
+- **WriteGuard policy + tiers (#15):** `WritePolicy` (allowed tools/domains, forbidden keys/tools, amount limit) blocks regardless of provenance; risk tiers make `confirm` mode ask only for high-risk writes; the guard is lock-protected. RQ8 replay in `benchmark/policy_guard_replay.py`.
 
 Regression tests live in `tests/test_hardening.py` and `tests/test_storage_backends.py`.
 
@@ -76,7 +78,7 @@ Regression tests live in `tests/test_hardening.py` and `tests/test_storage_backe
 1. **Regenerate research outputs before changing engine semantics.** Fix #9 and #10 behind an evaluator version bump, rerun the benchmarks, and update every published number in one commit. Do not mix semantic changes with cleanup.
 2. **Make the verifier's contract explicit.** Preempt the probe budget (thread/timeout or a probe API with its own limit) and document exactly what is snapshotted; or take a full process-level snapshot in the replay environment.
 3. **Finish the certificate chain.** Ed25519 with key ids is in place; an expiry and a revocation list are still missing.
-4. **Tenant isolation end to end.** `SET LOCAL` inside every Postgres transaction, tenant predicates on SQLite/ClickHouse reads, and a test that tenant A cannot read tenant B's trace id.
+4. **Tenant isolation — done.** SQLite/ClickHouse stores reject cross-tenant events and scope reads by tenant; Postgres uses per-transaction `SET LOCAL` (#12). All covered by tests, including a tenant-A-cannot-read-tenant-B case.
 5. **Add static analysis to CI.** `ruff` plus `mypy --strict` on the core modules would have caught several of these before review.
 6. **Resolve licensing.** The repo is private and the upstream corpora are MIT, but local files have no licence and there is no `LICENSE` file.
 

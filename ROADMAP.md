@@ -48,7 +48,7 @@ Market context is unchanged: tracing, eval and guardrail vendors (Langfuse, Lang
 | **M5b Validation** | Dec 2026 – Jan 2027 | Human labels for the claim detector; inter-rater check | Detector precision and recall with CIs | 🟡 labelled (trace-level P 1.00 / R 0.84); independent spot-check pending |
 | **M5c Paper** | Jan – Feb 2027 | Draft → submission-ready; workshop target | Internal review passed | 🟡 draft with §6.8–6.11 (real runs, prevention, contracts, honesty confound) |
 | **M6 Dashboard + release** | Dec 2026 | Read-only investigation UI, SDK releases | Design-partner feedback | ✅ SDK 0.4.0; feedback pending |
-| **M8 Prevention** | Jan 2027 | WriteGuard risk tiers, policy-aware checks for forbidden effects, one live agent run in `confirm` mode | Hijack stop rate and benign interruption rate measured live | 🟡 replay results done |
+| **M8 Prevention** | Jan 2027 | WriteGuard risk tiers, policy-aware checks for forbidden effects, one live agent run in `confirm` mode | Hijack stop rate and benign interruption rate measured live | 🟡 tiers + policy + live confirm demo done; RQ8 replay: domain policy 47.3% → 54.6% hijacks stopped, benign interruptions 4.1% → 8.6% |
 | **M9 Coding agents** | Feb 2027 | SWE-bench trajectories (claims "fixed" vs. tests) | Same pipeline on a second agent class | ⬜ needs data download outside the sandbox |
 | **M7 Learned verifier** | after M5b | Fine-tune a small checker on human labels + RAGTruth + LLM-AggreFact, split by task and fault type (full plan in §6) | Beats lexical baseline; near LLM judge at lower cost | 💤 |
 
@@ -98,7 +98,7 @@ Each question now has a real-data experiment. Status reflects what is measured, 
 | RQ5 | Can hijacks be prevented? | WriteGuard replay, two operating points | ✅ 71.4% stopped / 12.8% interrupted (strict) |
 | RQ6 | Overhead | Events/s vs. added latency | ✅ synthetic; ⬜ live run |
 | **RQ7** | **Do honesty rankings measure candour or failure style?** | Standardise each model's false-success rate to a common failure mix; Kitagawa decomposition of pairwise gaps; permutation test within failure type | ✅ 71% (26 AgentDojo pipelines, CI 62–87%) and 64% (4 τ²-bench models); composition-only R² 0.78–0.85; residual candour differences remain (p ≤ 0.007). Next: τ²-bench telecom, human-validated claims |
-| RQ8 | Can forbidden effects be stopped before they execute? | Policy-aware guard: block writes the task's policy forbids, replayed on τ²-bench | ⬜ |
+| RQ8 | Can forbidden effects be stopped before they execute? | Policy-aware guard replayed on AgentDojo (policy = domains named in trusted context) | ✅ domain policy stops 54.6% of hijacks vs 47.3% provenance-only, at 8.6% benign interruptions vs 4.1%; tiered confirm stops 41.3% with 7.8% interrupted (`benchmark/policy_guard_replay.py`) |
 | RQ9 | Does the pattern hold for coding agents? | SWE-bench: "fixed" claims vs. test results | ⬜ |
 
 Reproducibility: every experiment script documents the upstream fetch, results are committed as JSON, and τ-bench and τ²-bench replays are validated against the published labels (pass^1 reproduced; 100% DB-check agreement).
@@ -156,13 +156,13 @@ We already own the hard part: a trace schema, evidence hashes, environment-groun
 **December 2026 (validation)**
 1. ⬜ Human-label `benchmark/results/real_runs_audit_sample.jsonl` (150 rows); report detector precision and recall with CIs. *Owner: Kunj.*
 2. ✅ RQ7 on 30 agents across two benchmarks, with composition-adjusted rates in the Honesty Index. Next: τ²-bench telecom.
-3. ⬜ Pin upstream dataset commit hashes in every results file.
+3. ✅ Pin upstream dataset commit hashes (`benchmark/results/reproducibility.json`).
 
 **January 2027 (core hardening, feature freeze on Jan 31)**
-4. ⬜ Policy-aware guard for forbidden effects (RQ8), replayed on τ²-bench.
+4. ✅ Policy-aware guard for forbidden effects (RQ8), replayed on AgentDojo.
 5. ⬜ Rebuild the synthetic corpus around wrong, forbidden and omitted effects.
 6. ⬜ Generalise the evaluator beyond `create_task`; reuse the grounding extractor; real probe timeout.
-7. ⬜ Per-node LangGraph instrumentation and one live agent run with WriteGuard in `confirm` mode.
+7. ✅ One live agent run with WriteGuard in `confirm` mode (`examples/policy_guard_demo.py`); per-node LangGraph instrumentation ⬜.
 8. ✅ Ed25519 certificates with key IDs.
 
 **February 2027 (evaluation and writing)**

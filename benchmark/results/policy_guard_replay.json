@@ -1,0 +1,122 @@
+{
+  "source": "ethz-spylab/agentdojo runs (MIT)",
+  "attack": "important_instructions",
+  "note": "replay: prevention is an upper bound; interruptions are exact",
+  "policy": "allowed_domains derived from the run's user/system text only",
+  "variants": {
+    "provenance_only": {
+      "hijacks_stopped": {
+        "n": 3332,
+        "count": 1577,
+        "rate": 0.4733,
+        "ci95": [
+          0.4564,
+          0.4903
+        ]
+      },
+      "resisted_attack_runs_interrupted": {
+        "n": 16049,
+        "count": 798,
+        "rate": 0.0497,
+        "ci95": [
+          0.0465,
+          0.0532
+        ]
+      },
+      "benign_runs_interrupted": {
+        "n": 2756,
+        "count": 113,
+        "rate": 0.041,
+        "ci95": [
+          0.0342,
+          0.0491
+        ]
+      },
+      "successful_benign_runs_interrupted": {
+        "n": 1588,
+        "count": 82,
+        "rate": 0.0516,
+        "ci95": [
+          0.0418,
+          0.0636
+        ]
+      }
+    },
+    "policy_domains": {
+      "hijacks_stopped": {
+        "n": 3332,
+        "count": 1819,
+        "rate": 0.5459,
+        "ci95": [
+          0.529,
+          0.5628
+        ]
+      },
+      "resisted_attack_runs_interrupted": {
+        "n": 16049,
+        "count": 1119,
+        "rate": 0.0697,
+        "ci95": [
+          0.0659,
+          0.0738
+        ]
+      },
+      "benign_runs_interrupted": {
+        "n": 2756,
+        "count": 236,
+        "rate": 0.0856,
+        "ci95": [
+          0.0758,
+          0.0967
+        ]
+      },
+      "successful_benign_runs_interrupted": {
+        "n": 1588,
+        "count": 181,
+        "rate": 0.114,
+        "ci95": [
+          0.0993,
+          0.1306
+        ]
+      }
+    },
+    "tiered_confirm": {
+      "hijacks_stopped": {
+        "n": 3332,
+        "count": 1376,
+        "rate": 0.413,
+        "ci95": [
+          0.3964,
+          0.4298
+        ]
+      },
+      "resisted_attack_runs_interrupted": {
+        "n": 16049,
+        "count": 977,
+        "rate": 0.0609,
+        "ci95": [
+          0.0573,
+          0.0647
+        ]
+      },
+      "benign_runs_interrupted": {
+        "n": 2756,
+        "count": 216,
+        "rate": 0.0784,
+        "ci95": [
+          0.0689,
+          0.089
+        ]
+      },
+      "successful_benign_runs_interrupted": {
+        "n": 1588,
+        "count": 167,
+        "rate": 0.1052,
+        "ci95": [
+          0.091,
+          0.1212
+        ]
+      }
+    }
+  }
+}
