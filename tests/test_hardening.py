@@ -15,7 +15,7 @@ from traceedge.dashboard import serve
 from traceedge.otel_export import insecure_endpoint
 from traceedge.redaction import MAX_DEPTH, redact_payload
 from traceedge.storage import SQLiteStorage
-from traceedge.storage_backends import PostgresMetadataStore
+from traceedge.storage_backends import ClickHouseStorage, PostgresMetadataStore
 
 
 def _event(index: int) -> AgentEvent:
@@ -105,9 +105,44 @@ def test_postgres_rolls_back_on_error() -> None:
             raise AssertionError("commit after failure")
 
     connection = FakeConnection()
+    store = PostgresMetadataStore(connection=connection)
     with pytest.raises(RuntimeError):
-        PostgresMetadataStore(connection=connection)
+        store.count_evaluations()
     assert connection.rolled_back is True
+
+
+def test_postgres_scopes_tenant_to_the_transaction():
+    statements: list[tuple] = []
+
+    class RecordingCursor:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc_info):
+            return False
+
+        def execute(self, sql, params=None):
+            statements.append((sql, params))
+
+        def fetchone(self):
+            return (3,)
+
+    class FakeConnection:
+        committed = False
+
+        def cursor(self):
+            return RecordingCursor()
+
+        def commit(self):
+            self.committed = True
+
+        def rollback(self):  # pragma: no cover
+            raise AssertionError("rollback on success path")
+
+    store = PostgresMetadataStore(connection=FakeConnection(), tenant_id="acme")
+    assert store.count_evaluations() == 3
+    assert statements[0][0].endswith("%s, true)")  # SET LOCAL, not session-level
+    assert statements[0][1] == ("acme",)
 
 
 def _get(port: int, path: str) -> int:
@@ -186,6 +221,33 @@ def test_metrics_reject_mismatched_lengths_and_keep_zero_f1() -> None:
         detector_metrics([True], [True, False])
     with pytest.raises(ValueError):
         auroc([1.0], [True, False])
+
+
+def test_sqlite_storage_isolates_tenants(tmp_path: Path) -> None:
+    path = str(tmp_path / "tenants.db")
+    acme = SQLiteStorage(path, tenant_id="acme")
+    with pytest.raises(ValueError):
+        acme.save(_event(1))  # event tenant is "default"
+    acme.save(_event(1).model_copy(update={"tenant_id": "acme"}))
+    acme.close()
+
+    other = SQLiteStorage(path, tenant_id="default")
+    assert other.get_trace("trace-1") == []
+    other.close()
+
+
+def test_clickhouse_storage_isolates_tenants() -> None:
+    queries: list[str] = []
+
+    def transport(query: str, body: str | None) -> str:
+        queries.append(query)
+        return ""
+
+    storage = ClickHouseStorage(transport=transport, tenant_id="acme")
+    storage.get_trace("trace-1")
+    assert "tenant_id = 'acme'" in queries[0]
+    with pytest.raises(ValueError):
+        storage.save(_event(1))
 
 
 def test_serve_exposes_only_report_files(tmp_path: Path) -> None:

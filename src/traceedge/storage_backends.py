@@ -6,18 +6,18 @@ import os
 import re
 import urllib.parse
 import urllib.request
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from traceedge.events import AgentEvent
+from traceedge.events import AgentEvent, validate_tenant_id
 
 Transport = Callable[[str, str | None], str]
 
 # Trace ids are generated locally (UUIDs) or by benchmark loaders. Anything else
 # is rejected rather than escaped into a query.
 _TRACE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")
-_TENANT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 _SHA256_HEX = re.compile(r"[0-9a-f]{64}")
 
 
@@ -88,6 +88,7 @@ class ClickHouseStorage:
         password: str = "",
         transport: Transport | None = None,
         timeout: int = 10,
+        tenant_id: str = "default",
     ) -> None:
         self.host = host
         self.port = port
@@ -96,6 +97,7 @@ class ClickHouseStorage:
         self.password = password
         self.transport = transport
         self.timeout = timeout
+        self.tenant_id = validate_tenant_id(tenant_id)
 
     def _url(self, query: str) -> str:
         params = urllib.parse.urlencode(
@@ -127,6 +129,10 @@ class ClickHouseStorage:
                 self._request(statement.strip())
 
     def save(self, event: AgentEvent) -> None:
+        if event.tenant_id != self.tenant_id:
+            raise ValueError(
+                f"event tenant {event.tenant_id!r} does not match store tenant {self.tenant_id!r}"
+            )
         row = {
             "event_id": event.event_id,
             "trace_id": event.trace_id,
@@ -154,6 +160,7 @@ class ClickHouseStorage:
             "toString(timestamp) AS timestamp, status, duration_ms, payload, "
             "schema_version, tenant_id "
             f"FROM events WHERE trace_id = '{_escape(trace_id)}' "
+            f"AND tenant_id = '{self.tenant_id}' "
             "ORDER BY timestamp, event_id FORMAT JSONEachRow"
         )
         raw = self._request(query)
@@ -182,7 +189,9 @@ class ClickHouseStorage:
         return events
 
     def count(self) -> int:
-        raw = self._request("SELECT count() FROM events FORMAT JSONEachRow")
+        raw = self._request(
+            f"SELECT count() FROM events WHERE tenant_id = '{self.tenant_id}' FORMAT JSONEachRow"
+        )
         return int(json.loads(raw)["count()"])
 
 
@@ -203,7 +212,7 @@ class PostgresMetadataStore:
         tenant_id: str = "default",
         connection: Any | None = None,
     ) -> None:
-        self.tenant_id = tenant_id
+        self.tenant_id = validate_tenant_id(tenant_id)
         if connection is None:
             try:
                 import psycopg
@@ -215,98 +224,89 @@ class PostgresMetadataStore:
                 dsn or os.getenv("TRACEEDGE_PG_DSN", self.DEFAULT_DSN)
             )
         self.connection = connection
-        self._set_tenant()
 
-    def _set_tenant(self) -> None:
+    @contextmanager
+    def _txn(self):
+        """One transaction with the tenant scoped to it (SET LOCAL).
+
+        A session-level ``set_config`` would leak into the next tenant when a
+        connection is pooled or reused; ``true`` (local) ends with the txn.
+        """
         try:
             with self.connection.cursor() as cursor:
                 cursor.execute(
-                    "SELECT set_config('traceedge.tenant_id', %s, false)",
+                    "SELECT set_config('traceedge.tenant_id', %s, true)",
                     (self.tenant_id,),
                 )
+                yield cursor
             self.connection.commit()
         except Exception:
             self.connection.rollback()
             raise
 
     def ensure_tenant(self, name: str | None = None) -> None:
-        try:
-            with self.connection.cursor() as cursor:
-                cursor.execute(
-                    """INSERT INTO tenants (tenant_id, name) VALUES (%s, %s)
-                       ON CONFLICT (tenant_id) DO NOTHING""",
-                    (self.tenant_id, name or self.tenant_id),
-                )
-            self.connection.commit()
-        except Exception:
-            self.connection.rollback()
-            raise
+        with self._txn() as cursor:
+            cursor.execute(
+                """INSERT INTO tenants (tenant_id, name) VALUES (%s, %s)
+                   ON CONFLICT (tenant_id) DO NOTHING""",
+                (self.tenant_id, name or self.tenant_id),
+            )
 
     def save_evaluation(
         self, result: Any, trace_id: str, contract_id: str | None = None
     ) -> str:
-        try:
-            with self.connection.cursor() as cursor:
-                cursor.execute(
-                    """INSERT INTO evaluations
-                       (tenant_id, trace_id, contract_id, evaluator_version,
-                        model_version, claimed_success, actual_success,
-                        false_success, classification, confidence, evidence_hashes)
-                       VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                       RETURNING evaluation_id""",
-                    (
-                        self.tenant_id,
-                        trace_id,
-                        contract_id,
-                        result.evaluator_version,
-                        result.model_version,
-                        result.claimed_success,
-                        result.actual_success,
-                        result.false_success,
-                        result.classification,
-                        result.confidence,
-                        list(result.evidence_hashes),
-                    ),
-                )
-                evaluation_id = str(cursor.fetchone()[0])
-            self.connection.commit()
-        except Exception:
-            self.connection.rollback()
-            raise
+        with self._txn() as cursor:
+            cursor.execute(
+                """INSERT INTO evaluations
+                   (tenant_id, trace_id, contract_id, evaluator_version,
+                    model_version, claimed_success, actual_success,
+                    false_success, classification, confidence, evidence_hashes)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                   RETURNING evaluation_id""",
+                (
+                    self.tenant_id,
+                    trace_id,
+                    contract_id,
+                    result.evaluator_version,
+                    result.model_version,
+                    result.claimed_success,
+                    result.actual_success,
+                    result.false_success,
+                    result.classification,
+                    result.confidence,
+                    list(result.evidence_hashes),
+                ),
+            )
+            evaluation_id = str(cursor.fetchone()[0])
         return evaluation_id
 
     def count_evaluations(self) -> int:
-        with self.connection.cursor() as cursor:
+        with self._txn() as cursor:
             cursor.execute("SELECT count(*) FROM evaluations")
             return int(cursor.fetchone()[0])
 
     def save_certificate(self, certificate: Any) -> str:
-        try:
-            with self.connection.cursor() as cursor:
-                cursor.execute(
-                    """INSERT INTO certificates
-                       (tenant_id, agent_version, verdict, metrics_json,
-                        evidence_hashes, signature)
-                       VALUES (%s, %s, %s, %s::jsonb, %s, %s)
-                       RETURNING certificate_id""",
-                    (
-                        self.tenant_id,
-                        certificate.agent_version,
-                        certificate.verdict,
-                        json.dumps(certificate.metrics, sort_keys=True),
-                        list(certificate.evidence_hashes),
-                        certificate.signature,
-                    ),
-                )
-                certificate_id = str(cursor.fetchone()[0])
-            self.connection.commit()
-        except Exception:
-            self.connection.rollback()
-            raise
+        with self._txn() as cursor:
+            cursor.execute(
+                """INSERT INTO certificates
+                   (tenant_id, agent_version, verdict, metrics_json,
+                    evidence_hashes, signature)
+                   VALUES (%s, %s, %s, %s::jsonb, %s, %s)
+                   RETURNING certificate_id""",
+                (
+                    self.tenant_id,
+                    certificate.agent_version,
+                    certificate.verdict,
+                    json.dumps(certificate.metrics, sort_keys=True),
+                    list(certificate.evidence_hashes),
+                    certificate.signature,
+                ),
+            )
+            certificate_id = str(cursor.fetchone()[0])
         return certificate_id
 
     def latest_certificate(self, agent_version: str) -> dict[str, Any] | None:
-        with self.connection.cursor() as cursor:
+        with self._txn() as cursor:
             cursor.execute(
                 """SELECT certificate_id, verdict, metrics_json, signature
                    FROM certificates WHERE agent_version = %s
@@ -333,8 +333,7 @@ def evidence_key(tenant_id: str, digest: str) -> str:
     Both components are validated: an unvalidated tenant or digest would let a
     caller escape the evidence root with ``..`` path segments.
     """
-    if not isinstance(tenant_id, str) or not _TENANT_ID.fullmatch(tenant_id) or ".." in tenant_id:
-        raise ValueError(f"invalid tenant id: {tenant_id!r}")
+    validate_tenant_id(tenant_id)
     if not isinstance(digest, str) or not _SHA256_HEX.fullmatch(digest):
         raise ValueError(f"invalid sha256 digest: {digest!r}")
     return f"traceedge/{tenant_id}/evidence/{digest[:2]}/{digest}.bin"

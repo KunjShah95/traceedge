@@ -2,11 +2,25 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import datetime, timezone
 from typing import Any, Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
+
+_TENANT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+
+
+def validate_tenant_id(tenant_id: str) -> str:
+    """Reject tenant ids that could escape a path or a SQL/RLS boundary."""
+    if (
+        not isinstance(tenant_id, str)
+        or not _TENANT_ID.fullmatch(tenant_id)
+        or ".." in tenant_id
+    ):
+        raise ValueError(f"invalid tenant id: {tenant_id!r}")
+    return tenant_id
 
 EventType = Literal[
     "agent_start",

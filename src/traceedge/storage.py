@@ -8,7 +8,7 @@ from functools import wraps
 from typing import Protocol
 from uuid import uuid4
 
-from traceedge.events import AgentEvent
+from traceedge.events import AgentEvent, validate_tenant_id
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tenants (
@@ -165,8 +165,9 @@ def _locked(method):
 class SQLiteStorage:
     """Synchronous, local, zero-infrastructure store for the v0.1 prototype."""
 
-    def __init__(self, path: str = "traceedge.db") -> None:
+    def __init__(self, path: str = "traceedge.db", *, tenant_id: str = "default") -> None:
         self._lock = threading.RLock()
+        self.tenant_id = validate_tenant_id(tenant_id)
         self.connection = sqlite3.connect(path, check_same_thread=False)
         self.connection.execute("PRAGMA journal_mode=WAL")
         self.connection.executescript(SCHEMA)
@@ -174,6 +175,10 @@ class SQLiteStorage:
 
     @_locked
     def save(self, event: AgentEvent) -> None:
+        if event.tenant_id != self.tenant_id:
+            raise ValueError(
+                f"event tenant {event.tenant_id!r} does not match store tenant {self.tenant_id!r}"
+            )
         now = datetime.now(timezone.utc).isoformat()
         self.connection.execute(
             """INSERT OR IGNORE INTO events
@@ -223,8 +228,8 @@ class SQLiteStorage:
             """SELECT event_id, trace_id, span_id, parent_span_id, event_type,
                       timestamp, status, duration_ms, payload, schema_version,
                       tenant_id
-               FROM events WHERE trace_id = ? ORDER BY timestamp, event_id""",
-            (trace_id,),
+               FROM events WHERE trace_id = ? AND tenant_id = ? ORDER BY timestamp, event_id""",
+            (trace_id, self.tenant_id),
         ).fetchall()
         return [
             AgentEvent(
@@ -265,7 +270,7 @@ class SQLiteStorage:
                 getattr(result, "classification", "unknown"),
                 float(getattr(result, "confidence", 0.0)),
                 now,
-                "default",
+                self.tenant_id,
             ),
         )
         for digest in getattr(result, "evidence_hashes", []):
@@ -294,7 +299,7 @@ class SQLiteStorage:
                 getattr(case, "expected_classification", "unknown"),
                 getattr(case, "generated_test", ""),
                 now,
-                "default",
+                self.tenant_id,
             ),
         )
         self.connection.commit()
@@ -316,7 +321,7 @@ class SQLiteStorage:
                 json.dumps(getattr(certificate, "evidence_hashes", [])),
                 getattr(certificate, "signature", ""),
                 now,
-                "default",
+                self.tenant_id,
             ),
         )
         self.connection.commit()

@@ -21,6 +21,7 @@ from traceedge.evaluator import (
 )
 from traceedge.events import AgentEvent
 from traceedge.fault_injection import FAULT_TYPES, Fault, FaultInjector
+from traceedge.guard import BlockedAction, GuardDecision, WriteGuard, WritePolicy, risk_tier
 from traceedge.replay import (
     Cassette,
     CassetteRecorder,
@@ -51,6 +52,11 @@ __all__ = [
     "FAULT_TYPES",
     "Fault",
     "FaultInjector",
+    "BlockedAction",
+    "GuardDecision",
+    "WriteGuard",
+    "WritePolicy",
+    "risk_tier",
     "ContractResult",
     "EvaluationResult",
     "Evaluator",
