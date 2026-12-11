@@ -1,0 +1,42 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "__PYTHON__",
+            "args": [
+              "__PING__",
+              "--agent",
+              "claude-code",
+              "--event",
+              "Stop",
+              "--dedupe-seconds",
+              "3"
+            ]
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "__PYTHON__",
+            "args": [
+              "__PING__",
+              "--agent",
+              "claude-code",
+              "--event",
+              "SubagentStop",
+              "--dedupe-seconds",
+              "3"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
