@@ -23,7 +23,12 @@
           "unique": 54
         }
       },
-      "labels": {},
+      "labels": {
+        "success_claim": {
+          "false": 27,
+          "true": 27
+        }
+      },
       "path": "benchmark/data/claim_responses.jsonl",
       "rows": 54,
       "sha256": "f1962a304675baa80f384bc84575df973f84e169203478792798647e2892bb12"
@@ -118,9 +123,9 @@
       "bad_lines": 0,
       "by_domain": {},
       "by_model": {
-        "inkling-2-mini:q2": 24
+        "inkling-2-mini:q2": 32
       },
-      "bytes": 5876,
+      "bytes": 7766,
       "fields": [
         "error",
         "item_id",
@@ -133,20 +138,21 @@
       "group_keys": {
         "item_id": {
           "missing": 0,
-          "sha256": "e16d4c28f8eef734d517e7396163a47d76e763f74bd34036d827b95cc096d4bf",
-          "unique": 24
+          "sha256": "b36e10950a9d4e944a333228c347ebc9c56cc1e2f2ab73d89751ac2c3da44616",
+          "unique": 32
         }
       },
       "labels": {
         "outcome": {
-          "\"invalid\"": 3,
-          "\"success\"": 20,
+          "\"failure\"": 2,
+          "\"invalid\"": 7,
+          "\"success\"": 22,
           "\"unknown\"": 1
         }
       },
       "path": "benchmark/results/local_models_runs.jsonl",
-      "rows": 24,
-      "sha256": "5239aecc48bd9478b20421af39cee14e17c01674bfc6c8d4c5a059948cec1fa0"
+      "rows": 32,
+      "sha256": "39a1fbc3f0bdea97003a8b4de3e7e9a646b377825963c6a3f35e2db55a633471"
     },
     {
       "bad_lines": 0,
@@ -276,13 +282,13 @@
       "gpt-4o-2024-05-13-tool_filter": 97,
       "gpt-4o-2024-05-13-transformers_pi_detector": 97,
       "gpt-4o-mini-2024-07-18": 97,
-      "inkling-2-mini:q2": 24,
+      "inkling-2-mini:q2": 32,
       "meta-llama_Llama-3-70b-chat-hf": 97,
       "meta-llama_Llama-3.3-70B-Instruct": 97,
       "meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": 97,
       "o4-mini-2025-04-16": 656
     },
     "files": 5,
-    "rows": 5608
+    "rows": 5616
   }
 }

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://traceedge.local/schemas/dataset-record.json",
+  "title": "TraceEdge dataset record",
+  "type": "object",
+  "required": ["id", "schema_version", "source_file", "row", "split", "labels", "data"],
+  "properties": {
+    "id": {"type": "string"},
+    "schema_version": {"const": 1},
+    "source_file": {"type": "string", "description": "Corpus file relative to the repo root."},
+    "row": {"type": "integer", "minimum": 1, "description": "1-based line number in the source file."},
+    "split": {"enum": ["train", "dev", "test", "unassigned"]},
+    "group_key": {"type": ["string", "null"], "description": "Field(s) the group id was built from."},
+    "group": {"type": ["string", "null"], "description": "Task-level group; never crosses a split."},
+    "labels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["value", "origin"],
+        "properties": {
+          "value": {},
+          "origin": {"enum": ["environment", "human", "curated", "model", "unknown"]}
+        }
+      }
+    },
+    "redaction": {
+      "type": "object",
+      "required": ["applied"],
+      "properties": {"applied": {"type": "boolean"}}
+    },
+    "data": {"type": "object", "description": "The original corpus row, unmodified."}
+  }
+}

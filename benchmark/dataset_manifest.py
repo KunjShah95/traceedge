@@ -36,6 +36,7 @@ GROUP_COMPOSITES = (("model", "domain", "task_id"),)
 # Fields that carry a label. Values are counted so label balance is visible.
 LABEL_FIELDS = (
     "success",
+    "success_claim",
     "reward",
     "utility",
     "replayed_utility",

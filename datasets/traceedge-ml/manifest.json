@@ -1,0 +1,46 @@
+{
+  "inputs": {
+    "corpus_manifest": "benchmark/results/dataset_manifest.json",
+    "splits": "benchmark/results/splits.json"
+  },
+  "records": {
+    "by_source_file": {
+      "benchmark/data/claim_responses.jsonl": 54,
+      "benchmark/results/agentdojo_contracts_runs.jsonl": 2756,
+      "benchmark/results/local_models_runs.jsonl": 32,
+      "benchmark/results/real_runs_audit_sample.jsonl": 150,
+      "benchmark/results/tau2_contracts_runs.jsonl": 2624
+    },
+    "by_split": {
+      "dev": 841,
+      "test": 841,
+      "train": 3934
+    },
+    "label_origins": {
+      "curated": 54,
+      "environment": 16279,
+      "model": 5562
+    },
+    "path": "datasets/traceedge-ml/records.jsonl",
+    "rows": 5616,
+    "sha256": "8d2b2ce49c93a4e80a3dc91cf3484d80019e4b9756dc999e2e3faed861b7bab0"
+  },
+  "schema_version": 1,
+  "sft": {
+    "claim_detection": {
+      "by_split": {
+        "dev": 8,
+        "test": 8,
+        "train": 38
+      },
+      "path": "datasets/traceedge-ml/sft/claim_detection.jsonl",
+      "rows": 54,
+      "sha256": "41bf242ef66c18ffe696e6adc4496d9d43f39730e7f5228354d50e8f168c9d30"
+    }
+  },
+  "trusted_label_origins": [
+    "curated",
+    "environment",
+    "human"
+  ]
+}

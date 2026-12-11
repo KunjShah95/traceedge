@@ -149,6 +149,7 @@ def split_file(path: Path, root: Path, seed: str = SEED) -> dict[str, Any]:
         "groups": {name: groups_by_split[name] for name in SPLIT_NAMES},
         "rows_by_split": {name: rows_by_split[name] for name in SPLIT_NAMES},
         "strata": {name: sorted(strata_by_split[name]) for name in SPLIT_NAMES},
+        "assignments": dict(sorted(group_split.items())),
         "overlaps": overlaps,
     }
 
@@ -190,6 +191,8 @@ def compare_splits(expected: dict[str, Any], actual: dict[str, Any]) -> list[str
         before, after = expected_files[path], actual_files[path]
         if before["groups"] != after["groups"] or before["rows_by_split"] != after["rows_by_split"]:
             problems.append(f"split changed: {path}")
+        elif before.get("assignments") != after.get("assignments"):
+            problems.append(f"group assignment changed: {path}")
     return problems
 
 
