@@ -6,7 +6,7 @@
 
 The engineering is solid for the stage: a clean event model, a read-only verifier that detects its own mutations, deterministic replay, signed certificates, a provider-free core, and 60 passing tests. The weakness is the evidence. Before this branch, every headline number came from scenarios where the test generator, the fault and the oracle are the same dictionary lookup, so TPR 1.0 / FPR 0.0 held by construction. A reviewer or award panel will find that in minutes.
 
-This branch adds the first non-circular evidence: 28,565 published agent runs from τ-bench, τ²-bench and AgentDojo (34 agent configurations), scored against each benchmark's environment-derived labels, which TraceEdge never sees. The results support the project's central thesis ("the environment, not the model, decides truth") with real data.
+This branch adds the first non-circular evidence: 29,477 published agent runs from τ-bench, τ²-bench and AgentDojo (34 agent configurations), scored against each benchmark's environment-derived labels, which TraceEdge never sees. The results support the project's central thesis ("the environment, not the model, decides truth") with real data.
 
 ## Findings
 
@@ -40,10 +40,10 @@ This branch adds the first non-circular evidence: 28,565 published agent runs fr
 
 | Finding | Number |
 |---|---|
-| Failed runs where the agent reported success (9,184 runs) | **46.0%** (1,788/3,885, 95% CI 44.5–47.6%); τ-bench 68.0%, τ²-bench 51.6%, AgentDojo 21.8% |
-| Failures that are a successful write with the wrong effect | 58%; every write errored: 1.6% |
+| Failed runs where the agent reported success (10,096 runs) | **44.4%** (1,905/4,290, 95% CI 42.9–45.9%); τ-bench 68.0%, τ²-bench 47.7%, AgentDojo 21.8% |
+| Failures that are a successful write with the wrong effect | 56%; every write errored: 1.4% |
 | Trace-only checks: precision / recall | 0.45 / 0.06 |
-| Contract check (expected writes): precision / recall | **0.83 / 0.94** τ-bench; **0.85 / 0.80** τ²-bench |
+| Contract check (expected writes): precision / recall | **0.83 / 0.94** τ-bench; **0.85 / 0.79** τ²-bench |
 | Final-answer groundedness as a failure predictor (AUROC) | 0.50–0.53 by source |
 | Hijacked runs (prompt injection) that still reported success | **63.2%** of 3,332 (CI 61.5–64.8%) |
 | Provenance check on write arguments: precision / recall | **0.54 / 0.71** at a 17.2% base rate; 12.8% of benign runs flagged |
@@ -51,7 +51,7 @@ This branch adds the first non-circular evidence: 28,565 published agent runs fr
 Interpretation:
 
 - Self-report is unreliable across 3 benchmarks, 7 domains and 34 agent configurations, and under attack it is worse.
-- Real failures are mostly *wrong-effect* writes. The synthetic fault model (tool fails, agent claims success) covers 1.6% of real failures. The synthetic corpus should be rebuilt around wrong-argument, missing-write and injected-argument faults.
+- Real failures are mostly *wrong-effect* writes. The synthetic fault model (tool fails, agent claims success) covers 1.4% of real failures. The synthetic corpus should be rebuilt around wrong-argument, missing-write and injected-argument faults.
 - Transcript-consistency cannot catch a wrong effect, because the agent's summary faithfully describes what it did. Only a check against the expected effect can, which is direct evidence for outcome contracts over LLM-judge or trace-consistency evaluation.
 - Prompt injection is different: the trace itself shows the hijack, because the write's arguments come from untrusted tool output. Provenance tracking is a second, trace-only product capability with real recall.
 - The contract check uses each benchmark's expected writes, which are privileged and single-path; retail and telecom precision shows the cost. State-based postconditions are the fix.
@@ -62,7 +62,7 @@ Validation: the τ-bench loader reproduces the published pass^1 for GPT-4o retai
 
 1. **Replace the synthetic headline with the real-data tables** in the README and paper (done in this branch; paper §6.8 added).
 1a. **Reduce provenance false positives** (12.8% of benign runs): treat identifiers from documents the user named as trusted, and require the tool output to contain instruction-like text before flagging.
-2. **Human-validate the claim detector.** Label `benchmark/results/real_runs_audit_sample.jsonl` (150 rows, half detector-positive, half negative) and report precision and recall with CIs. Until then, the 46.0% rests on a lexical detector.
+2. **Human-validate the claim detector.** Label `benchmark/results/real_runs_audit_sample.jsonl` (150 rows, half detector-positive, half negative) and report precision and recall with CIs. Until then, the 44.4% rests on a lexical detector.
 3. **Write state-based τ-bench contracts** for one domain (e.g. airline: the reservation exists with the right flights, passengers and payment) and replay agent actions in the τ-bench environment. This turns the privileged gold-action check into TraceEdge's own verifier on real data. It is the single strongest result available.
 4. **Rebuild the synthetic corpus around the real failure modes:** wrong arguments, missing write, extra write, plus the existing tool faults as a minority.
 5. **Per-node LangGraph instrumentation** and one live agent run end to end.

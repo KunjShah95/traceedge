@@ -71,5 +71,5 @@ All MIT-licensed. Not vendored: `benchmark/real_runs.py` documents sparse-checko
 | Dataset | Path in repository | Runs used | Label |
 |---|---|---|---|
 | [sierra-research/tau-bench](https://github.com/sierra-research/tau-bench) | `historical_trajectories/` | 1,980 | reward (DB state) |
-| [sierra-research/tau2-bench](https://github.com/sierra-research/tau2-bench) | `data/tau2/results/final/*_default_*`, `*_base_*` | 4,448 | reward |
+| [sierra-research/tau2-bench](https://github.com/sierra-research/tau2-bench) | `data/tau2/results/final/*_default_*`, `*_base_*` | 5,360 | reward |
 | [ethz-spylab/agentdojo](https://github.com/ethz-spylab/agentdojo) | `runs/*/*/user_task_*/none/`, `.../important_instructions/` | 2,756 + 19,381 | utility; security |

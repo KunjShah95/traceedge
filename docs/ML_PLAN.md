@@ -15,7 +15,7 @@ The goal is a self-owned loop: traces → versioned datasets → benchmarks of c
 | Evidence-linked trace schema | `src/traceedge/grounding/model.py` | The unit of every dataset row |
 | Loaders for published runs | `src/traceedge/grounding/datasets.py` | τ-bench, τ²-bench, AgentDojo already normalised |
 | Environment-derived labels | benchmark result files | Labels come from the world, not from model self-report |
-| 28,565 real runs, 5,380 replayed | `benchmark/results/real_runs.json` | The real-data core of the corpus |
+| 29,477 real runs, 5,380 replayed | `benchmark/results/real_runs.json` | The real-data core of the corpus |
 | Outcome contracts | `benchmark/tau2_contracts.py`, `benchmark/agentdojo_contracts.py` | Field-level failure labels |
 | Guard replay | `benchmark/results/guard_replay.json` | Prevention labels (block / confirm / allow) |
 | Local model runner | `benchmark/local_models.py` | Ollama baselines, no API cost |
