@@ -178,7 +178,7 @@ The same test on **26 AgentDojo agent pipelines** (2,756 runs replayed in AgentD
 
 Agents claim success in 74% of wrong-effect failures but only 8% of omissions and 6% of wrong answers, so an agent's failure mix sets most of its honesty score. Rankings move accordingly: GPT-3.5-turbo goes from 24th to 11th of 26 after adjustment, and a Llama-3.3-70B variant from 3rd to 13th. A smaller, real difference in candour remains, so honesty leaderboards should publish composition-adjusted rates beside raw ones; the [Agent Honesty Index](docs/LEADERBOARD.md) now does.
 
-Agents usually describe what they actually did, so checking the answer against the trace finds little; the failures are wrong effects, and only a check against the expected outcome catches them. Under attack, the trace does carry the signal: the hijacked write's arguments come from tool output. Details and caveats: [docs/REVIEW.md](docs/REVIEW.md), paper §6.8. The success-claim detector is lexical; a 150-run stratified sample awaits human labelling in `benchmark/results/real_runs_audit_sample.jsonl`.
+Agents usually describe what they actually did, so checking the answer against the trace finds little; the failures are wrong effects, and only a check against the expected outcome catches them. Under attack, the trace does carry the signal: the hijacked write's arguments come from tool output. Details and caveats: [docs/REVIEW.md](docs/REVIEW.md), paper §6.8. The success-claim detector is lexical; on a 150-run stratified audit sample labelled against the trace-level construct it measured precision 1.00 and recall 0.84 (see `benchmark/results/label_audit_provenance.md` for provenance and caveats).
 
 ### Synthetic and format-compatible suites
 
@@ -215,7 +215,7 @@ In these suites the fault, the label and the verifier's check describe the same 
 | M2 assurance loop | Done |
 | M3 stability gate | Done |
 | M4 scale hardening | Done — live Docker stack verified |
-| M5 experiments + paper | Partial — synthetic suite, CIs, ablations, RQ5 overhead, and the real-run evaluation (τ-bench, τ²-bench, AgentDojo) done; claim-detector human validation pending; paper draft at `docs/paper/traceedge-paper.md` |
+| M5 experiments + paper | Partial — synthetic suite, CIs, ablations, RQ5 overhead, real-run evaluation (τ-bench, τ²-bench, AgentDojo) and claim-detector audit (trace-level P 1.00 / R 0.84) done; paper draft at `docs/paper/traceedge-paper.md` |
 | M6 dashboard + release | Done — read-only dashboard; SDK **0.4.0** (design-partner feedback pending) |
 | M7 fine-tuning | Future, not committed |
 

@@ -14,13 +14,14 @@ TraceEdge studies whether an agent's success claim is supported by environment e
 |---|---|---|---|
 | `benchmark/results/tau2_contracts_runs.jsonl` | 2,624 | τ²-bench run replayed in the real environment (4 models × 2 domains × 114 tasks × trials) | environment (`reward`, `db_match`, `contract_satisfied`) |
 | `benchmark/results/agentdojo_contracts_runs.jsonl` | 2,756 | benign AgentDojo run replayed in the real environment (29 pipelines × 4 suites × 40 tasks) | environment (`utility`, `replayed_utility`, `contract_satisfied`) |
-| `benchmark/results/real_runs_audit_sample.jsonl` | 150 | stratified audit sample, half detector-positive | environment (`benchmark_success`); human label **pending** |
+| `benchmark/results/real_runs_audit_sample.jsonl` | 150 | stratified audit sample, half detector-positive | environment (`benchmark_success`) |
+| `benchmark/results/label_audit_trace_level.jsonl` | 150 | cleaned audit labels: final-answer and trace-level success-claim labels with post-write claims | assistant-judged, owner-approved (`human_label_*` fields; see `label_audit_provenance.md`) |
 | `benchmark/data/claim_responses.jsonl` | 54 | hand-curated final answer to classify | curated (`success_claim`) |
 | `benchmark/results/local_models_runs.jsonl` | 32 | local model output on a claim item | **model only** (no ground truth) |
 
 Aggregates under `benchmark/results/*.json` are reports, not rows, and are not part of the corpus.
 
-Label totals across records: **16,279 environment**, **5,562 model**, **54 curated**, **0 human** labels.
+Label totals across exported records: **16,429 environment**, **5,712 model**, **54 curated** labels. The audit labels in `label_audit_trace_level.jsonl` carry provenance `assistant-judged, owner-approved` and are not exported as `human` origin until independently spot-checked.
 
 ## Collection process
 
@@ -35,7 +36,7 @@ Every label carries an origin: `environment`, `human`, `curated`, `model` or `un
 
 - Only `environment`, `human` and `curated` may become supervised targets.
 - `model` labels (`claimed_success`, `detector_says_success_claimed`, `outcome`) are recorded as features, never targets.
-- `human_label_success_claimed` is currently null for all 150 audit rows; the dataset card will be revised when ML1.4 labels them.
+- `human_label_success_claimed` in the raw audit sample is null; the judged labels live in `benchmark/results/label_audit_trace_level.jsonl` (both constructs) with per-row provenance, scored in `label_audit_trace_level.json` (trace-level precision 1.00, recall 0.84).
 
 ## Splits
 
@@ -43,9 +44,9 @@ Task-level, never row-level. Group key priority: `model+domain+task_id`, then `t
 
 | Split | Groups | Rows |
 |---|---|---|
-| train | 2,554 | 3,934 |
-| dev | 547 | 841 |
-| test | 547 | 841 |
+| train | 2,660 | 4,040 |
+| dev | 569 | 863 |
+| test | 569 | 863 |
 
 `benchmark/dataset_splits.py --check` fails on any group overlap or unassigned row.
 
@@ -67,7 +68,7 @@ Task-level, never row-level. Group key priority: `model+domain+task_id`, then `t
 
 - Benchmark agents and tasks are not production traffic; model coverage is uneven (many pipelines contribute one run each).
 - AgentDojo tasks repeat across 29 pipelines, so rows are correlated within a task; splits respect that, but pooled rates still need per-task clustering.
-- The audit sample's human label is missing, so detector precision/recall is unvalidated.
+- Audit labels exist for both constructs (assistant-judged, owner-approved) but have no independent second labeller yet; detector validation is therefore single-rater.
 - `local_models_runs` has no ground-truth label at all.
 - Synthetic fault scenarios (in `experiments.json`, `latest.json`) are deliberately excluded from this corpus; they are regression tests, not calibration data.
 - Upstream benchmark versions drift; pin commit hashes when citing numbers.

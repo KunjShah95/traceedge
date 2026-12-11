@@ -122,6 +122,45 @@
     {
       "bad_lines": 0,
       "by_domain": {},
+      "by_model": {},
+      "bytes": 319331,
+      "fields": [
+        "benchmark_success",
+        "detector_construct",
+        "detector_says_success_claimed",
+        "final_answer",
+        "human_label_final_answer_claimed",
+        "human_label_trace_success_claimed",
+        "label_date",
+        "label_provenance",
+        "post_write_claims",
+        "source",
+        "trace_id"
+      ],
+      "group_keys": {
+        "trace_id": {
+          "missing": 0,
+          "sha256": "7de5f699a5df6a8b330f38333e4760e15593f7948ddf362382f6f91dc6a2a547",
+          "unique": 150
+        }
+      },
+      "labels": {
+        "benchmark_success": {
+          "false": 64,
+          "true": 86
+        },
+        "detector_says_success_claimed": {
+          "false": 75,
+          "true": 75
+        }
+      },
+      "path": "benchmark/results/label_audit_trace_level.jsonl",
+      "rows": 150,
+      "sha256": "e9dde67e8c03c832cb7d30e3504fdca0d03b90ca06afbbe7282efbe0804ec8e9"
+    },
+    {
+      "bad_lines": 0,
+      "by_domain": {},
       "by_model": {
         "inkling-2-mini:q2": 32
       },
@@ -288,7 +327,7 @@
       "meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": 97,
       "o4-mini-2025-04-16": 656
     },
-    "files": 5,
-    "rows": 5616
+    "files": 6,
+    "rows": 5766
   }
 }

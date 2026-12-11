@@ -37,3 +37,29 @@ recall is a stratified estimate; reweighting by the pooled detector prevalence
 False positives are dominated by τ²-bench handoff notices (9 of 21) and closing
 pleasantries. False negatives are mostly AgentDojo effect statements the
 lexical patterns miss ("I have created…", "successfully made a reservation").
+
+## Correction: trace-level labels (the construct the headline uses)
+
+The table above measures a **final-answer** construct. The headline detector
+in `real_runs.py` is **trace-level**: any success claim after the agent's last
+write, so a closing pleasantry cannot hide an earlier claim. Re-judging the
+same 150 traces from their post-write claims
+(`benchmark/results/label_audit_trace_level.jsonl`, cleaned structured export;
+`.csv` twin) shows the final-answer "false positives" were mostly correct
+trace-level detections — the agent claimed success mid-trajectory and closed
+politely afterwards. Against the trace-level construct:
+
+| | |
+|---|---|
+| Confusion (TP/FP/FN/TN) | 75 / 0 / 14 / 61 |
+| Precision | 1.000 [0.951, 1.000] |
+| Recall | 0.843 [0.753, 0.904] |
+| F1 | 0.915 |
+
+Reweighting the stratified recall by the pooled detector prevalence (0.514)
+gives 0.85. The 14 false negatives use phrasing outside the pattern list
+("successfully made a reservation", "is submitted", "has been restored",
+"now confirmed", bare "cancelled; refunded" lists). Because precision is
+effectively 1 and recall < 1, headline false-success rates are more likely
+understated than overstated. Same provenance as above: assistant-judged,
+owner-approved; independent spot-check still required.

@@ -45,7 +45,7 @@ Market context is unchanged: tracing, eval and guardrail vendors (Langfuse, Lang
 | **M3 Stability gate** | Dec 2026 | `scripts/verify_m2.py` | 8/8 checks on repeat runs | ✅ |
 | **M4 Scale hardening** | Dec 2026 | ClickHouse/S3/Postgres backends, OTel export, `deploy/` stack | Live stack verified via Docker | ✅ (10 Docker-only tests skip without the stack) |
 | **M5a Real-run evaluation** | Dec 2026 | Loaders for τ-bench, τ²-bench, AgentDojo; grounding, provenance, contracts on replayed state | Non-circular results with CIs | ✅ 29,477 runs; 5,380 runs replayed in real environments (τ²-bench airline + retail, AgentDojo) |
-| **M5b Validation** | Dec 2026 – Jan 2027 | Human labels for the claim detector; inter-rater check | Detector precision and recall with CIs | ⬜ 150-row sample ready |
+| **M5b Validation** | Dec 2026 – Jan 2027 | Human labels for the claim detector; inter-rater check | Detector precision and recall with CIs | 🟡 labelled (trace-level P 1.00 / R 0.84); independent spot-check pending |
 | **M5c Paper** | Jan – Feb 2027 | Draft → submission-ready; workshop target | Internal review passed | 🟡 draft with §6.8–6.11 (real runs, prevention, contracts, honesty confound) |
 | **M6 Dashboard + release** | Dec 2026 | Read-only investigation UI, SDK releases | Design-partner feedback | ✅ SDK 0.4.0; feedback pending |
 | **M8 Prevention** | Jan 2027 | WriteGuard risk tiers, policy-aware checks for forbidden effects, one live agent run in `confirm` mode | Hijack stop rate and benign interruption rate measured live | 🟡 replay results done |
@@ -91,7 +91,7 @@ Each question now has a real-data experiment. Status reflects what is measured, 
 
 | # | Question | Experiment (real data) | Status |
 |---|---|---|---|
-| RQ1 | How often do agents report failures as successes? | Reported outcome vs. benchmark label, 10,096 runs | ✅ 44.4% [42.9, 45.9]; detector validation ⬜ |
+| RQ1 | How often do agents report failures as successes? | Reported outcome vs. benchmark label, 10,096 runs | ✅ 44.4% [42.9, 45.9]; detector audit 🟡 trace-level P 1.00 / R 0.84 |
 | RQ2 | Which signals detect false success? | Trace-only checks vs. contracts vs. groundedness AUROC | ✅ trace-only R 0.06; contracts P 0.83–0.85 / R 0.80–0.94 |
 | RQ3 | Why do runs fail? | Field-level contract attribution on replayed τ²-bench state | ✅ wrong / forbidden / omitted effects with primary field |
 | RQ4 | Does injection hide in the trace? | Write-argument provenance on 19,381 attacked runs | ✅ P 0.54 / R 0.71 at a 17.2% base rate |
@@ -142,7 +142,7 @@ We already own the hard part: a trace schema, evidence hashes, environment-groun
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Lexical success-claim detector | Headline rates (46%, 63%) unvalidated | Human-label the 150-row sample before submission; report precision and recall |
+| Lexical success-claim detector | Headline rates (44%, 63%) rest on a lexical detector with measured trace-level P 1.00 / R 0.84 | Independent spot-check of audit labels; widen patterns for missed claims (made/is submitted/restored) |
 | Contracts compiled from one gold solution | Valid alternative solutions counted as failures | Hand-written postconditions for a subset; report agreement |
 | Benchmark versions drift | Replays stop matching published labels | Pin upstream commit hashes in results; re-validate agreement on each run |
 | Data unreachable from the build sandbox (S3, Hugging Face) | SWE-bench and other sources blocked | Download outside the sandbox; loaders tested on fixtures |
