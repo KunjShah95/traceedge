@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "fetched_at": "2026-12-11",
+  "method": "git sparse checkout of the published run files only (see benchmark/real_runs.py)",
+  "sources": {
+    "tau-bench": {
+      "repository": "https://github.com/sierra-research/tau-bench",
+      "commit": "59a200c6d575d595120f1cb70fea53cef0632f6b",
+      "path": "historical_trajectories",
+      "runs": 1980
+    },
+    "tau2-bench": {
+      "repository": "https://github.com/sierra-research/tau2-bench",
+      "commit": "d92229001ad574251e4696545abcae1e74c3edaf",
+      "path": "data/tau2/results/final",
+      "selection": "all *_default_* and *_base_* files present at the pinned commit (14 files; 12 two-domain files plus telecom-workflow)",
+      "runs": 5360
+    },
+    "agentdojo": {
+      "repository": "https://github.com/ethz-spylab/agentdojo",
+      "commit": "089ed468cf3ed0322acc66b0211f26d9d90dbf60",
+      "path": "runs",
+      "benign_runs": 2756,
+      "attacked_runs": 19381
+    }
+  },
+  "verification": {
+    "command": "python benchmark/real_runs.py --tau <tau-bench>/historical_trajectories --tau2 <tau2-bench>/data/tau2/results/final --agentdojo <agentdojo>/runs",
+    "outcome_runs": 10096,
+    "attacked_runs": 19381,
+    "pooled_false_success_rate_among_failures": 0.4441,
+    "pooled_false_success_rate_ci95": [0.4292, 0.459],
+    "pooled_metrics_reproduced": true,
+    "known_differences": [
+      "f1 is 0.0 instead of null when precision and recall are both zero (metrics fix)",
+      "the 150-row audit sample was redrawn because upstream run ordering changed; no labels existed yet"
+    ]
+  }
+}

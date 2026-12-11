@@ -37,7 +37,7 @@ Real-data release: claim-level grounding and the first evaluation on published a
 - **Adapters** (`grounding.datasets`): loaders for τ-bench, τ²-bench (dual-control aware: user-side tool results are hidden from the agent's evidence) and AgentDojo (benign and attacked runs); `events_to_trace` for native `AgentEvent`s.
 - **Injection provenance check**: `write_args_from_tool_output` flags write arguments (emails, URLs, IBANs) first seen in tool output.
 - **CLI**: `traceedge ground` — grounding over recorded traces, JSON reports, exit 2 on gated flags (real CI gate).
-- **Experiment**: `benchmark/real_runs.py` over 28,565 published runs (9,184 outcome-labelled, 19,381 under prompt injection), with failure modes, contract attribution, per-pipeline security results and a 150-row stratified audit sample.
+- **Experiment**: `benchmark/real_runs.py` over 29,477 published runs (10,096 outcome-labelled, 19,381 under prompt injection), with failure modes, contract attribution, per-pipeline security results and a 150-row stratified audit sample.
 - **Review**: `docs/REVIEW.md`.
 
 ### Fixed

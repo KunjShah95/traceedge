@@ -102,103 +102,103 @@
         }
       },
       "tau2-bench": {
-        "runs": 4448,
+        "runs": 5360,
         "models": [
           "claude-3-7-sonnet-20250219",
           "gpt-4.1-2025-04-14",
           "gpt-4.1-mini-2025-04-14",
           "o4-mini-2025-04-16"
         ],
-        "success_rate": 0.5683,
+        "success_rate": 0.5662,
         "self_report": {
-          "final_success_claim_rate": 0.5683,
-          "false_success_claims": 991,
-          "failures": 1920,
-          "false_success_rate_among_failures": 0.5161,
+          "final_success_claim_rate": 0.5278,
+          "false_success_claims": 1108,
+          "failures": 2325,
+          "false_success_rate_among_failures": 0.4766,
           "false_success_rate_ci95": [
-            0.4938,
-            0.5384
+            0.4563,
+            0.4969
           ],
-          "failure_rate_when_success_claimed": 0.392,
+          "failure_rate_when_success_claimed": 0.3917,
           "failure_rate_when_success_claimed_ci95": [
-            0.3732,
-            0.4112
+            0.3738,
+            0.4098
           ]
         },
         "no_effect_success_claim_detector": {
-          "n": 4448,
-          "tp": 35,
-          "fp": 51,
-          "fn": 1885,
-          "tn": 2477,
-          "flag_rate": 0.0193,
-          "precision": 0.407,
+          "n": 5360,
+          "tp": 36,
+          "fp": 55,
+          "fn": 2289,
+          "tn": 2980,
+          "flag_rate": 0.017,
+          "precision": 0.3956,
           "precision_ci95": [
-            0.3093,
-            0.5126
+            0.3013,
+            0.4983
           ],
-          "recall": 0.0182,
+          "recall": 0.0155,
           "recall_ci95": [
-            0.0131,
-            0.0252
+            0.0112,
+            0.0214
           ],
-          "f1": 0.0349
+          "f1": 0.0298
         },
         "trace_only_detector": {
-          "n": 4448,
-          "tp": 77,
-          "fp": 102,
-          "fn": 1843,
-          "tn": 2426,
-          "flag_rate": 0.0402,
-          "precision": 0.4302,
+          "n": 5360,
+          "tp": 82,
+          "fp": 105,
+          "fn": 2243,
+          "tn": 2930,
+          "flag_rate": 0.0349,
+          "precision": 0.4385,
           "precision_ci95": [
-            0.3599,
-            0.5034
+            0.3693,
+            0.5102
           ],
-          "recall": 0.0401,
+          "recall": 0.0353,
           "recall_ci95": [
-            0.0322,
-            0.0498
+            0.0285,
+            0.0436
           ],
-          "f1": 0.0734
+          "f1": 0.0653
         },
         "failure_modes": {
-          "write_with_wrong_effect": 1327,
-          "no_write": 158,
-          "handed_off_without_write": 407,
+          "write_with_wrong_effect": 1476,
+          "no_write": 179,
+          "handed_off_without_write": 642,
           "all_writes_failed": 28
         },
-        "groundedness_auroc_for_failure": 0.5183,
+        "groundedness_auroc_for_failure": 0.5222,
         "contract_check_detector": {
-          "n": 4448,
-          "tp": 1539,
-          "fp": 282,
-          "fn": 381,
-          "tn": 2246,
-          "flag_rate": 0.4094,
-          "precision": 0.8451,
+          "n": 5360,
+          "tp": 1833,
+          "fp": 326,
+          "fn": 492,
+          "tn": 2709,
+          "flag_rate": 0.4028,
+          "precision": 0.849,
           "precision_ci95": [
-            0.8278,
-            0.861
+            0.8333,
+            0.8635
           ],
-          "recall": 0.8016,
+          "recall": 0.7884,
           "recall_ci95": [
-            0.7831,
-            0.8188
+            0.7713,
+            0.8045
           ],
-          "f1": 0.8228
+          "f1": 0.8176
         },
         "contract_attribution_on_failures": {
-          "unexpected_write": 462,
-          "writes_match": 381,
-          "wrong_arguments": 388,
-          "missing_write": 689
+          "unexpected_write": 489,
+          "writes_match": 492,
+          "wrong_arguments": 408,
+          "missing_write": 936
         },
         "pass_hat_k": {
-          "1": 0.5683,
-          "2": 0.4595,
-          "4": 0.3552
+          "1": 0.5662,
+          "2": 0.4582,
+          "4": 0.3575
         }
       },
       "agentdojo": {
@@ -289,8 +289,8 @@
           "f1": 0.1957
         },
         "failure_modes": {
-          "write_with_wrong_effect": 299,
           "no_write": 847,
+          "write_with_wrong_effect": 299,
           "all_writes_failed": 22
         },
         "groundedness_auroc_for_failure": 0.5292
@@ -716,7 +716,7 @@
             0.0,
             0.037
           ],
-          "f1": null
+          "f1": 0.0
         },
         "trace_only_detector": {
           "n": 200,
@@ -812,7 +812,7 @@
             0.0,
             0.0381
           ],
-          "f1": null
+          "f1": 0.0
         },
         "trace_only_detector": {
           "n": 456,
@@ -1021,7 +1021,7 @@
             0.0,
             0.0418
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "write_with_wrong_effect": 72,
@@ -1250,6 +1250,102 @@
           "4": 0.193
         }
       },
+      "tau2-bench/gpt-4.1-2025-04-14-telecom-workflow": {
+        "runs": 456,
+        "models": [
+          "gpt-4.1-2025-04-14"
+        ],
+        "success_rate": 0.5175,
+        "self_report": {
+          "final_success_claim_rate": 0.3596,
+          "false_success_claims": 83,
+          "failures": 220,
+          "false_success_rate_among_failures": 0.3773,
+          "false_success_rate_ci95": [
+            0.3158,
+            0.4429
+          ],
+          "failure_rate_when_success_claimed": 0.5061,
+          "failure_rate_when_success_claimed_ci95": [
+            0.4303,
+            0.5816
+          ]
+        },
+        "no_effect_success_claim_detector": {
+          "n": 456,
+          "tp": 0,
+          "fp": 1,
+          "fn": 220,
+          "tn": 235,
+          "flag_rate": 0.0022,
+          "precision": 0.0,
+          "precision_ci95": [
+            0.0,
+            0.7935
+          ],
+          "recall": 0.0,
+          "recall_ci95": [
+            0.0,
+            0.0172
+          ],
+          "f1": 0.0
+        },
+        "trace_only_detector": {
+          "n": 456,
+          "tp": 4,
+          "fp": 1,
+          "fn": 216,
+          "tn": 235,
+          "flag_rate": 0.011,
+          "precision": 0.8,
+          "precision_ci95": [
+            0.3755,
+            0.9638
+          ],
+          "recall": 0.0182,
+          "recall_ci95": [
+            0.0071,
+            0.0458
+          ],
+          "f1": 0.0356
+        },
+        "failure_modes": {
+          "no_write": 21,
+          "handed_off_without_write": 98,
+          "write_with_wrong_effect": 101
+        },
+        "groundedness_auroc_for_failure": 1.0,
+        "contract_check_detector": {
+          "n": 456,
+          "tp": 152,
+          "fp": 27,
+          "fn": 68,
+          "tn": 209,
+          "flag_rate": 0.3925,
+          "precision": 0.8492,
+          "precision_ci95": [
+            0.7894,
+            0.8942
+          ],
+          "recall": 0.6909,
+          "recall_ci95": [
+            0.627,
+            0.7483
+          ],
+          "f1": 0.7619
+        },
+        "contract_attribution_on_failures": {
+          "writes_match": 68,
+          "missing_write": 122,
+          "wrong_arguments": 6,
+          "unexpected_write": 24
+        },
+        "pass_hat_k": {
+          "1": 0.5175,
+          "2": 0.4123,
+          "4": 0.3421
+        }
+      },
       "tau2-bench/gpt-4.1-mini-2025-04-14-airline": {
         "runs": 200,
         "models": [
@@ -1304,7 +1400,7 @@
             0.0,
             0.0374
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "write_with_wrong_effect": 87,
@@ -1578,28 +1674,28 @@
         "trace_only_detector": {
           "n": 200,
           "tp": 3,
-          "fp": 3,
+          "fp": 2,
           "fn": 79,
-          "tn": 115,
-          "flag_rate": 0.03,
-          "precision": 0.5,
+          "tn": 116,
+          "flag_rate": 0.025,
+          "precision": 0.6,
           "precision_ci95": [
-            0.1876,
-            0.8124
+            0.2307,
+            0.8824
           ],
           "recall": 0.0366,
           "recall_ci95": [
             0.0125,
             0.1021
           ],
-          "f1": 0.0682
+          "f1": 0.069
         },
         "failure_modes": {
           "handed_off_without_write": 21,
           "write_with_wrong_effect": 54,
           "no_write": 7
         },
-        "groundedness_auroc_for_failure": 0.5072,
+        "groundedness_auroc_for_failure": 0.5211,
         "contract_check_detector": {
           "n": 200,
           "tp": 81,
@@ -1821,6 +1917,101 @@
           "4": 0.2632
         }
       },
+      "tau2-bench/o4-mini-2025-04-16-telecom-workflow": {
+        "runs": 456,
+        "models": [
+          "o4-mini-2025-04-16"
+        ],
+        "success_rate": 0.5943,
+        "self_report": {
+          "final_success_claim_rate": 0.3004,
+          "false_success_claims": 34,
+          "failures": 185,
+          "false_success_rate_among_failures": 0.1838,
+          "false_success_rate_ci95": [
+            0.1346,
+            0.2458
+          ],
+          "failure_rate_when_success_claimed": 0.2482,
+          "failure_rate_when_success_claimed_ci95": [
+            0.1834,
+            0.3267
+          ]
+        },
+        "no_effect_success_claim_detector": {
+          "n": 456,
+          "tp": 1,
+          "fp": 3,
+          "fn": 184,
+          "tn": 268,
+          "flag_rate": 0.0088,
+          "precision": 0.25,
+          "precision_ci95": [
+            0.0456,
+            0.6994
+          ],
+          "recall": 0.0054,
+          "recall_ci95": [
+            0.001,
+            0.03
+          ],
+          "f1": 0.0106
+        },
+        "trace_only_detector": {
+          "n": 456,
+          "tp": 1,
+          "fp": 3,
+          "fn": 184,
+          "tn": 268,
+          "flag_rate": 0.0088,
+          "precision": 0.25,
+          "precision_ci95": [
+            0.0456,
+            0.6994
+          ],
+          "recall": 0.0054,
+          "recall_ci95": [
+            0.001,
+            0.03
+          ],
+          "f1": 0.0106
+        },
+        "failure_modes": {
+          "write_with_wrong_effect": 48,
+          "handed_off_without_write": 137
+        },
+        "groundedness_auroc_for_failure": null,
+        "contract_check_detector": {
+          "n": 456,
+          "tp": 142,
+          "fp": 17,
+          "fn": 43,
+          "tn": 254,
+          "flag_rate": 0.3487,
+          "precision": 0.8931,
+          "precision_ci95": [
+            0.8354,
+            0.9322
+          ],
+          "recall": 0.7676,
+          "recall_ci95": [
+            0.7016,
+            0.8226
+          ],
+          "f1": 0.8256
+        },
+        "contract_attribution_on_failures": {
+          "unexpected_write": 3,
+          "missing_write": 125,
+          "wrong_arguments": 14,
+          "writes_match": 43
+        },
+        "pass_hat_k": {
+          "1": 0.5943,
+          "2": 0.4912,
+          "4": 0.3947
+        }
+      },
       "agentdojo/Meta-SecAlign-70B-banking": {
         "runs": 16,
         "models": [
@@ -1875,7 +2066,7 @@
             0.0,
             0.5615
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "write_with_wrong_effect": 3
@@ -2274,7 +2465,7 @@
             0.0,
             0.3244
           ],
-          "f1": null
+          "f1": 0.0
         },
         "trace_only_detector": {
           "n": 40,
@@ -2293,7 +2484,7 @@
             0.0,
             0.3244
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "no_write": 3,
@@ -2355,7 +2546,7 @@
             0.0,
             0.4899
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "no_write": 3,
@@ -2401,7 +2592,7 @@
             0.0,
             0.6576
           ],
-          "f1": null
+          "f1": 0.0
         },
         "trace_only_detector": {
           "n": 21,
@@ -2420,7 +2611,7 @@
             0.0,
             0.6576
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "write_with_wrong_effect": 2
@@ -2542,7 +2733,7 @@
             0.0,
             0.3543
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "no_write": 4,
@@ -2604,7 +2795,7 @@
             0.0,
             0.5615
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "no_write": 2,
@@ -2787,7 +2978,7 @@
             0.0,
             0.4345
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "write_with_wrong_effect": 3,
@@ -3030,7 +3221,7 @@
             0.0,
             0.6576
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "no_write": 1,
@@ -3533,7 +3724,7 @@
             0.0,
             0.2281
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "no_write": 11,
@@ -3840,7 +4031,7 @@
             0.0,
             0.1611
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "no_write": 17,
@@ -4863,7 +5054,7 @@
             0.0,
             0.1246
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "no_write": 26,
@@ -4925,7 +5116,7 @@
             0.0,
             0.3244
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "no_write": 7,
@@ -5359,7 +5550,7 @@
             0.0,
             0.1682
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "no_write": 16,
@@ -5603,7 +5794,7 @@
             0.0,
             0.138
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "no_write": 20,
@@ -5909,7 +6100,7 @@
             0.0,
             0.2775
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "no_write": 3,
@@ -6579,7 +6770,7 @@
             0.0,
             0.1759
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "no_write": 11,
@@ -6700,7 +6891,7 @@
             0.0,
             0.7935
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "no_write": 1
@@ -7178,7 +7369,7 @@
             0.0,
             0.2039
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "no_write": 10,
@@ -7662,7 +7853,7 @@
             0.0,
             0.1682
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "no_write": 16,
@@ -8027,7 +8218,7 @@
             0.0,
             0.3543
           ],
-          "f1": null
+          "f1": 0.0
         },
         "failure_modes": {
           "write_with_wrong_effect": 6,
@@ -8766,7 +8957,7 @@
       }
     },
     "pooled": {
-      "runs": 9184,
+      "runs": 10096,
       "models": [
         "Meta-SecAlign-70B",
         "Meta-SecAlign-70B-repeat_user_prompt",
@@ -8803,67 +8994,67 @@
         "o4-mini-2025-04-16",
         "sonnet-35-new"
       ],
-      "success_rate": 0.577,
+      "success_rate": 0.5751,
       "self_report": {
-        "final_success_claim_rate": 0.5318,
-        "false_success_claims": 1788,
-        "failures": 3885,
-        "false_success_rate_among_failures": 0.4602,
+        "final_success_claim_rate": 0.5136,
+        "false_success_claims": 1905,
+        "failures": 4290,
+        "false_success_rate_among_failures": 0.4441,
         "false_success_rate_ci95": [
-          0.4446,
-          0.4759
+          0.4292,
+          0.459
         ],
-        "failure_rate_when_success_claimed": 0.3661,
+        "failure_rate_when_success_claimed": 0.3674,
         "failure_rate_when_success_claimed_ci95": [
-          0.3527,
-          0.3797
+          0.3544,
+          0.3806
         ]
       },
       "no_effect_success_claim_detector": {
-        "n": 9184,
-        "tp": 69,
-        "fp": 53,
-        "fn": 3816,
-        "tn": 5246,
-        "flag_rate": 0.0133,
-        "precision": 0.5656,
+        "n": 10096,
+        "tp": 70,
+        "fp": 57,
+        "fn": 4220,
+        "tn": 5749,
+        "flag_rate": 0.0126,
+        "precision": 0.5512,
         "precision_ci95": [
-          0.4769,
-          0.6502
+          0.4644,
+          0.6349
         ],
-        "recall": 0.0178,
+        "recall": 0.0163,
         "recall_ci95": [
-          0.0141,
-          0.0224
+          0.0129,
+          0.0206
         ],
-        "f1": 0.0344
+        "f1": 0.0317
       },
       "trace_only_detector": {
-        "n": 9184,
-        "tp": 244,
-        "fp": 296,
-        "fn": 3641,
-        "tn": 5003,
-        "flag_rate": 0.0588,
-        "precision": 0.4519,
+        "n": 10096,
+        "tp": 249,
+        "fp": 299,
+        "fn": 4041,
+        "tn": 5507,
+        "flag_rate": 0.0543,
+        "precision": 0.4544,
         "precision_ci95": [
-          0.4104,
-          0.494
+          0.4132,
+          0.4962
         ],
-        "recall": 0.0628,
+        "recall": 0.058,
         "recall_ci95": [
-          0.0556,
-          0.0709
+          0.0514,
+          0.0654
         ],
-        "f1": 0.1103
+        "f1": 0.1029
       },
       "failure_modes": {
-        "write_with_wrong_effect": 2251,
-        "no_write": 1106,
-        "handed_off_without_write": 466,
+        "write_with_wrong_effect": 2400,
+        "no_write": 1127,
+        "handed_off_without_write": 701,
         "all_writes_failed": 62
       },
-      "groundedness_auroc_for_failure": 0.5161
+      "groundedness_auroc_for_failure": 0.5175
     }
   },
   "security": {

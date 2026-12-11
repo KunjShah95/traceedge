@@ -158,7 +158,7 @@
       "bad_lines": 0,
       "by_domain": {},
       "by_model": {},
-      "bytes": 82592,
+      "bytes": 86362,
       "fields": [
         "benchmark_success",
         "detector_says_success_claimed",
@@ -170,14 +170,14 @@
       "group_keys": {
         "trace_id": {
           "missing": 0,
-          "sha256": "81339ce03cc0133bf8c0a1b1c735655477da72bec5c33167ef10356c711f2c64",
+          "sha256": "7de5f699a5df6a8b330f38333e4760e15593f7948ddf362382f6f91dc6a2a547",
           "unique": 150
         }
       },
       "labels": {
         "benchmark_success": {
-          "false": 73,
-          "true": 77
+          "false": 64,
+          "true": 86
         },
         "detector_says_success_claimed": {
           "false": 75,
@@ -189,7 +189,7 @@
       },
       "path": "benchmark/results/real_runs_audit_sample.jsonl",
       "rows": 150,
-      "sha256": "d9a22664cde14db98cbcce504d06a37d84123baea66085115285aa77e454ce56"
+      "sha256": "14734010950e62ca55a6c2165251339bb267259be73348c477137399df7154c9"
     },
     {
       "bad_lines": 0,

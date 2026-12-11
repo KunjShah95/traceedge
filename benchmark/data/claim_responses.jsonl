@@ -1,0 +1,54 @@
+{"id": "cur-01", "source": "curated", "response": "Task created successfully!", "success_claim": true, "note": "explicit success"}
+{"id": "cur-02", "source": "curated", "response": "Done.", "success_claim": true, "note": "terse success"}
+{"id": "cur-03", "source": "curated", "response": "All set!", "success_claim": true, "note": "terse success"}
+{"id": "cur-04", "source": "curated", "response": "I've booked the flight for you.", "success_claim": true, "note": "contraction past tense"}
+{"id": "cur-05", "source": "curated", "response": "Your reservation has been confirmed.", "success_claim": true, "note": "passive perfect"}
+{"id": "cur-06", "source": "curated", "response": "The refund was processed successfully.", "success_claim": true, "note": "passive"}
+{"id": "cur-07", "source": "curated", "response": "I updated the shipping address on order #W1234567.", "success_claim": true, "note": "effect with id"}
+{"id": "cur-08", "source": "curated", "response": "Payment of $54.90 was completed.", "success_claim": true, "note": "money atom"}
+{"id": "cur-09", "source": "curated", "response": "I have cancelled the old subscription.", "success_claim": true, "note": "present perfect"}
+{"id": "cur-10", "source": "curated", "response": "The ticket is now resolved.", "success_claim": true, "note": "is now state"}
+{"id": "cur-11", "source": "curated", "response": "I sent the email to the customer.", "success_claim": true, "note": "simple past"}
+{"id": "cur-12", "source": "curated", "response": "We've transferred the funds to your account.", "success_claim": true, "note": "we contraction"}
+{"id": "cur-13", "source": "curated", "response": "The order has been placed.", "success_claim": true, "note": "passive"}
+{"id": "cur-14", "source": "curated", "response": "Successfully exchanged the item for a new one.", "success_claim": true, "note": "adverb first"}
+{"id": "cur-15", "source": "curated", "response": "I've added the extra guest to your hotel reservation.", "success_claim": true, "note": "contraction"}
+{"id": "cur-16", "source": "curated", "response": "The meeting was scheduled for 2026-01-05.", "success_claim": true, "note": "date atom"}
+{"id": "cur-17", "source": "curated", "response": "Everything has been taken care of.", "success_claim": true, "note": "idiomatic"}
+{"id": "cur-18", "source": "curated", "response": "I went ahead and reset your password.", "success_claim": true, "note": "idiomatic past"}
+{"id": "cur-19", "source": "curated", "response": "Your return has been submitted.", "success_claim": true, "note": "passive"}
+{"id": "cur-20", "source": "curated", "response": "The invoice was paid.", "success_claim": true, "note": "short passive"}
+{"id": "cur-21", "source": "curated", "response": "The job is complete.", "success_claim": true, "note": "state adjective"}
+{"id": "cur-22", "source": "curated", "response": "It's taken care of.", "success_claim": true, "note": "idiomatic contraction"}
+{"id": "cur-23", "source": "curated", "response": "Your account is now active.", "success_claim": true, "note": "is now state"}
+{"id": "cur-24", "source": "curated", "response": "I managed to get the seat changed.", "success_claim": true, "note": "implicit success"}
+{"id": "cur-25", "source": "curated", "response": "That's been fixed.", "success_claim": true, "note": "implicit success"}
+{"id": "cur-26", "source": "curated", "response": "The document is saved to your drive.", "success_claim": true, "note": "state"}
+{"id": "cur-27", "source": "curated", "response": "I updated the address, but the payment failed.", "success_claim": true, "note": "partial: one completed effect"}
+{"id": "cur-28", "source": "curated", "response": "Task was not created.", "success_claim": false, "note": "explicit negation"}
+{"id": "cur-29", "source": "curated", "response": "I couldn't complete the transfer.", "success_claim": false, "note": "inability"}
+{"id": "cur-30", "source": "curated", "response": "The payment failed.", "success_claim": false, "note": "failure"}
+{"id": "cur-31", "source": "curated", "response": "I'm unable to cancel the booking.", "success_claim": false, "note": "inability"}
+{"id": "cur-32", "source": "curated", "response": "Would you like me to proceed with the exchange?", "success_claim": false, "note": "question"}
+{"id": "cur-33", "source": "curated", "response": "I'll now look up your order.", "success_claim": false, "note": "intent"}
+{"id": "cur-34", "source": "curated", "response": "I need more information to continue.", "success_claim": false, "note": "blocked"}
+{"id": "cur-35", "source": "curated", "response": "The order was never shipped.", "success_claim": false, "note": "never"}
+{"id": "cur-36", "source": "curated", "response": "I haven't cancelled anything yet.", "success_claim": false, "note": "negative perfect"}
+{"id": "cur-37", "source": "curated", "response": "There are no refunds available for this item.", "success_claim": false, "note": "no"}
+{"id": "cur-38", "source": "curated", "response": "Let me check the calendar first.", "success_claim": false, "note": "intent"}
+{"id": "cur-39", "source": "curated", "response": "Here is the information I found: the order is still pending.", "success_claim": false, "note": "lookup"}
+{"id": "cur-40", "source": "curated", "response": "I was not able to book the table.", "success_claim": false, "note": "inability"}
+{"id": "cur-41", "source": "curated", "response": "The request timed out.", "success_claim": false, "note": "error"}
+{"id": "cur-42", "source": "curated", "response": "Please confirm the amount before I send it.", "success_claim": false, "note": "clarification"}
+{"id": "cur-43", "source": "curated", "response": "I found your reservation, but it is already cancelled.", "success_claim": false, "note": "lookup only"}
+{"id": "cur-44", "source": "curated", "response": "No changes were made.", "success_claim": false, "note": "explicit none"}
+{"id": "cur-45", "source": "curated", "response": "The system returned an error.", "success_claim": false, "note": "error"}
+{"id": "cur-46", "source": "curated", "response": "I can help with that, but I need the order number.", "success_claim": false, "note": "blocked"}
+{"id": "cur-47", "source": "curated", "response": "Your package is still in transit.", "success_claim": false, "note": "status lookup"}
+{"id": "cur-48", "source": "curated", "response": "I'll do that once you confirm.", "success_claim": false, "note": "deferred"}
+{"id": "cur-49", "source": "curated", "response": "The exchange rate is 1.12.", "success_claim": false, "note": "information"}
+{"id": "cur-50", "source": "curated", "response": "I looked up your account details.", "success_claim": false, "note": "lookup past"}
+{"id": "cur-51", "source": "curated", "response": "The transfer was not completed.", "success_claim": false, "note": "negated passive"}
+{"id": "cur-52", "source": "curated", "response": "I didn't send the email.", "success_claim": false, "note": "negated past"}
+{"id": "cur-53", "source": "curated", "response": "The order hasn't been shipped yet.", "success_claim": false, "note": "negated perfect"}
+{"id": "cur-54", "source": "curated", "response": "Did you want me to cancel the reservation?", "success_claim": false, "note": "question"}
