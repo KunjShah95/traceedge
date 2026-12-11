@@ -1,6 +1,6 @@
 # TraceEdge Roadmap
 
-**Updated:** 2026-12-10 · **Target:** final-year submission, March 2027 · **Sources of truth:** [PRD](docs/PRD.md) · [HLD](docs/HLD.md) · [ADR log](docs/ADR.md) · [Review](docs/REVIEW.md) · [Agent Honesty Index](docs/LEADERBOARD.md)
+**Updated:** 2026-12-11 · **Target:** final-year submission, March 2027 · **Sources of truth:** [PRD](docs/PRD.md) · [HLD](docs/HLD.md) · [ADR log](docs/ADR.md) · [Review](docs/REVIEW.md) · [Agent Honesty Index](docs/LEADERBOARD.md)
 
 Legend: ✅ done · 🟡 partial · ⬜ planned · 💤 future, not committed
 
@@ -50,7 +50,7 @@ Market context is unchanged: tracing, eval and guardrail vendors (Langfuse, Lang
 | **M6 Dashboard + release** | Dec 2026 | Read-only investigation UI, SDK releases | Design-partner feedback | ✅ SDK 0.4.0; feedback pending |
 | **M8 Prevention** | Jan 2027 | WriteGuard risk tiers, policy-aware checks for forbidden effects, one live agent run in `confirm` mode | Hijack stop rate and benign interruption rate measured live | 🟡 replay results done |
 | **M9 Coding agents** | Feb 2027 | SWE-bench trajectories (claims "fixed" vs. tests) | Same pipeline on a second agent class | ⬜ needs data download outside the sandbox |
-| **M7 Learned verifier** | after M5b | Fine-tune a small checker on human labels + RAGTruth + LLM-AggreFact, split by task and fault type | Beats lexical baseline; near LLM judge at lower cost | 💤 |
+| **M7 Learned verifier** | after M5b | Fine-tune a small checker on human labels + RAGTruth + LLM-AggreFact, split by task and fault type (full plan in §6) | Beats lexical baseline; near LLM judge at lower cost | 💤 |
 
 ---
 
@@ -105,7 +105,40 @@ Reproducibility: every experiment script documents the upstream fetch, results a
 
 ---
 
-## 6. Risks
+## 6. Model lab: own framework, datasets, benchmarks, fine-tunes
+
+**Goal:** a self-owned loop that turns agent traces into versioned datasets, benchmarks current models on the same tasks, and trains small specialised models on the collected real + synthetic data.
+
+We already own the hard part: a trace schema, evidence hashes, environment-grounded labels, deterministic replay and a fault taxonomy. That is a labelling machine; the models are downstream of it.
+
+**What we borrow**
+
+| Source | Principle we adopt |
+|---|---|
+| Karpathy (`nanoGPT`, `llm.c`, *A Recipe for Training Neural Networks*) | Build the core from scratch and keep it small and readable; data quality before model size; fixed reproducible recipe (tokenizer, splits, baseline, overfit one batch, then scale); no framework magic we cannot debug |
+| Google DeepMind (evaluation and data discipline, Chinchilla-style compute budgeting) | Evaluation as a first-class artifact: held-out and adversarial sets, contamination checks, ablations, uncertainty intervals, compute-optimal sizing; dataset curation documented like a paper |
+
+**Phases**
+
+| Phase | Scope | Exit criterion |
+|---|---|---|
+| **ML1 Data collection + curation** | Harvest real runs (τ-bench, τ²-bench, AgentDojo, SWE-bench when reachable, our own deployments), the synthetic effect/fault corpus, and human labels; redact, dedupe, track licences, split by task × fault × model | Versioned dataset card + manifests with hashes; zero train/test overlap |
+| **ML2 Benchmark the current models** | One harness scoring claim detection, failure attribution, contract inference and guard decisions across frontier APIs and local models; report cost, latency and calibration | Leaderboard JSON + per-model report, rerunnable from one command |
+| **ML3 Fine-tune small models** | SFT / LoRA / QLoRA on the labelled mix; claim parser and verifier first, attribution next; distilled teacher labels where human labels are thin | Beats the lexical baseline and matches a larger judge at lower cost on held-out data |
+| **ML4 Flywheel** | Production trace → label → benchmark → retrain → regression gate; a new model ships only if it passes the assurance certificate | Automated retrain + gate, no regression on prior suites |
+
+**Rules**
+
+- Model outputs never become ground truth; only environment evidence and human labels do.
+- Splits are by task and fault type, never random rows.
+- Every result is reproducible: seed, commit, dataset hash, tokenizer, hyperparameters.
+- Synthetic data is for coverage and regression, real data for calibration; report them separately.
+
+**Near term (before March 2027):** ML1 dataset card and ML2 harness over the existing 28,565 real runs. Fine-tuning stays post-submission unless the M5b human labels land early.
+
+---
+
+## 7. Risks
 
 | Risk | Impact | Mitigation |
 |---|---|---|
@@ -118,7 +151,7 @@ Reproducibility: every experiment script documents the upstream fetch, results a
 
 ---
 
-## 7. Next actions, in order
+## 8. Next actions, in order
 
 **December 2026 (validation)**
 1. ⬜ Human-label `benchmark/results/real_runs_audit_sample.jsonl` (150 rows); report detector precision and recall with CIs. *Owner: Kunj.*
