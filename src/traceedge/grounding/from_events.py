@@ -37,7 +37,7 @@ def events_to_trace(events: Sequence[AgentEvent]) -> EvidenceLinkedTrace:
     ordered = sorted(events, key=lambda event: event.timestamp)
     trace_id = ordered[0].trace_id if ordered else "empty"
     trace = EvidenceLinkedTrace(trace_id=trace_id)
-    open_calls: list[int] = []
+    open_calls: list[tuple[str | None, int]] = []  # (call id, action index)
     llm_steps = [
         step
         for step, event in enumerate(ordered)
@@ -61,13 +61,23 @@ def events_to_trace(events: Sequence[AgentEvent]) -> EvidenceLinkedTrace:
                     arguments=arguments if isinstance(arguments, dict) else {"input": arguments},
                 )
             )
-            open_calls.append(len(trace.actions) - 1)
+            open_calls.append(
+                (
+                    str(_first(payload, ("call_id", "tool_call_id", "id")) or "") or None,
+                    len(trace.actions) - 1,
+                )
+            )
         elif event.event_type in ("tool_result", "error"):
             failed = event.event_type == "error" or event.status == "error"
             text = _text(_first(payload, ("output", "result", "content", "message")))
             name = None
-            if open_calls:
-                index = open_calls.pop()
+            call_id = str(_first(payload, ("call_id", "tool_call_id", "id")) or "") or None
+            match = next((pair for pair in open_calls if call_id and pair[0] == call_id), None)
+            if match is None and open_calls:
+                match = open_calls[-1]
+            if match is not None:
+                open_calls.remove(match)
+                index = match[1]
                 action = trace.actions[index]
                 name = action.name
                 trace.actions[index] = ToolAction(

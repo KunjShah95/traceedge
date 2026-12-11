@@ -38,8 +38,14 @@ def wilson(successes: int, total: int, z: float = Z95) -> tuple[float, float]:
     return (round(max(0.0, centre - margin), 4), round(min(1.0, centre + margin), 4))
 
 
+def _paired(left: Sequence, right: Sequence) -> None:
+    if len(left) != len(right):
+        raise ValueError(f"length mismatch: {len(left)} != {len(right)}")
+
+
 def detector_metrics(predicted: Sequence[bool], actual: Sequence[bool]) -> dict:
     """Binary detector quality; 'positive' = the run actually failed."""
+    _paired(predicted, actual)
     tp = sum(p and a for p, a in zip(predicted, actual))
     fp = sum(p and not a for p, a in zip(predicted, actual))
     fn = sum(not p and a for p, a in zip(predicted, actual))
@@ -48,9 +54,11 @@ def detector_metrics(predicted: Sequence[bool], actual: Sequence[bool]) -> dict:
     recall = tp / (tp + fn) if tp + fn else None
     f1 = (
         2 * precision * recall / (precision + recall)
-        if precision and recall
+        if precision is not None and recall is not None and precision + recall
         else None
     )
+    if precision is not None and recall is not None and not (precision + recall):
+        f1 = 0.0
     return {
         "n": len(predicted),
         "tp": tp,
@@ -67,13 +75,24 @@ def detector_metrics(predicted: Sequence[bool], actual: Sequence[bool]) -> dict:
 
 
 def auroc(scores: Sequence[float], labels: Sequence[bool]) -> float | None:
-    """Probability a random positive outscores a random negative (ties count half)."""
-    positives = [s for s, y in zip(scores, labels) if y]
-    negatives = [s for s, y in zip(scores, labels) if not y]
+    """Probability a random positive outscores a random negative (ties count half).
+
+    Rank-based (O(n log n)); the naive pairwise version is quadratic and too slow
+    for tens of thousands of runs.
+    """
+    _paired(scores, labels)
+    pairs = sorted(zip(scores, labels))
+    positives = sum(1 for _, label in pairs if label)
+    negatives = len(pairs) - positives
     if not positives or not negatives:
         return None
-    wins = 0.0
-    for p in positives:
-        for n in negatives:
-            wins += 1.0 if p > n else 0.5 if p == n else 0.0
-    return round(wins / (len(positives) * len(negatives)), 4)
+    rank_sum = 0.0
+    index = 0
+    while index < len(pairs):
+        end = index
+        while end < len(pairs) and pairs[end][0] == pairs[index][0]:
+            end += 1
+        average_rank = (index + 1 + end) / 2  # ranks are 1-based
+        rank_sum += average_rank * sum(1 for _, label in pairs[index:end] if label)
+        index = end
+    return round((rank_sum - positives * (positives + 1) / 2) / (positives * negatives), 4)

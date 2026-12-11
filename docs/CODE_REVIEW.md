@@ -36,6 +36,18 @@ The architecture is sound and unusually honest for a research framework: environ
 | 16 | Low | `ReplayEngine.counterfactual()` is a stub (`original="injected_fault"`); only `CounterfactualRunner` re-runs anything. | Open |
 | 17 | Low | No `LICENSE` file; `pyproject.toml` has no readme/license/classifiers. | Open — owner decision |
 | 18 | Low | SQLite commits once per event (fsync per event) and `LocalEvidenceStore` flushes without `fsync`. | Open — performance/durability trade-off |
+| 19 | High | `run_agent_demo` signed and verified certificates with the public constant `"dev-key"`, so every demo certificate was forgeable. | Fixed |
+| 20 | Medium | `@instrument` closed the trace before an async function ran (the wrapper was synchronous). | Fixed |
+| 21 | Medium | `events_to_trace` paired tool results in LIFO order, so parallel calls got each other's ok/error. | Fixed |
+| 22 | Medium | `detector_metrics` returned `None` for F1 when precision or recall was 0, zipped mismatched sequences silently, and `auroc` was O(n²). | Fixed |
+| 23 | Low | The AgentDojo loader assumed a string `function`; dict-shaped calls lost their name and arguments. | Fixed |
+| 24 | Medium | `TaskEnvironment.read_state()` hides `shadow`, so the `partial_write` fault is invisible to the verifier. | Open |
+| 25 | Low | `duplicate_effect` adds a second task, but a single-task contract cannot express "exactly one", so duplicates go undetected. | Open |
+| 26 | Low | The real-run loaders abort on one malformed file; there is no per-file error accounting. | Open |
+| 27 | Low | `_contract(task_id)` interpolates the task id into contract expressions without escaping; `]` or a quote breaks the grammar. | Open |
+| 28 | Low | Attribution confidences are fixed constants, not calibrated probabilities. | Open |
+| 29 | Low | `extract_claims` is deliberately conservative: a sentence mixing success and failure is not counted as a success claim. | By design |
+| 30 | Low | `run_agent_demo` does not close storage on an exception path. | Open |
 
 ## What was fixed, and how
 
@@ -47,6 +59,11 @@ The architecture is sound and unusually honest for a research framework: environ
 - **Postgres (#6):** every transaction rolls back on failure before re-raising.
 - **Contracts (#7):** `[n]` tokens now index lists and tuples, including negative indexes.
 - **Redaction (#8):** keys are redacted like values, recursion is bounded at 64 levels, and using the development key raises a `RuntimeWarning`.
+- **Certificate key (#19):** the demo uses `certificate_key`, `TRACEEDGE_CERT_KEY` or an ephemeral per-run secret instead of the public constant.
+- **Async instrumentation (#20):** `@instrument` detects coroutine functions and awaits them inside the trace.
+- **Parallel tool results (#21):** results are matched to calls by `call_id`/`tool_call_id`/`id`, falling back to the most recent open call.
+- **Metrics (#22):** F1 is `0.0` when precision and recall are both zero, mismatched sequences raise, and AUROC uses average ranks in O(n log n).
+- **AgentDojo calls (#23):** dict-shaped `function` entries keep their name and arguments.
 
 Regression tests live in `tests/test_hardening.py` and `tests/test_storage_backends.py`.
 

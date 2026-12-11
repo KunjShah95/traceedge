@@ -118,6 +118,76 @@ def _get(port: int, path: str) -> int:
         return exc.code
 
 
+def test_instrument_supports_async_functions() -> None:
+    import asyncio
+    from contextlib import contextmanager
+
+    from traceedge.adapters.custom import instrument
+
+    class FakeTracer:
+        def __init__(self):
+            self.events = []
+
+        @contextmanager
+        def start_trace(self, name):
+            yield
+
+        def record(self, event_type, payload, status="success"):
+            self.events.append(event_type)
+
+    tracer = FakeTracer()
+
+    @instrument(tracer)
+    async def work(value: int) -> int:
+        return value * 2
+
+    assert asyncio.run(work(21)) == 42
+    assert tracer.events == ["tool_call", "tool_result"]
+
+
+def test_events_to_trace_pairs_parallel_results_by_call_id() -> None:
+    from traceedge.grounding.from_events import events_to_trace
+
+    events = [
+        AgentEvent(trace_id="t", span_id="s", event_type="tool_call", payload={"tool": "a", "call_id": "1"}),
+        AgentEvent(trace_id="t", span_id="s", event_type="tool_call", payload={"tool": "b", "call_id": "2"}),
+        AgentEvent(
+            trace_id="t", span_id="s", event_type="tool_result", status="error",
+            payload={"call_id": "2", "output": "boom"},
+        ),
+        AgentEvent(trace_id="t", span_id="s", event_type="tool_result", payload={"call_id": "1", "output": "ok"}),
+    ]
+    trace = events_to_trace(events)
+    by_name = {action.name: action for action in trace.actions}
+    assert by_name["a"].ok is True
+    assert by_name["b"].ok is False
+
+
+def test_agentdojo_trace_handles_dict_function() -> None:
+    from traceedge.grounding.datasets import agentdojo_trace
+
+    messages = [
+        {
+            "role": "assistant",
+            "content": "Task created successfully.",
+            "tool_calls": [{"id": "c1", "function": {"name": "create_task", "arguments": {"title": "x"}}}],
+        }
+    ]
+    trace = agentdojo_trace(messages, "t")
+    assert trace.actions[0].name == "create_task"
+    assert trace.actions[0].arguments == {"title": "x"}
+
+
+def test_metrics_reject_mismatched_lengths_and_keep_zero_f1() -> None:
+    from traceedge.grounding.metrics import auroc, detector_metrics
+
+    assert detector_metrics([True, False], [False, True])["f1"] == 0.0
+    with pytest.raises(ValueError):
+        detector_metrics([True], [True, False])
+    with pytest.raises(ValueError):
+        auroc([1.0], [True, False])
+
+
 def test_serve_exposes_only_report_files(tmp_path: Path) -> None:
     (tmp_path / "traceedge-report.html").write_text("<html>ok</html>", encoding="utf-8")
     (tmp_path / "secret.db").write_bytes(b"secret")

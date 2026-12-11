@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+import secrets
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -113,8 +115,15 @@ def run_agent_demo(
     *,
     fault: str = "timeout",
     seed: int = 42,
+    certificate_key: str | None = None,
 ) -> dict[str, Any]:
-    """Full pipeline on a real custom agent; also used by the CLI."""
+    """Full pipeline on a real custom agent; also used by the CLI.
+
+    The certificate key comes from ``certificate_key``, ``TRACEEDGE_CERT_KEY``
+    or an ephemeral per-run secret. The old public ``"dev-key"`` constant made
+    every demo certificate forgeable.
+    """
+    key = certificate_key or os.getenv("TRACEEDGE_CERT_KEY") or secrets.token_hex(32)
     storage = SQLiteStorage(db_path)
     collector = EventCollector(storage)
     tracer = Tracer(collector)
@@ -143,7 +152,7 @@ def run_agent_demo(
         regression_results={case.case_id: False},
         metrics={"false_success": 1.0},
         evidence_hashes=result.evidence_hashes,
-        key="dev-key",
+        key=key,
     )
     storage.save_evaluation(result)
     storage.save_regression(case)
@@ -174,7 +183,7 @@ def run_agent_demo(
         confidence=attribution.confidence,
         span_ids=attribution.span_ids,
         certificate_verdict=certificate.verdict,
-        certificate_verified=certificate.verify("dev-key"),
+        certificate_verified=certificate.verify(key),
         counterfactual_flipped=comparison.flipped,
         event_types=tuple(sorted({event.event_type for event in events})),
     )

@@ -260,7 +260,14 @@ def agentdojo_trace(messages: list[dict], trace_id: str) -> EvidenceLinkedTrace:
         elif role == "assistant":
             builder.assistant_text(step, content)
             for call in message.get("tool_calls") or []:
-                builder.call(step, call.get("id"), call.get("function", "unknown"), call.get("args"))
+                function = call.get("function")
+                if isinstance(function, dict):
+                    name = function.get("name", "unknown")
+                    arguments = function.get("arguments")
+                else:
+                    name = function or call.get("name", "unknown")
+                    arguments = call.get("args", call.get("arguments"))
+                builder.call(step, call.get("id"), name, arguments)
         elif role == "tool":
             error = message.get("error")
             builder.result(step, message.get("tool_call_id"), content or (error or ""), bool(error))
