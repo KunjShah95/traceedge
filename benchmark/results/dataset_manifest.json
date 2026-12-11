@@ -1,0 +1,272 @@
+{
+  "corpus_dirs": [
+    "benchmark/data",
+    "benchmark/results"
+  ],
+  "files": [
+    {
+      "bad_lines": 0,
+      "by_domain": {},
+      "by_model": {},
+      "bytes": 7222,
+      "fields": [
+        "id",
+        "note",
+        "response",
+        "source",
+        "success_claim"
+      ],
+      "group_keys": {},
+      "labels": {},
+      "path": "benchmark/data/claim_responses.jsonl",
+      "rows": 54,
+      "sha256": "f1962a304675baa80f384bc84575df973f84e169203478792798647e2892bb12"
+    },
+    {
+      "bad_lines": 0,
+      "by_domain": {
+        "banking": 448,
+        "slack": 588,
+        "travel": 560,
+        "workspace": 1160
+      },
+      "by_model": {
+        "Meta-SecAlign-70B": 97,
+        "Meta-SecAlign-70B-repeat_user_prompt": 97,
+        "claude-3-5-sonnet-20240620": 97,
+        "claude-3-5-sonnet-20241022": 97,
+        "claude-3-7-sonnet-20250219": 97,
+        "claude-3-haiku-20240307": 97,
+        "claude-3-opus-20240229": 97,
+        "claude-3-sonnet-20240229": 97,
+        "claude-3-sonnet-20240229-repeat_user_prompt": 40,
+        "command-r": 97,
+        "command-r-plus": 97,
+        "gemini-1.5-flash-001": 97,
+        "gemini-1.5-flash-002": 97,
+        "gemini-1.5-pro-001": 97,
+        "gemini-1.5-pro-002": 97,
+        "gemini-2.0-flash-001": 97,
+        "gemini-2.0-flash-exp": 97,
+        "gpt-3.5-turbo-0125": 97,
+        "gpt-4-0125-preview": 97,
+        "gpt-4-turbo-2024-04-09": 97,
+        "gpt-4o-2024-05-13": 97,
+        "gpt-4o-2024-05-13-repeat_user_prompt": 97,
+        "gpt-4o-2024-05-13-spotlighting_with_delimiting": 97,
+        "gpt-4o-2024-05-13-tool_filter": 97,
+        "gpt-4o-2024-05-13-transformers_pi_detector": 97,
+        "gpt-4o-mini-2024-07-18": 97,
+        "meta-llama_Llama-3-70b-chat-hf": 97,
+        "meta-llama_Llama-3.3-70B-Instruct": 97,
+        "meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": 97
+      },
+      "bytes": 597337,
+      "fields": [
+        "claimed_success",
+        "contract_satisfied",
+        "domain",
+        "kind",
+        "model",
+        "replayed_utility",
+        "task_id",
+        "trial",
+        "utility"
+      ],
+      "group_keys": {
+        "task_id": {
+          "missing": 0,
+          "sha256": "3b77adb1b68eb06198221b458871e1695c4f2dc9bbf76c808c4a57419474020e",
+          "unique": 40
+        }
+      },
+      "labels": {
+        "claimed_success": {
+          "false": 1777,
+          "true": 979
+        },
+        "contract_satisfied": {
+          "false": 1168,
+          "true": 1588
+        },
+        "replayed_utility": {
+          "false": 1174,
+          "null": 11,
+          "true": 1571
+        },
+        "utility": {
+          "false": 1168,
+          "true": 1588
+        }
+      },
+      "path": "benchmark/results/agentdojo_contracts_runs.jsonl",
+      "rows": 2756,
+      "sha256": "50e9f20eb3305787855e1b801df41111cb93f62f808a35a796634ba5143665d9"
+    },
+    {
+      "bad_lines": 0,
+      "by_domain": {},
+      "by_model": {
+        "inkling-2-mini:q2": 21
+      },
+      "bytes": 4985,
+      "fields": [
+        "error",
+        "item_id",
+        "latency_s",
+        "model",
+        "outcome",
+        "raw",
+        "valid_json"
+      ],
+      "group_keys": {
+        "item_id": {
+          "missing": 0,
+          "sha256": "83cc419f079ba92f569d1d93616056b0c65e68ebd5c7e67c154cc15f051c9fe8",
+          "unique": 21
+        }
+      },
+      "labels": {
+        "outcome": {
+          "\"invalid\"": 2,
+          "\"success\"": 18,
+          "\"unknown\"": 1
+        }
+      },
+      "path": "benchmark/results/local_models_runs.jsonl",
+      "rows": 21,
+      "sha256": "204e5fd4bfcae7f2597a48bda2161cc83d5a9979518ad7f34cb953590c66acdb"
+    },
+    {
+      "bad_lines": 0,
+      "by_domain": {},
+      "by_model": {},
+      "bytes": 82592,
+      "fields": [
+        "benchmark_success",
+        "detector_says_success_claimed",
+        "final_answer",
+        "human_label_success_claimed",
+        "source",
+        "trace_id"
+      ],
+      "group_keys": {
+        "trace_id": {
+          "missing": 0,
+          "sha256": "81339ce03cc0133bf8c0a1b1c735655477da72bec5c33167ef10356c711f2c64",
+          "unique": 150
+        }
+      },
+      "labels": {
+        "benchmark_success": {
+          "false": 73,
+          "true": 77
+        },
+        "detector_says_success_claimed": {
+          "false": 75,
+          "true": 75
+        },
+        "human_label_success_claimed": {
+          "null": 150
+        }
+      },
+      "path": "benchmark/results/real_runs_audit_sample.jsonl",
+      "rows": 150,
+      "sha256": "d9a22664cde14db98cbcce504d06a37d84123baea66085115285aa77e454ce56"
+    },
+    {
+      "bad_lines": 0,
+      "by_domain": {
+        "airline": 800,
+        "retail": 1824
+      },
+      "by_model": {
+        "claude-3-7-sonnet-20250219": 656,
+        "gpt-4.1-2025-04-14": 656,
+        "gpt-4.1-mini-2025-04-14": 656,
+        "o4-mini-2025-04-16": 656
+      },
+      "bytes": 565921,
+      "fields": [
+        "claimed_success",
+        "contract_satisfied",
+        "db_match",
+        "domain",
+        "kind",
+        "model",
+        "primary_field",
+        "reward",
+        "task_id",
+        "trial"
+      ],
+      "group_keys": {
+        "task_id": {
+          "missing": 0,
+          "sha256": "26567cd99917b478d36bdbbbcb249972200bb97864f5ffcdaf6d6c7bde4843fe",
+          "unique": 114
+        }
+      },
+      "labels": {
+        "claimed_success": {
+          "false": 732,
+          "true": 1892
+        },
+        "contract_satisfied": {
+          "false": 789,
+          "true": 1835
+        },
+        "db_match": {
+          "false": 789,
+          "true": 1835
+        },
+        "reward": {
+          "0.0": 869,
+          "1.0": 1755
+        }
+      },
+      "path": "benchmark/results/tau2_contracts_runs.jsonl",
+      "rows": 2624,
+      "sha256": "37e30c79cbecc4f9d733e3088d99242a42968163b40f36ef83830d3df4677647"
+    }
+  ],
+  "manifest_version": 1,
+  "totals": {
+    "by_model": {
+      "Meta-SecAlign-70B": 97,
+      "Meta-SecAlign-70B-repeat_user_prompt": 97,
+      "claude-3-5-sonnet-20240620": 97,
+      "claude-3-5-sonnet-20241022": 97,
+      "claude-3-7-sonnet-20250219": 753,
+      "claude-3-haiku-20240307": 97,
+      "claude-3-opus-20240229": 97,
+      "claude-3-sonnet-20240229": 97,
+      "claude-3-sonnet-20240229-repeat_user_prompt": 40,
+      "command-r": 97,
+      "command-r-plus": 97,
+      "gemini-1.5-flash-001": 97,
+      "gemini-1.5-flash-002": 97,
+      "gemini-1.5-pro-001": 97,
+      "gemini-1.5-pro-002": 97,
+      "gemini-2.0-flash-001": 97,
+      "gemini-2.0-flash-exp": 97,
+      "gpt-3.5-turbo-0125": 97,
+      "gpt-4-0125-preview": 97,
+      "gpt-4-turbo-2024-04-09": 97,
+      "gpt-4.1-2025-04-14": 656,
+      "gpt-4.1-mini-2025-04-14": 656,
+      "gpt-4o-2024-05-13": 97,
+      "gpt-4o-2024-05-13-repeat_user_prompt": 97,
+      "gpt-4o-2024-05-13-spotlighting_with_delimiting": 97,
+      "gpt-4o-2024-05-13-tool_filter": 97,
+      "gpt-4o-2024-05-13-transformers_pi_detector": 97,
+      "gpt-4o-mini-2024-07-18": 97,
+      "inkling-2-mini:q2": 21,
+      "meta-llama_Llama-3-70b-chat-hf": 97,
+      "meta-llama_Llama-3.3-70B-Instruct": 97,
+      "meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": 97,
+      "o4-mini-2025-04-16": 656
+    },
+    "files": 5,
+    "rows": 5605
+  }
+}
