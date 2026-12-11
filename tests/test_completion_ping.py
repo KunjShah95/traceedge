@@ -1,11 +1,25 @@
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 
-SKILL = Path(__file__).parents[1] / "skills" / "agent-completion-ping"
+import pytest
+
+# The skill is installed in the default global skills directory, not in this repo.
+SKILL = Path(
+    os.environ.get(
+        "AGENT_PING_SKILL",
+        Path.home() / ".config" / "opencode" / "skills" / "agent-completion-ping",
+    )
+)
 PING = SKILL / "scripts" / "ping.py"
 INSTALL = SKILL / "scripts" / "install.py"
+
+pytestmark = pytest.mark.skipif(
+    not PING.exists(),
+    reason="agent-completion-ping is not installed in the global skills directory",
+)
 
 
 def run(script: Path, *args: str, stdin: str | None = None) -> subprocess.CompletedProcess:
