@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import urllib.parse
 from typing import Any
 
 from traceedge.events import AgentEvent
@@ -65,6 +66,16 @@ def export_event(event: AgentEvent, provider: Any | None = None) -> None:
             span.set_attribute(key, value)
 
 
+def insecure_endpoint(endpoint: str) -> bool:
+    """True only for explicit http:// or a loopback host without a scheme."""
+    parsed = urllib.parse.urlparse(endpoint)
+    if parsed.scheme == "http":
+        return True
+    if parsed.scheme == "https":
+        return False
+    return endpoint.split(":")[0] in ("localhost", "127.0.0.1", "::1")
+
+
 def build_provider(endpoint: str | None = None) -> Any:
     """Create an OTLP-exporting TracerProvider from the environment.
 
@@ -87,12 +98,12 @@ def build_provider(endpoint: str | None = None) -> Any:
             {"service.name": os.getenv("OTEL_SERVICE_NAME", "traceedge-sdk")}
         )
     )
+    endpoint = endpoint or os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4317")
+    # Never downgrade a remote collector to plaintext.
+    insecure = insecure_endpoint(endpoint)
     provider.add_span_processor(
         BatchSpanProcessor(
-            OTLPSpanExporter(
-                endpoint=endpoint or os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:4317"),
-                insecure=True,
-            )
+            OTLPSpanExporter(endpoint=endpoint, insecure=insecure)
         )
     )
     return provider

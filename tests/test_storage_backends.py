@@ -54,15 +54,32 @@ def test_clickhouse_get_trace_roundtrip():
     assert events[0].payload == {"ok": True}
 
 
-def test_clickhouse_escapes_trace_id():
+def test_clickhouse_rejects_invalid_trace_id():
+    import pytest
+
+    def transport(query: str, body: str | None) -> str:
+        return ""
+
+    with pytest.raises(ValueError):
+        ClickHouseStorage(transport=transport).get_trace("x' OR 1=1 --")
+
+
+def test_clickhouse_passes_valid_trace_id():
     seen: list[str] = []
 
     def transport(query: str, body: str | None) -> str:
         seen.append(query)
         return ""
 
-    ClickHouseStorage(transport=transport).get_trace("x' OR 1=1 --")
-    assert "x\\' OR 1=1 --" in seen[0]
+    ClickHouseStorage(transport=transport).get_trace("integration-trace.1")
+    assert "trace_id = 'integration-trace.1'" in seen[0]
+
+
+def test_evidence_key_rejects_traversal():
+    import pytest
+
+    with pytest.raises(ValueError):
+        evidence_key("../etc", "ab" * 32)
 
 
 def test_evidence_key_is_content_addressed():

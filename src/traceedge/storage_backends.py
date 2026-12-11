@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
@@ -12,6 +13,18 @@ from typing import Any, Callable
 from traceedge.events import AgentEvent
 
 Transport = Callable[[str, str | None], str]
+
+# Trace ids are generated locally (UUIDs) or by benchmark loaders. Anything else
+# is rejected rather than escaped into a query.
+_TRACE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")
+_TENANT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+_SHA256_HEX = re.compile(r"[0-9a-f]{64}")
+
+
+def validate_trace_id(trace_id: str) -> str:
+    if not isinstance(trace_id, str) or not _TRACE_ID.fullmatch(trace_id):
+        raise ValueError(f"invalid trace id: {trace_id!r}")
+    return trace_id
 
 CLICKHOUSE_SCHEMA = """
 CREATE DATABASE IF NOT EXISTS traceedge;
@@ -135,6 +148,7 @@ class ClickHouseStorage:
         )
 
     def get_trace(self, trace_id: str) -> list[AgentEvent]:
+        trace_id = validate_trace_id(trace_id)
         query = (
             "SELECT event_id, trace_id, span_id, parent_span_id, event_type, "
             "toString(timestamp) AS timestamp, status, duration_ms, payload, "
@@ -204,49 +218,61 @@ class PostgresMetadataStore:
         self._set_tenant()
 
     def _set_tenant(self) -> None:
-        with self.connection.cursor() as cursor:
-            cursor.execute(
-                "SELECT set_config('traceedge.tenant_id', %s, false)",
-                (self.tenant_id,),
-            )
-        self.connection.commit()
+        try:
+            with self.connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT set_config('traceedge.tenant_id', %s, false)",
+                    (self.tenant_id,),
+                )
+            self.connection.commit()
+        except Exception:
+            self.connection.rollback()
+            raise
 
     def ensure_tenant(self, name: str | None = None) -> None:
-        with self.connection.cursor() as cursor:
-            cursor.execute(
-                """INSERT INTO tenants (tenant_id, name) VALUES (%s, %s)
-                   ON CONFLICT (tenant_id) DO NOTHING""",
-                (self.tenant_id, name or self.tenant_id),
-            )
-        self.connection.commit()
+        try:
+            with self.connection.cursor() as cursor:
+                cursor.execute(
+                    """INSERT INTO tenants (tenant_id, name) VALUES (%s, %s)
+                       ON CONFLICT (tenant_id) DO NOTHING""",
+                    (self.tenant_id, name or self.tenant_id),
+                )
+            self.connection.commit()
+        except Exception:
+            self.connection.rollback()
+            raise
 
     def save_evaluation(
         self, result: Any, trace_id: str, contract_id: str | None = None
     ) -> str:
-        with self.connection.cursor() as cursor:
-            cursor.execute(
-                """INSERT INTO evaluations
-                   (tenant_id, trace_id, contract_id, evaluator_version,
-                    model_version, claimed_success, actual_success,
-                    false_success, classification, confidence, evidence_hashes)
-                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                   RETURNING evaluation_id""",
-                (
-                    self.tenant_id,
-                    trace_id,
-                    contract_id,
-                    result.evaluator_version,
-                    result.model_version,
-                    result.claimed_success,
-                    result.actual_success,
-                    result.false_success,
-                    result.classification,
-                    result.confidence,
-                    list(result.evidence_hashes),
-                ),
-            )
-            evaluation_id = str(cursor.fetchone()[0])
-        self.connection.commit()
+        try:
+            with self.connection.cursor() as cursor:
+                cursor.execute(
+                    """INSERT INTO evaluations
+                       (tenant_id, trace_id, contract_id, evaluator_version,
+                        model_version, claimed_success, actual_success,
+                        false_success, classification, confidence, evidence_hashes)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                       RETURNING evaluation_id""",
+                    (
+                        self.tenant_id,
+                        trace_id,
+                        contract_id,
+                        result.evaluator_version,
+                        result.model_version,
+                        result.claimed_success,
+                        result.actual_success,
+                        result.false_success,
+                        result.classification,
+                        result.confidence,
+                        list(result.evidence_hashes),
+                    ),
+                )
+                evaluation_id = str(cursor.fetchone()[0])
+            self.connection.commit()
+        except Exception:
+            self.connection.rollback()
+            raise
         return evaluation_id
 
     def count_evaluations(self) -> int:
@@ -255,24 +281,28 @@ class PostgresMetadataStore:
             return int(cursor.fetchone()[0])
 
     def save_certificate(self, certificate: Any) -> str:
-        with self.connection.cursor() as cursor:
-            cursor.execute(
-                """INSERT INTO certificates
-                   (tenant_id, agent_version, verdict, metrics_json,
-                    evidence_hashes, signature)
-                   VALUES (%s, %s, %s, %s::jsonb, %s, %s)
-                   RETURNING certificate_id""",
-                (
-                    self.tenant_id,
-                    certificate.agent_version,
-                    certificate.verdict,
-                    json.dumps(certificate.metrics, sort_keys=True),
-                    list(certificate.evidence_hashes),
-                    certificate.signature,
-                ),
-            )
-            certificate_id = str(cursor.fetchone()[0])
-        self.connection.commit()
+        try:
+            with self.connection.cursor() as cursor:
+                cursor.execute(
+                    """INSERT INTO certificates
+                       (tenant_id, agent_version, verdict, metrics_json,
+                        evidence_hashes, signature)
+                       VALUES (%s, %s, %s, %s::jsonb, %s, %s)
+                       RETURNING certificate_id""",
+                    (
+                        self.tenant_id,
+                        certificate.agent_version,
+                        certificate.verdict,
+                        json.dumps(certificate.metrics, sort_keys=True),
+                        list(certificate.evidence_hashes),
+                        certificate.signature,
+                    ),
+                )
+                certificate_id = str(cursor.fetchone()[0])
+            self.connection.commit()
+        except Exception:
+            self.connection.rollback()
+            raise
         return certificate_id
 
     def latest_certificate(self, agent_version: str) -> dict[str, Any] | None:
@@ -298,7 +328,15 @@ class PostgresMetadataStore:
 
 
 def evidence_key(tenant_id: str, digest: str) -> str:
-    """Content-addressed, immutable evidence object key."""
+    """Content-addressed, immutable evidence object key.
+
+    Both components are validated: an unvalidated tenant or digest would let a
+    caller escape the evidence root with ``..`` path segments.
+    """
+    if not isinstance(tenant_id, str) or not _TENANT_ID.fullmatch(tenant_id) or ".." in tenant_id:
+        raise ValueError(f"invalid tenant id: {tenant_id!r}")
+    if not isinstance(digest, str) or not _SHA256_HEX.fullmatch(digest):
+        raise ValueError(f"invalid sha256 digest: {digest!r}")
     return f"traceedge/{tenant_id}/evidence/{digest[:2]}/{digest}.bin"
 
 
@@ -312,13 +350,15 @@ class LocalEvidenceStore:
     def put(self, data: bytes) -> str:
         digest = hashlib.sha256(data).hexdigest()
         path = self.root / evidence_key(self.tenant_id, digest)
-        if path.exists():
-            existing = path.read_bytes()
-            if existing != data:
-                raise RuntimeError("content-addressed collision")
-            return digest
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
+        try:
+            # Exclusive create: two writers cannot interleave on the same digest.
+            with path.open("xb") as handle:
+                handle.write(data)
+                handle.flush()
+        except FileExistsError:
+            if path.read_bytes() != data:
+                raise RuntimeError("content-addressed collision")
         return digest
 
     def get(self, digest: str) -> bytes:

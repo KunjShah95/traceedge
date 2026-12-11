@@ -107,9 +107,20 @@ class Contract(BaseModel):
     def _resolve(state: dict[str, Any], path: str) -> tuple[bool, Any]:
         current: Any = state
         for token in _PATH_TOKEN.findall(path):
-            key = token[1:-1] if token.startswith("[") else token
-            if isinstance(current, dict) and key in current:
-                current = current[key]
+            if token.startswith("["):
+                key: Any = token[1:-1]
+                if isinstance(current, (list, tuple)) and key.lstrip("-").isdigit():
+                    index = int(key)
+                    if -len(current) <= index < len(current):
+                        current = current[index]
+                    else:
+                        return False, None
+                elif isinstance(current, dict) and key in current:
+                    current = current[key]
+                else:
+                    return False, None
+            elif isinstance(current, dict) and token in current:
+                current = current[token]
             else:
                 return False, None
         return True, current

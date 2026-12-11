@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from datetime import datetime, timezone
+from functools import wraps
 from typing import Protocol
 from uuid import uuid4
 
@@ -144,15 +146,33 @@ class StorageBackend(Protocol):
     def save_evaluation(self, result: object, trace_id: str | None = None) -> str: ...
 
 
+def _locked(method):
+    """Serialise access to the shared SQLite connection.
+
+    ``check_same_thread=False`` lets several agent threads use one connection,
+    but the Python connection object is not safe for concurrent use: without a
+    lock, interleaved transactions can lose or corrupt writes.
+    """
+
+    @wraps(method)
+    def wrapper(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+
+    return wrapper
+
+
 class SQLiteStorage:
     """Synchronous, local, zero-infrastructure store for the v0.1 prototype."""
 
     def __init__(self, path: str = "traceedge.db") -> None:
+        self._lock = threading.RLock()
         self.connection = sqlite3.connect(path, check_same_thread=False)
         self.connection.execute("PRAGMA journal_mode=WAL")
         self.connection.executescript(SCHEMA)
         self.connection.commit()
 
+    @_locked
     def save(self, event: AgentEvent) -> None:
         now = datetime.now(timezone.utc).isoformat()
         self.connection.execute(
@@ -197,6 +217,7 @@ class SQLiteStorage:
             )
         self.connection.commit()
 
+    @_locked
     def get_trace(self, trace_id: str) -> list[AgentEvent]:
         rows = self.connection.execute(
             """SELECT event_id, trace_id, span_id, parent_span_id, event_type,
@@ -222,6 +243,7 @@ class SQLiteStorage:
             for row in rows
         ]
 
+    @_locked
     def save_evaluation(self, result: object, trace_id: str | None = None) -> str:
         evaluation_id = str(uuid4())
         now = datetime.now(timezone.utc).isoformat()
@@ -256,6 +278,7 @@ class SQLiteStorage:
         self.connection.commit()
         return evaluation_id
 
+    @_locked
     def save_regression(self, case: object, trace_id: str | None = None) -> str:
         now = datetime.now(timezone.utc).isoformat()
         self.connection.execute(
@@ -277,6 +300,7 @@ class SQLiteStorage:
         self.connection.commit()
         return getattr(case, "case_id", "")
 
+    @_locked
     def save_certificate(self, certificate: object) -> str:
         now = datetime.now(timezone.utc).isoformat()
         self.connection.execute(
@@ -298,6 +322,7 @@ class SQLiteStorage:
         self.connection.commit()
         return getattr(certificate, "certificate_id", "")
 
+    @_locked
     def save_assurance_run(
         self, certificate_id: str, case_id: str, passed: bool
     ) -> str:
@@ -317,5 +342,12 @@ class SQLiteStorage:
         self.connection.commit()
         return run_id
 
+    @_locked
     def close(self) -> None:
         self.connection.close()
+
+    def __enter__(self) -> "SQLiteStorage":
+        return self
+
+    def __exit__(self, *exc_info) -> None:
+        self.close()

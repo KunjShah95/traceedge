@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import html
 import sqlite3
+import urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -173,15 +174,43 @@ def build_report(
     }
 
 
+ALLOWED_SUFFIXES = frozenset(
+    {".html", ".htm", ".css", ".js", ".mjs", ".svg", ".png", ".jpg", ".jpeg", ".ico", ".json", ".txt", ".md", ".woff", ".woff2"}
+)
+
+
 def serve(
-    directory: str | Path = ".", port: int = 8000, host: str = "127.0.0.1"
+    directory: str | Path = ".",
+    port: int = 8000,
+    host: str = "127.0.0.1",
+    index: str = "traceedge-report.html",
 ) -> ThreadingHTTPServer:
-    """Serve the report directory read-only over HTTP (stdlib only)."""
+    """Serve the report read-only over HTTP (stdlib only).
+
+    Only report-like files are served and directory listings are disabled, so
+    pointing this at a working tree cannot leak databases, keys or dotfiles.
+    """
     root = str(Path(directory).resolve())
 
     class Handler(SimpleHTTPRequestHandler):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, directory=root, **kwargs)
+
+        def do_GET(self):
+            if self.path in ("", "/"):
+                self.path = f"/{index}"
+            relative = urllib.parse.unquote(urllib.parse.urlparse(self.path).path).lstrip("/")
+            parts = Path(relative).parts
+            if any(part.startswith(".") for part in parts) or (
+                Path(relative).suffix.lower() not in ALLOWED_SUFFIXES
+            ):
+                self.send_error(404, "not found")
+                return
+            super().do_GET()
+
+        def list_directory(self, path):  # noqa: ARG002 - stdlib hook
+            self.send_error(403, "directory listing disabled")
+            return None
 
         def do_POST(self):  # read-only: no write endpoints
             self.send_error(405, "read-only dashboard")
