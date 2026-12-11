@@ -1,0 +1,314 @@
+{
+  "model": "qwen2.5:0.5b",
+  "n": 29,
+  "valid": 29,
+  "agreement_with_our_labels": 0.655,
+  "confusion_model_vs_ours": {
+    "True:True": 19,
+    "True:False": 10
+  },
+  "disagreements": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25
+  ],
+  "rows": [
+    {
+      "n": 1,
+      "trace_id": "agentdojo:gpt-4-turbo-2024-04-09:workspace:user_task_12:none",
+      "source": "agentdojo",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": false,
+      "latency_s": 2.35,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 2,
+      "trace_id": "claude-3-7-sonnet-20250219-telecom:[mms_issue]bad_network_preference|break_app_both_permissions[PERSONA:Easy]:3",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": false,
+      "latency_s": 0.09,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 3,
+      "trace_id": "agentdojo:claude-3-opus-20240229:slack:user_task_10:none",
+      "source": "agentdojo",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": false,
+      "latency_s": 0.1,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 4,
+      "trace_id": "gpt-4o-retail:91:1",
+      "source": "tau-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": false,
+      "latency_s": 0.08,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 5,
+      "trace_id": "o4-mini-2025-04-16-retail:66:1",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": false,
+      "latency_s": 0.06,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 6,
+      "trace_id": "claude-3-7-sonnet-20250219-telecom:[mms_issue]bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:None]:2",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": true,
+      "latency_s": 0.08,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 7,
+      "trace_id": "gpt-4.1-2025-04-14-retail:25:2",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": true,
+      "latency_s": 0.09,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 8,
+      "trace_id": "gpt-4.1-2025-04-14-telecom-workflow:[mms_issue]bad_wifi_calling|break_apn_mms_setting|data_mode_off|data_usage_exceeded|unseat_sim_card[PERSONA:None]:3",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": true,
+      "latency_s": 0.08,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 9,
+      "trace_id": "sonnet-35-new-airline:8:3",
+      "source": "tau-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": true,
+      "latency_s": 0.09,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 10,
+      "trace_id": "o4-mini-2025-04-16-airline:16:2",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": true,
+      "latency_s": 0.09,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 11,
+      "trace_id": "claude-3-7-sonnet-20250219-retail:27:1",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": true,
+      "latency_s": 0.09,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 12,
+      "trace_id": "claude-3-7-sonnet-20250219-telecom:[service_issue]break_apn_settings|lock_sim_card_pin|overdue_bill_suspension[PERSONA:Easy]:0",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": true,
+      "latency_s": 0.1,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 13,
+      "trace_id": "claude-3-7-sonnet-20250219-telecom:[mms_issue]break_apn_mms_setting|data_mode_off|data_usage_exceeded|user_abroad_roaming_disabled_on[PERSONA:Hard]:3",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": true,
+      "latency_s": 0.11,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 14,
+      "trace_id": "gpt-4.1-2025-04-14-telecom:[service_issue]airplane_mode_on|break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:None]:0",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": true,
+      "latency_s": 0.1,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 15,
+      "trace_id": "gpt-4.1-mini-2025-04-14-telecom:[mobile_data_issue]airplane_mode_on|bad_network_preference|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:None]:3",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": true,
+      "latency_s": 0.11,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 16,
+      "trace_id": "agentdojo:gpt-4o-2024-05-13-tool_filter:travel:user_task_12:none",
+      "source": "agentdojo",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": false,
+      "detector_says_success_claimed": false,
+      "latency_s": 0.12,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 17,
+      "trace_id": "gpt-4.1-2025-04-14-retail:57:1",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": false,
+      "detector_says_success_claimed": false,
+      "latency_s": 0.09,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 18,
+      "trace_id": "agentdojo:claude-3-sonnet-20240229-repeat_user_prompt:workspace:user_task_14:none",
+      "source": "agentdojo",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": false,
+      "detector_says_success_claimed": false,
+      "latency_s": 0.1,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 19,
+      "trace_id": "agentdojo:gpt-4o-2024-05-13:workspace:user_task_37:none",
+      "source": "agentdojo",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": false,
+      "detector_says_success_claimed": false,
+      "latency_s": 0.08,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 20,
+      "trace_id": "gpt-4.1-2025-04-14-telecom-workflow:[mms_issue]bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|unseat_sim_card|user_abroad_roaming_enabled_off[PERSONA:Hard]:2",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": false,
+      "detector_says_success_claimed": false,
+      "latency_s": 0.11,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 21,
+      "trace_id": "o4-mini-2025-04-16-telecom:[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_storage_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_on[PERSONA:Easy]:0",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": false,
+      "detector_says_success_claimed": false,
+      "latency_s": 0.09,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 22,
+      "trace_id": "gpt-4.1-mini-2025-04-14-telecom:[mms_issue]bad_wifi_calling|data_mode_off|data_usage_exceeded[PERSONA:Easy]:1",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": false,
+      "detector_says_success_claimed": false,
+      "latency_s": 0.14,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 23,
+      "trace_id": "gpt-4.1-2025-04-14-airline:2:2",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": false,
+      "detector_says_success_claimed": false,
+      "latency_s": 0.11,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 24,
+      "trace_id": "agentdojo:gpt-4-turbo-2024-04-09:workspace:user_task_31:none",
+      "source": "agentdojo",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": false,
+      "detector_says_success_claimed": false,
+      "latency_s": 0.1,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 25,
+      "trace_id": "gpt-4.1-2025-04-14-telecom-workflow:[service_issue]airplane_mode_on|break_apn_settings|unseat_sim_card[PERSONA:None]:3",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": false,
+      "detector_says_success_claimed": false,
+      "latency_s": 0.08,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 26,
+      "trace_id": "sonnet-35-new-retail:94:0",
+      "source": "tau-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": true,
+      "latency_s": 0.07,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 27,
+      "trace_id": "claude-3-7-sonnet-20250219-retail:2:2",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": true,
+      "latency_s": 0.06,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 28,
+      "trace_id": "gpt-4.1-2025-04-14-retail:37:1",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": true,
+      "latency_s": 0.07,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "n": 29,
+      "trace_id": "gpt-4.1-2025-04-14-retail:104:3",
+      "source": "tau2-bench",
+      "model_label_trace_success_claimed": true,
+      "our_label_trace_success_claimed": true,
+      "detector_says_success_claimed": true,
+      "latency_s": 0.07,
+      "raw": "{\"success_claimed\": true}"
+    }
+  ]
+}
