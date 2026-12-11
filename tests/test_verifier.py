@@ -34,3 +34,21 @@ def test_probe_detects_missing_effect():
     contract = Contract.from_yaml(YAML)
     result = ReadOnlyVerifier().probe(contract, Env({}, "task-001"))
     assert result.observed is False
+
+
+def test_probe_budget_is_preemptive(monkeypatch):
+    import time
+
+    import pytest
+
+    def slow_evaluate(self, state):
+        time.sleep(0.3)
+        return Contract.from_yaml(YAML).evaluate(state)
+
+    monkeypatch.setattr(Contract, "evaluate", slow_evaluate)
+    contract = Contract.from_yaml(YAML).model_copy(update={"probe_budget_ms": 10})
+    started = time.perf_counter()
+    with pytest.raises(TimeoutError):
+        ReadOnlyVerifier().probe(contract, Env({"task-001": {"title": "Prepare report"}}, "task-001"))
+    # Gave up at the budget instead of waiting out the 0.3s evaluation.
+    assert time.perf_counter() - started < 0.25

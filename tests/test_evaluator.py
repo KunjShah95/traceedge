@@ -82,3 +82,13 @@ def test_negated_generic_phrase_is_not_a_claim():
         "The record was not updated successfully.", "rec-1", env, action="update_record"
     )
     assert result.claimed_success is False
+
+
+def test_grounding_extractor_fallback_detects_success_claim():
+    # No SUCCESS_PHRASES match; the grounding extractor's "has been cancelled"
+    # pattern must be picked up by the shared fallback.
+    env = MockEnvironment({"task-001": "Prepare report"})
+    result = evaluate_execution("Your order has been cancelled.", "task-001", env)
+    assert result.claimed_success is True
+    assert result.classification == "verified_success"
+    assert result.confidence == 0.7

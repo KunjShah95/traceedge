@@ -8,9 +8,10 @@ from uuid import uuid4
 
 from traceedge.contracts import Contract
 from traceedge.events import AgentEvent
+from traceedge.grounding.extract import is_success_claim, split_sentences
 from traceedge.verifier import ReadOnlyVerifier
 
-EVALUATOR_VERSION = "0.5.0"
+EVALUATOR_VERSION = "0.6.0"
 
 
 @dataclass(frozen=True)
@@ -88,6 +89,11 @@ def extract_claim(
             clause = re.split(r"[.;!?,]|\bbut\b|\bhowever\b|\balthough\b", window)[-1]
             if not _NEGATION.search(clause):
                 return Claim(action=action, target=target, outcome="success")
+    # Fall back to the grounding extractor so the evaluator and the grounding
+    # engine agree on what counts as a success claim.
+    for sentence in split_sentences(agent_response):
+        if is_success_claim(sentence):
+            return Claim(action=action, target=target, outcome="success")
     return None
 
 

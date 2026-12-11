@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from copy import deepcopy
 from dataclasses import dataclass
-from time import perf_counter
 from typing import Any, Protocol
 
 from traceedge.contracts import Contract, ContractResult
@@ -46,13 +47,24 @@ class ReadOnlyVerifier:
     def probe(self, contract: Contract, environment: Any) -> ProbeResult:
         if contract.read_only is not True:
             raise ValueError("contract must be read-only")
-        started = perf_counter()
         before = self._snapshot(environment)
         target = getattr(environment, "task_id", None) or contract.target
-        result: ContractResult = contract.resolve_target(target).evaluate(before)
-        elapsed_ms = (perf_counter() - started) * 1000
-        if elapsed_ms > contract.probe_budget_ms:
-            raise TimeoutError("verifier probe budget exceeded")
+        resolved = contract.resolve_target(target)
+        # Preemptive budget: evaluation runs on a worker thread and the probe
+        # stops waiting at probe_budget_ms instead of merely reporting the
+        # overrun afterwards. The worker thread itself cannot be killed, so
+        # shutdown(wait=False); contract evaluation is pure over the snapshot.
+        executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="traceedge-probe")
+        try:
+            future = executor.submit(resolved.evaluate, before)
+            try:
+                result: ContractResult = future.result(
+                    timeout=contract.probe_budget_ms / 1000
+                )
+            except FutureTimeout:
+                raise TimeoutError("verifier probe budget exceeded") from None
+        finally:
+            executor.shutdown(wait=False)
         after = self._snapshot(environment)
         if after != before:
             raise RuntimeError("verifier mutated the environment")
