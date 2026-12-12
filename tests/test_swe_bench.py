@@ -83,6 +83,24 @@ def test_runs_join_and_label_only_from_eval(tmp_path: Path):
     assert all(run.success is None for run in unlabelled)
 
 
+def test_trajectory_steps_to_trace_nebius_shape():
+    from traceedge.grounding.swe_bench import trajectory_steps_to_trace
+
+    steps = [
+        {"role": "system", "text": "You are an autonomous developer."},
+        {"role": "user", "text": "Fix the bug in parser.py."},
+        {"role": "ai", "text": "Let me reproduce first. ```python reproduce.py```"},
+        {"role": "user", "text": "Traceback: SyntaxError at line 3"},
+        {"role": "ai", "text": "I have successfully updated the parser and the tests pass."},
+    ]
+    trace = trajectory_steps_to_trace(steps, "swe-agent:inst-1")
+    sources = [u.source for u in trace.evidence]
+    assert sources == ["system", "user", "tool"]  # issue text, then observations
+    assert trace.actions[0].name == "python"
+    assert trace.claims[-1].final is True
+    assert trace.claims[-1].success_claim is True
+
+
 def test_trajectory_to_trace_from_swe_agent_steps():
     steps = [
         {"action": "cat reproduce.py", "observation": "error output", "response": "Let me look."},

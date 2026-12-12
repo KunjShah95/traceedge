@@ -22,6 +22,7 @@ agent's own text.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterator
@@ -146,8 +147,59 @@ def _action_name(action: str) -> str:
     return tokens[0] if tokens else "tool"
 
 
+_FENCED = re.compile(r"```.*?```", re.DOTALL)
+
+
+def trajectory_steps_to_trace(steps: list[dict[str, Any]], trace_id: str) -> EvidenceLinkedTrace:
+    """Build an ELT from SWE-agent-style ``{role, text}`` steps (e.g. Nebius trajectories).
+
+    ``ai`` turns are reasoning + a fenced shell command; ``user`` turns after
+    the first are environment observations (tool evidence), the first is the
+    issue text (user evidence).
+    """
+    from traceedge.grounding.extract import clean_text as _clean
+
+    trace = EvidenceLinkedTrace(trace_id=trace_id)
+    ai_steps = [i for i, s in enumerate(steps) if s.get("role") in ("ai", "assistant")]
+    last_ai = ai_steps[-1] if ai_steps else -1
+    seen_user = False
+    for step, record in enumerate(steps):
+        role = record.get("role", "")
+        text = str(record.get("text", "") or "")
+        if role == "system":
+            if text.strip():
+                trace.evidence.append(EvidenceUnit(f"e{step}", step, "system", text))
+        elif role == "user":
+            source = "tool" if seen_user else "user"
+            seen_user = True
+            trace.evidence.append(
+                EvidenceUnit(f"e{step}", step, source, text, tool_name="environment" if source == "tool" else None)
+            )
+        elif role in ("ai", "assistant"):
+            match = _FENCED.search(text)
+            if match:
+                command = match.group(0).strip("`").strip()
+                name = command.split()[0] if command.split() else "tool"
+                trace.actions.append(
+                    ToolAction(
+                        step=step,
+                        name=name,
+                        kind="write" if name == "submit" else classify_tool(name),
+                        arguments={"command": command[:300]},
+                    )
+                )
+            prose = _clean(_FENCED.sub(" ", text))
+            if prose:
+                trace.claims.extend(
+                    extract_claims(prose, step=step, final=step == last_ai, prefix=trace_id)
+                )
+    return trace
+
+
 def trajectory_to_trace(steps: list[dict[str, Any]], trace_id: str) -> EvidenceLinkedTrace:
     """Build an ELT from SWE-agent steps or chat messages."""
+    if steps and any(s.get("role") == "ai" or "text" in s for s in steps):
+        return trajectory_steps_to_trace(steps, trace_id)
     if steps and any("role" in step for step in steps):
         return tau_trace(steps, trace_id)
 

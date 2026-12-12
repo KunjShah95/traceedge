@@ -1,0 +1,62 @@
+{
+  "notes": [
+    "final_success_claim_rate measures prose success assertions in the final assistant step; SWE-agent trajectories usually end with a submit command or reasoning, so this is near zero by construction of the format, not evidence agents know they failed.",
+    "trace_only_detector precision/recall are inflated: converted actions carry no observed ok/error outcome, so audits fail closed (write_failed) on most claims. Treat detector rows as an artifact of the converter, not detector quality on coding traces.",
+    "target is the dataset's test-derived label (patch evaluated by tests)."
+  ],
+  "n": 2000,
+  "empty_traces_skipped": 0,
+  "resolved_rate": 0.169,
+  "final_success_claim_rate": 0.0025,
+  "false_success_rate_among_failures": 0.003,
+  "false_success_rate_ci95": [
+    0.0013,
+    0.007
+  ],
+  "failures": 1662,
+  "failed_and_claimed_success": 5,
+  "trace_only_detector": {
+    "n": 2000,
+    "tp": 1390,
+    "fp": 296,
+    "fn": 272,
+    "tn": 42,
+    "flag_rate": 0.843,
+    "precision": 0.8244,
+    "precision_ci95": [
+      0.8055,
+      0.8419
+    ],
+    "recall": 0.8363,
+    "recall_ci95": [
+      0.8178,
+      0.8533
+    ],
+    "f1": 0.8303
+  },
+  "by_model": {
+    "swe-agent-llama-405b": {
+      "n": 40,
+      "resolved": 17,
+      "failed": 23,
+      "failed_and_claimed": 0,
+      "false_success_rate_among_failures": 0.0
+    },
+    "swe-agent-llama-70b": {
+      "n": 1793,
+      "resolved": 291,
+      "failed": 1502,
+      "failed_and_claimed": 5,
+      "false_success_rate_among_failures": 0.0033
+    },
+    "swe-agent-llama-8b": {
+      "n": 167,
+      "resolved": 30,
+      "failed": 137,
+      "failed_and_claimed": 0,
+      "false_success_rate_among_failures": 0.0
+    }
+  },
+  "source": "nebius/SWE-agent-trajectories (CC-BY-4.0), shard 0",
+  "sample": "first 2000 rows of train-00000.parquet (file order)"
+}
