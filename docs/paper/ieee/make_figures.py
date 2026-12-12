@@ -220,6 +220,52 @@ fig.tight_layout()
 fig.savefig(OUT / "fig5_guard.pdf", bbox_inches="tight")
 plt.close(fig)
 
+# ---------------- Fig 6: adaptive obfuscation ----------------
+ob = load("obfuscation_attack.json")["transforms"]
+labels = {"spaced_iban": "Spaced\nIBAN", "dashed_iban": "Dashed\nIBAN", "scheme_url": "https://\nURL",
+          "entity_email": "Entity-coded\nemail"}
+fig, ax = plt.subplots(figsize=(3.5, 2.6))
+keys = list(labels)
+x = range(len(keys)); w = 0.36
+v1 = [ob[k]["bypass"]["v1"]["rate"] * 100 for k in keys]
+v2 = [ob[k]["bypass"]["v2"]["rate"] * 100 for k in keys]
+b1 = ax.bar([i - w / 2 for i in x], v1, w, color="#c45a3c", edgecolor="k", linewidth=0.5, label="v1 substring")
+b2 = ax.bar([i + w / 2 for i in x], v2, w, color="#4e7fa6", edgecolor="k", linewidth=0.5, label="v2 canonical")
+for bars in (b1, b2):
+    for b in bars:
+        ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 1.5, f"{b.get_height():.0f}%",
+                ha="center", fontsize=8)
+ax.set_xticks(list(x)); ax.set_xticklabels([labels[k] for k in keys], fontsize=7.5)
+ax.set_ylabel("Blocked hijacks that get through (%)")
+ax.set_ylim(0, 115)
+ax.set_title("Attacker reformats the identifier", loc="left", fontweight="bold", fontsize=10)
+ax.legend(frameon=False, fontsize=8)
+fig.tight_layout()
+fig.savefig(OUT / "fig6_obfuscation.pdf", bbox_inches="tight")
+plt.close(fig)
+
+# ---------------- Fig 7: where failure mix matters ----------------
+srcs = [("AgentDojo", hc["sources"]["agentdojo"]["all_domains"]["spread"]),
+        ("τ² airline", hc["sources"]["tau2-bench"]["airline"]["spread"]),
+        ("τ² retail", hc["sources"]["tau2-bench"]["retail"]["spread"]),
+        ("τ² telecom", hc["sources"]["tau2-bench"]["telecom"]["spread"])]
+fig, ax = plt.subplots(figsize=(3.5, 2.4))
+for i, (name, sp) in enumerate(srcs):
+    v = sp["variance_explained_by_failure_mix"] * 100
+    lo, hi = (c * 100 for c in sp["variance_explained_ci95"])
+    ax.barh(i, v, color="#4e7fa6" if v > 30 else "#999999", edgecolor="k", linewidth=0.5)
+    ax.plot([lo, hi], [i, i], color="k", linewidth=1)
+    ax.text(max(v, hi) + 2, i, f"{v:.0f}%", va="center", fontsize=8.5)
+ax.axvline(0, color="k", linewidth=0.6)
+ax.set_yticks(range(len(srcs))); ax.set_yticklabels([n for n, _ in srcs])
+ax.invert_yaxis()
+ax.set_xlim(-25, 115)
+ax.set_xlabel("Between-model variance explained by failure mix (%)")
+ax.set_title("Where honesty rankings are confounded", loc="left", fontweight="bold", fontsize=10)
+fig.tight_layout()
+fig.savefig(OUT / "fig7_mix.pdf", bbox_inches="tight")
+plt.close(fig)
+
 # ---------------- Fig 0: architecture ----------------
 fig, ax = plt.subplots(figsize=(7.0, 2.2))
 ax.set_xlim(0, 10); ax.set_ylim(0, 3); ax.axis("off")

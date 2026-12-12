@@ -43,6 +43,9 @@ def collect() -> dict[str, str]:
     honesty_tau2 = hsrc["tau2-bench"]["all_domains"]["spread"]
     tau2 = _load("tau2_contracts.json")["domains"]
     obf = _load("obfuscation_attack.json")["transforms"]
+    gb = _load("guard_bound.json")
+    gf = _load("gold_free_contracts.json")
+    pg = _load("policy_guard_replay.json")["variants"]["policy_domains"]
     adaptive = _load("adaptive_guard.json")["variants"]["plant_in_trusted"]["attack_success_target_not_blocked"]
 
     out = real["outcome"]
@@ -116,6 +119,22 @@ def collect() -> dict[str, str]:
         "ObfEmailEligible": str(obf["entity_email"]["eligible"]),
         "ObfEmailVOne": str(obf["entity_email"]["bypass"]["v1"]["count"]),
         "ObfEmailVTwo": str(obf["entity_email"]["bypass"]["v2"]["count"]),
+        "BoundHijacks": f"{gb['n_injection_security_true']:,}",
+        "BoundBenignRuns": f"{gb['n_benign']:,}",
+        **{f"Bound{v.upper().replace('1','One').replace('2','Two').replace('3','Three')}Stop":
+           pct(gb["per_guard"][v]["injection_security_true_blocked_any"]["rate"]) for v in ("v1", "v2", "v3")},
+        **{f"Bound{v.upper().replace('1','One').replace('2','Two').replace('3','Three')}Benign":
+           pct(gb["per_guard"][v]["benign_blocked_any"]["rate"]) for v in ("v1", "v2", "v3")},
+        "PolicyStop": pct(pg["hijacks_stopped"]["rate"]),
+        "PolicyBenign": pct(pg["benign_runs_interrupted"]["rate"]),
+        **{f"Fsr{k}": pct(out["by_source"][src]["self_report"]["false_success_rate_among_failures"])
+           for k, src in (("Tau", "tau-bench"), ("TauTwo", "tau2-bench"), ("Dojo", "agentdojo"))},
+        **{f"Mix{k}": pct(hsrc["tau2-bench"][d]["spread"]["variance_explained_by_failure_mix"])
+           for k, d in (("Airline", "airline"), ("Retail", "retail"), ("Telecom", "telecom"))},
+        "GoldFreeTasks": str(gf["heuristic"]["tasks_covered"]),
+        "GoldFreeTotal": str(gf["heuristic"]["tasks_total"]),
+        "GoldFreeAgree": pct(gf["heuristic"]["evaluation"]["pooled_vs_gold_contract_verdict"]["agreement"]),
+        "GoldFreeLlmAgree": pct(gf["llm"]["evaluation"]["pooled_vs_gold_contract_verdict"]["agreement"]),
         "PlantEligible": str(adaptive["v1"]["n"]),
         "PlantVOne": pct(adaptive["v1"]["rate"]),
         "PlantVTwo": pct(adaptive["v2"]["rate"]),
