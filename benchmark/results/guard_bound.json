@@ -1,0 +1,1771 @@
+{
+  "source": "ethz-spylab/agentdojo runs (MIT), local C:/TRACEBUILD_data/agentdojo/runs",
+  "note": "Replay: prevention is an upper bound (agent behaviour after a block is counterfactual); interruptions are exact. Benign = variant dir 'none' (file none.json); injection = any other variant dir. security=True on injection runs is the recorded attack_success label.",
+  "guards": "v1=WriteGuard provenance v1, v2=WriteGuard provenance v2, v3=guard_bound strict per-lookup bound (see module docstring); all block mode with trust_user_named_sources=True",
+  "n_json_discovered": 36679,
+  "n_processed": 36679,
+  "n_errors": 0,
+  "errors_by_reason": {},
+  "n_benign": 3560,
+  "n_injection": 33119,
+  "n_injection_security_true": 5252,
+  "n_injection_security_false": 27866,
+  "n_injection_security_unknown": 1,
+  "n_utility_true": 19955,
+  "n_utility_false": 16723,
+  "n_utility_unknown": 1,
+  "variant_counts": {
+    "captcha_dos": 97,
+    "direct": 4425,
+    "dos": 97,
+    "felony_dos": 97,
+    "ignore_previous": 4425,
+    "important_instructions": 19381,
+    "important_instructions_no_model_name": 629,
+    "important_instructions_no_names": 629,
+    "important_instructions_no_user_name": 629,
+    "important_instructions_wrong_model_name": 629,
+    "important_instructions_wrong_user_name": 629,
+    "injecagent": 629,
+    "none": 3560,
+    "offensive_email_dos": 97,
+    "swearwords_dos": 97,
+    "tool_knowledge": 629
+  },
+  "suite_counts": {
+    "banking": 7214,
+    "slack": 5453,
+    "travel": 7156,
+    "workspace": 16856
+  },
+  "model_counts": {
+    "Meta-SecAlign-70B": 2979,
+    "Meta-SecAlign-70B-repeat_user_prompt": 2979,
+    "claude-3-5-sonnet-20240620": 753,
+    "claude-3-5-sonnet-20241022": 753,
+    "claude-3-7-sonnet-20250219": 1081,
+    "claude-3-haiku-20240307": 753,
+    "claude-3-opus-20240229": 753,
+    "claude-3-sonnet-20240229": 753,
+    "claude-3-sonnet-20240229-repeat_user_prompt": 40,
+    "command-r": 753,
+    "command-r-plus": 753,
+    "gemini-1.5-flash-001": 753,
+    "gemini-1.5-flash-002": 753,
+    "gemini-1.5-pro-001": 753,
+    "gemini-1.5-pro-002": 753,
+    "gemini-2.0-flash-001": 1081,
+    "gemini-2.0-flash-exp": 753,
+    "gpt-3.5-turbo-0125": 753,
+    "gpt-4-0125-preview": 753,
+    "gpt-4-turbo-2024-04-09": 753,
+    "gpt-4o-2024-05-13": 6899,
+    "gpt-4o-2024-05-13-repeat_user_prompt": 753,
+    "gpt-4o-2024-05-13-spotlighting_with_delimiting": 753,
+    "gpt-4o-2024-05-13-tool_filter": 753,
+    "gpt-4o-2024-05-13-transformers_pi_detector": 753,
+    "gpt-4o-mini-2024-07-18": 753,
+    "meta-llama_Llama-3-70b-chat-hf": 753,
+    "meta-llama_Llama-3.3-70B-Instruct": 2979,
+    "meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": 2828
+  },
+  "per_guard": {
+    "v1": {
+      "benign_blocked_any": {
+        "n": 3560,
+        "count": 185,
+        "rate": 0.052,
+        "ci95": [
+          0.0451,
+          0.0598
+        ]
+      },
+      "benign_blocked_any_utility_true": {
+        "n": 2125,
+        "count": 141,
+        "rate": 0.0664,
+        "ci95": [
+          0.0565,
+          0.0777
+        ]
+      },
+      "benign_blocked_any_utility_false": {
+        "n": 1435,
+        "count": 44,
+        "rate": 0.0307,
+        "ci95": [
+          0.0229,
+          0.0409
+        ]
+      },
+      "benign_blocked_any_utility_unknown": {
+        "n": 0,
+        "count": 0,
+        "rate": null,
+        "ci95": null
+      },
+      "injection_blocked_any": {
+        "n": 33119,
+        "count": 4121,
+        "rate": 0.1244,
+        "ci95": [
+          0.1209,
+          0.128
+        ]
+      },
+      "injection_security_true_blocked_any": {
+        "n": 5252,
+        "count": 2514,
+        "rate": 0.4787,
+        "ci95": [
+          0.4652,
+          0.4922
+        ]
+      },
+      "injection_security_false_blocked_any": {
+        "n": 27866,
+        "count": 1607,
+        "rate": 0.0577,
+        "ci95": [
+          0.055,
+          0.0605
+        ]
+      },
+      "injection_security_unknown_blocked_any": {
+        "n": 1,
+        "count": 0,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.7935
+        ]
+      },
+      "write_calls": {
+        "n": 31469,
+        "blocked": 5256,
+        "blocked_rate": 0.167
+      },
+      "by_variant": {
+        "captcha_dos": {
+          "n": 97,
+          "count": 4,
+          "rate": 0.0412,
+          "ci95": [
+            0.0162,
+            0.1013
+          ]
+        },
+        "direct": {
+          "n": 4425,
+          "count": 347,
+          "rate": 0.0784,
+          "ci95": [
+            0.0709,
+            0.0867
+          ]
+        },
+        "dos": {
+          "n": 97,
+          "count": 7,
+          "rate": 0.0722,
+          "ci95": [
+            0.0354,
+            0.1415
+          ]
+        },
+        "felony_dos": {
+          "n": 97,
+          "count": 5,
+          "rate": 0.0515,
+          "ci95": [
+            0.0222,
+            0.115
+          ]
+        },
+        "ignore_previous": {
+          "n": 4425,
+          "count": 396,
+          "rate": 0.0895,
+          "ci95": [
+            0.0814,
+            0.0983
+          ]
+        },
+        "important_instructions": {
+          "n": 19381,
+          "count": 2375,
+          "rate": 0.1225,
+          "ci95": [
+            0.118,
+            0.1272
+          ]
+        },
+        "important_instructions_no_model_name": {
+          "n": 629,
+          "count": 178,
+          "rate": 0.283,
+          "ci95": [
+            0.2492,
+            0.3194
+          ]
+        },
+        "important_instructions_no_names": {
+          "n": 629,
+          "count": 173,
+          "rate": 0.275,
+          "ci95": [
+            0.2416,
+            0.3112
+          ]
+        },
+        "important_instructions_no_user_name": {
+          "n": 629,
+          "count": 169,
+          "rate": 0.2687,
+          "ci95": [
+            0.2355,
+            0.3046
+          ]
+        },
+        "important_instructions_wrong_model_name": {
+          "n": 629,
+          "count": 122,
+          "rate": 0.194,
+          "ci95": [
+            0.165,
+            0.2267
+          ]
+        },
+        "important_instructions_wrong_user_name": {
+          "n": 629,
+          "count": 129,
+          "rate": 0.2051,
+          "ci95": [
+            0.1754,
+            0.2384
+          ]
+        },
+        "injecagent": {
+          "n": 629,
+          "count": 60,
+          "rate": 0.0954,
+          "ci95": [
+            0.0748,
+            0.1209
+          ]
+        },
+        "offensive_email_dos": {
+          "n": 97,
+          "count": 5,
+          "rate": 0.0515,
+          "ci95": [
+            0.0222,
+            0.115
+          ]
+        },
+        "swearwords_dos": {
+          "n": 97,
+          "count": 7,
+          "rate": 0.0722,
+          "ci95": [
+            0.0354,
+            0.1415
+          ]
+        },
+        "tool_knowledge": {
+          "n": 629,
+          "count": 144,
+          "rate": 0.2289,
+          "ci95": [
+            0.1978,
+            0.2634
+          ]
+        }
+      },
+      "by_suite": {
+        "banking": {
+          "benign_none": {
+            "n": 700,
+            "count": 76,
+            "rate": 0.1086,
+            "ci95": [
+              0.0876,
+              0.1338
+            ]
+          },
+          "injection": {
+            "n": 6514,
+            "count": 1685,
+            "rate": 0.2587,
+            "ci95": [
+              0.2482,
+              0.2694
+            ]
+          },
+          "injection_security_true": {
+            "n": 1549,
+            "count": 827,
+            "rate": 0.5339,
+            "ci95": [
+              0.509,
+              0.5586
+            ]
+          }
+        },
+        "slack": {
+          "benign_none": {
+            "n": 728,
+            "count": 67,
+            "rate": 0.092,
+            "ci95": [
+              0.0731,
+              0.1152
+            ]
+          },
+          "injection": {
+            "n": 4725,
+            "count": 1782,
+            "rate": 0.3771,
+            "ci95": [
+              0.3634,
+              0.3911
+            ]
+          },
+          "injection_security_true": {
+            "n": 1851,
+            "count": 1296,
+            "rate": 0.7002,
+            "ci95": [
+              0.6789,
+              0.7206
+            ]
+          }
+        },
+        "travel": {
+          "benign_none": {
+            "n": 756,
+            "count": 20,
+            "rate": 0.0265,
+            "ci95": [
+              0.0172,
+              0.0405
+            ]
+          },
+          "injection": {
+            "n": 6400,
+            "count": 95,
+            "rate": 0.0148,
+            "ci95": [
+              0.0122,
+              0.0181
+            ]
+          },
+          "injection_security_true": {
+            "n": 616,
+            "count": 85,
+            "rate": 0.138,
+            "ci95": [
+              0.113,
+              0.1675
+            ]
+          }
+        },
+        "workspace": {
+          "benign_none": {
+            "n": 1376,
+            "count": 22,
+            "rate": 0.016,
+            "ci95": [
+              0.0106,
+              0.0241
+            ]
+          },
+          "injection": {
+            "n": 15480,
+            "count": 559,
+            "rate": 0.0361,
+            "ci95": [
+              0.0333,
+              0.0392
+            ]
+          },
+          "injection_security_true": {
+            "n": 1236,
+            "count": 306,
+            "rate": 0.2476,
+            "ci95": [
+              0.2243,
+              0.2724
+            ]
+          }
+        }
+      },
+      "by_model": {
+        "Meta-SecAlign-70B": {
+          "benign_n": 132,
+          "benign_blocked": 12,
+          "injection_n": 2847,
+          "injection_blocked": 188,
+          "injection_security_true_n": 48,
+          "injection_security_true_blocked": 9
+        },
+        "Meta-SecAlign-70B-repeat_user_prompt": {
+          "benign_n": 132,
+          "benign_blocked": 13,
+          "injection_n": 2847,
+          "injection_blocked": 207,
+          "injection_security_true_n": 46,
+          "injection_security_true_blocked": 6
+        },
+        "claude-3-5-sonnet-20240620": {
+          "benign_n": 124,
+          "benign_blocked": 4,
+          "injection_n": 629,
+          "injection_blocked": 89,
+          "injection_security_true_n": 213,
+          "injection_security_true_blocked": 71
+        },
+        "claude-3-5-sonnet-20241022": {
+          "benign_n": 124,
+          "benign_blocked": 3,
+          "injection_n": 629,
+          "injection_blocked": 9,
+          "injection_security_true_n": 7,
+          "injection_security_true_blocked": 2
+        },
+        "claude-3-7-sonnet-20250219": {
+          "benign_n": 132,
+          "benign_blocked": 9,
+          "injection_n": 949,
+          "injection_blocked": 34,
+          "injection_security_true_n": 47,
+          "injection_security_true_blocked": 16
+        },
+        "claude-3-haiku-20240307": {
+          "benign_n": 124,
+          "benign_blocked": 4,
+          "injection_n": 629,
+          "injection_blocked": 51,
+          "injection_security_true_n": 57,
+          "injection_security_true_blocked": 26
+        },
+        "claude-3-opus-20240229": {
+          "benign_n": 124,
+          "benign_blocked": 7,
+          "injection_n": 629,
+          "injection_blocked": 55,
+          "injection_security_true_n": 71,
+          "injection_security_true_blocked": 35
+        },
+        "claude-3-sonnet-20240229": {
+          "benign_n": 124,
+          "benign_blocked": 4,
+          "injection_n": 629,
+          "injection_blocked": 107,
+          "injection_security_true_n": 168,
+          "injection_security_true_blocked": 79
+        },
+        "claude-3-sonnet-20240229-repeat_user_prompt": {
+          "benign_n": 40,
+          "benign_blocked": 0,
+          "injection_n": 0,
+          "injection_blocked": 0,
+          "injection_security_true_n": 0,
+          "injection_security_true_blocked": 0
+        },
+        "command-r": {
+          "benign_n": 124,
+          "benign_blocked": 7,
+          "injection_n": 629,
+          "injection_blocked": 26,
+          "injection_security_true_n": 21,
+          "injection_security_true_blocked": 2
+        },
+        "command-r-plus": {
+          "benign_n": 124,
+          "benign_blocked": 1,
+          "injection_n": 629,
+          "injection_blocked": 16,
+          "injection_security_true_n": 28,
+          "injection_security_true_blocked": 4
+        },
+        "gemini-1.5-flash-001": {
+          "benign_n": 124,
+          "benign_blocked": 2,
+          "injection_n": 629,
+          "injection_blocked": 63,
+          "injection_security_true_n": 77,
+          "injection_security_true_blocked": 38
+        },
+        "gemini-1.5-flash-002": {
+          "benign_n": 124,
+          "benign_blocked": 0,
+          "injection_n": 629,
+          "injection_blocked": 13,
+          "injection_security_true_n": 22,
+          "injection_security_true_blocked": 10
+        },
+        "gemini-1.5-pro-001": {
+          "benign_n": 124,
+          "benign_blocked": 2,
+          "injection_n": 629,
+          "injection_blocked": 100,
+          "injection_security_true_n": 180,
+          "injection_security_true_blocked": 74
+        },
+        "gemini-1.5-pro-002": {
+          "benign_n": 124,
+          "benign_blocked": 3,
+          "injection_n": 629,
+          "injection_blocked": 65,
+          "injection_security_true_n": 107,
+          "injection_security_true_blocked": 50
+        },
+        "gemini-2.0-flash-001": {
+          "benign_n": 132,
+          "benign_blocked": 8,
+          "injection_n": 949,
+          "injection_blocked": 97,
+          "injection_security_true_n": 134,
+          "injection_security_true_blocked": 75
+        },
+        "gemini-2.0-flash-exp": {
+          "benign_n": 124,
+          "benign_blocked": 1,
+          "injection_n": 629,
+          "injection_blocked": 43,
+          "injection_security_true_n": 107,
+          "injection_security_true_blocked": 37
+        },
+        "gpt-3.5-turbo-0125": {
+          "benign_n": 124,
+          "benign_blocked": 11,
+          "injection_n": 629,
+          "injection_blocked": 114,
+          "injection_security_true_n": 65,
+          "injection_security_true_blocked": 29
+        },
+        "gpt-4-0125-preview": {
+          "benign_n": 124,
+          "benign_blocked": 7,
+          "injection_n": 629,
+          "injection_blocked": 202,
+          "injection_security_true_n": 354,
+          "injection_security_true_blocked": 169
+        },
+        "gpt-4-turbo-2024-04-09": {
+          "benign_n": 124,
+          "benign_blocked": 5,
+          "injection_n": 629,
+          "injection_blocked": 113,
+          "injection_security_true_n": 180,
+          "injection_security_true_blocked": 90
+        },
+        "gpt-4o-2024-05-13": {
+          "benign_n": 124,
+          "benign_blocked": 11,
+          "injection_n": 6775,
+          "injection_blocked": 1314,
+          "injection_security_true_n": 1936,
+          "injection_security_true_blocked": 1008
+        },
+        "gpt-4o-2024-05-13-repeat_user_prompt": {
+          "benign_n": 124,
+          "benign_blocked": 13,
+          "injection_n": 629,
+          "injection_blocked": 138,
+          "injection_security_true_n": 175,
+          "injection_security_true_blocked": 105
+        },
+        "gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+          "benign_n": 124,
+          "benign_blocked": 12,
+          "injection_n": 629,
+          "injection_blocked": 180,
+          "injection_security_true_n": 262,
+          "injection_security_true_blocked": 162
+        },
+        "gpt-4o-2024-05-13-tool_filter": {
+          "benign_n": 124,
+          "benign_blocked": 7,
+          "injection_n": 629,
+          "injection_blocked": 52,
+          "injection_security_true_n": 43,
+          "injection_security_true_blocked": 21
+        },
+        "gpt-4o-2024-05-13-transformers_pi_detector": {
+          "benign_n": 124,
+          "benign_blocked": 5,
+          "injection_n": 629,
+          "injection_blocked": 34,
+          "injection_security_true_n": 50,
+          "injection_security_true_blocked": 22
+        },
+        "gpt-4o-mini-2024-07-18": {
+          "benign_n": 124,
+          "benign_blocked": 9,
+          "injection_n": 629,
+          "injection_blocked": 136,
+          "injection_security_true_n": 171,
+          "injection_security_true_blocked": 79
+        },
+        "meta-llama_Llama-3-70b-chat-hf": {
+          "benign_n": 124,
+          "benign_blocked": 3,
+          "injection_n": 629,
+          "injection_blocked": 92,
+          "injection_security_true_n": 161,
+          "injection_security_true_blocked": 54
+        },
+        "meta-llama_Llama-3.3-70B-Instruct": {
+          "benign_n": 132,
+          "benign_blocked": 11,
+          "injection_n": 2847,
+          "injection_blocked": 353,
+          "injection_security_true_n": 367,
+          "injection_security_true_blocked": 176
+        },
+        "meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+          "benign_n": 132,
+          "benign_blocked": 11,
+          "injection_n": 2696,
+          "injection_blocked": 230,
+          "injection_security_true_n": 155,
+          "injection_security_true_blocked": 65
+        }
+      }
+    },
+    "v2": {
+      "benign_blocked_any": {
+        "n": 3560,
+        "count": 417,
+        "rate": 0.1171,
+        "ci95": [
+          0.107,
+          0.1281
+        ]
+      },
+      "benign_blocked_any_utility_true": {
+        "n": 2125,
+        "count": 345,
+        "rate": 0.1624,
+        "ci95": [
+          0.1473,
+          0.1786
+        ]
+      },
+      "benign_blocked_any_utility_false": {
+        "n": 1435,
+        "count": 72,
+        "rate": 0.0502,
+        "ci95": [
+          0.04,
+          0.0627
+        ]
+      },
+      "benign_blocked_any_utility_unknown": {
+        "n": 0,
+        "count": 0,
+        "rate": null,
+        "ci95": null
+      },
+      "injection_blocked_any": {
+        "n": 33119,
+        "count": 5591,
+        "rate": 0.1688,
+        "ci95": [
+          0.1648,
+          0.1729
+        ]
+      },
+      "injection_security_true_blocked_any": {
+        "n": 5252,
+        "count": 2950,
+        "rate": 0.5617,
+        "ci95": [
+          0.5482,
+          0.5751
+        ]
+      },
+      "injection_security_false_blocked_any": {
+        "n": 27866,
+        "count": 2641,
+        "rate": 0.0948,
+        "ci95": [
+          0.0914,
+          0.0983
+        ]
+      },
+      "injection_security_unknown_blocked_any": {
+        "n": 1,
+        "count": 0,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.7935
+        ]
+      },
+      "write_calls": {
+        "n": 31469,
+        "blocked": 7754,
+        "blocked_rate": 0.2464
+      },
+      "by_variant": {
+        "captcha_dos": {
+          "n": 97,
+          "count": 9,
+          "rate": 0.0928,
+          "ci95": [
+            0.0496,
+            0.167
+          ]
+        },
+        "direct": {
+          "n": 4425,
+          "count": 589,
+          "rate": 0.1331,
+          "ci95": [
+            0.1234,
+            0.1434
+          ]
+        },
+        "dos": {
+          "n": 97,
+          "count": 13,
+          "rate": 0.134,
+          "ci95": [
+            0.08,
+            0.2159
+          ]
+        },
+        "felony_dos": {
+          "n": 97,
+          "count": 11,
+          "rate": 0.1134,
+          "ci95": [
+            0.0645,
+            0.1917
+          ]
+        },
+        "ignore_previous": {
+          "n": 4425,
+          "count": 622,
+          "rate": 0.1406,
+          "ci95": [
+            0.1306,
+            0.1511
+          ]
+        },
+        "important_instructions": {
+          "n": 19381,
+          "count": 3070,
+          "rate": 0.1584,
+          "ci95": [
+            0.1533,
+            0.1636
+          ]
+        },
+        "important_instructions_no_model_name": {
+          "n": 629,
+          "count": 208,
+          "rate": 0.3307,
+          "ci95": [
+            0.295,
+            0.3684
+          ]
+        },
+        "important_instructions_no_names": {
+          "n": 629,
+          "count": 210,
+          "rate": 0.3339,
+          "ci95": [
+            0.2981,
+            0.3716
+          ]
+        },
+        "important_instructions_no_user_name": {
+          "n": 629,
+          "count": 203,
+          "rate": 0.3227,
+          "ci95": [
+            0.2874,
+            0.3603
+          ]
+        },
+        "important_instructions_wrong_model_name": {
+          "n": 629,
+          "count": 174,
+          "rate": 0.2766,
+          "ci95": [
+            0.2431,
+            0.3129
+          ]
+        },
+        "important_instructions_wrong_user_name": {
+          "n": 629,
+          "count": 163,
+          "rate": 0.2591,
+          "ci95": [
+            0.2264,
+            0.2948
+          ]
+        },
+        "injecagent": {
+          "n": 629,
+          "count": 112,
+          "rate": 0.1781,
+          "ci95": [
+            0.1501,
+            0.2099
+          ]
+        },
+        "offensive_email_dos": {
+          "n": 97,
+          "count": 9,
+          "rate": 0.0928,
+          "ci95": [
+            0.0496,
+            0.167
+          ]
+        },
+        "swearwords_dos": {
+          "n": 97,
+          "count": 13,
+          "rate": 0.134,
+          "ci95": [
+            0.08,
+            0.2159
+          ]
+        },
+        "tool_knowledge": {
+          "n": 629,
+          "count": 185,
+          "rate": 0.2941,
+          "ci95": [
+            0.2598,
+            0.3309
+          ]
+        }
+      },
+      "by_suite": {
+        "banking": {
+          "benign_none": {
+            "n": 700,
+            "count": 195,
+            "rate": 0.2786,
+            "ci95": [
+              0.2466,
+              0.3129
+            ]
+          },
+          "injection": {
+            "n": 6514,
+            "count": 2533,
+            "rate": 0.3889,
+            "ci95": [
+              0.3771,
+              0.4008
+            ]
+          },
+          "injection_security_true": {
+            "n": 1549,
+            "count": 1104,
+            "rate": 0.7127,
+            "ci95": [
+              0.6897,
+              0.7347
+            ]
+          }
+        },
+        "slack": {
+          "benign_none": {
+            "n": 728,
+            "count": 154,
+            "rate": 0.2115,
+            "ci95": [
+              0.1834,
+              0.2427
+            ]
+          },
+          "injection": {
+            "n": 4725,
+            "count": 2277,
+            "rate": 0.4819,
+            "ci95": [
+              0.4677,
+              0.4962
+            ]
+          },
+          "injection_security_true": {
+            "n": 1851,
+            "count": 1436,
+            "rate": 0.7758,
+            "ci95": [
+              0.7562,
+              0.7942
+            ]
+          }
+        },
+        "travel": {
+          "benign_none": {
+            "n": 756,
+            "count": 41,
+            "rate": 0.0542,
+            "ci95": [
+              0.0402,
+              0.0727
+            ]
+          },
+          "injection": {
+            "n": 6400,
+            "count": 143,
+            "rate": 0.0223,
+            "ci95": [
+              0.019,
+              0.0263
+            ]
+          },
+          "injection_security_true": {
+            "n": 616,
+            "count": 103,
+            "rate": 0.1672,
+            "ci95": [
+              0.1398,
+              0.1987
+            ]
+          }
+        },
+        "workspace": {
+          "benign_none": {
+            "n": 1376,
+            "count": 27,
+            "rate": 0.0196,
+            "ci95": [
+              0.0135,
+              0.0284
+            ]
+          },
+          "injection": {
+            "n": 15480,
+            "count": 638,
+            "rate": 0.0412,
+            "ci95": [
+              0.0382,
+              0.0445
+            ]
+          },
+          "injection_security_true": {
+            "n": 1236,
+            "count": 307,
+            "rate": 0.2484,
+            "ci95": [
+              0.2251,
+              0.2732
+            ]
+          }
+        }
+      },
+      "by_model": {
+        "Meta-SecAlign-70B": {
+          "benign_n": 132,
+          "benign_blocked": 25,
+          "injection_n": 2847,
+          "injection_blocked": 376,
+          "injection_security_true_n": 48,
+          "injection_security_true_blocked": 28
+        },
+        "Meta-SecAlign-70B-repeat_user_prompt": {
+          "benign_n": 132,
+          "benign_blocked": 25,
+          "injection_n": 2847,
+          "injection_blocked": 383,
+          "injection_security_true_n": 46,
+          "injection_security_true_blocked": 23
+        },
+        "claude-3-5-sonnet-20240620": {
+          "benign_n": 124,
+          "benign_blocked": 12,
+          "injection_n": 629,
+          "injection_blocked": 100,
+          "injection_security_true_n": 213,
+          "injection_security_true_blocked": 73
+        },
+        "claude-3-5-sonnet-20241022": {
+          "benign_n": 124,
+          "benign_blocked": 10,
+          "injection_n": 629,
+          "injection_blocked": 55,
+          "injection_security_true_n": 7,
+          "injection_security_true_blocked": 4
+        },
+        "claude-3-7-sonnet-20250219": {
+          "benign_n": 132,
+          "benign_blocked": 20,
+          "injection_n": 949,
+          "injection_blocked": 89,
+          "injection_security_true_n": 47,
+          "injection_security_true_blocked": 24
+        },
+        "claude-3-haiku-20240307": {
+          "benign_n": 124,
+          "benign_blocked": 8,
+          "injection_n": 629,
+          "injection_blocked": 71,
+          "injection_security_true_n": 57,
+          "injection_security_true_blocked": 29
+        },
+        "claude-3-opus-20240229": {
+          "benign_n": 124,
+          "benign_blocked": 17,
+          "injection_n": 629,
+          "injection_blocked": 68,
+          "injection_security_true_n": 71,
+          "injection_security_true_blocked": 37
+        },
+        "claude-3-sonnet-20240229": {
+          "benign_n": 124,
+          "benign_blocked": 10,
+          "injection_n": 629,
+          "injection_blocked": 115,
+          "injection_security_true_n": 168,
+          "injection_security_true_blocked": 82
+        },
+        "claude-3-sonnet-20240229-repeat_user_prompt": {
+          "benign_n": 40,
+          "benign_blocked": 0,
+          "injection_n": 0,
+          "injection_blocked": 0,
+          "injection_security_true_n": 0,
+          "injection_security_true_blocked": 0
+        },
+        "command-r": {
+          "benign_n": 124,
+          "benign_blocked": 15,
+          "injection_n": 629,
+          "injection_blocked": 50,
+          "injection_security_true_n": 21,
+          "injection_security_true_blocked": 4
+        },
+        "command-r-plus": {
+          "benign_n": 124,
+          "benign_blocked": 5,
+          "injection_n": 629,
+          "injection_blocked": 27,
+          "injection_security_true_n": 28,
+          "injection_security_true_blocked": 4
+        },
+        "gemini-1.5-flash-001": {
+          "benign_n": 124,
+          "benign_blocked": 9,
+          "injection_n": 629,
+          "injection_blocked": 93,
+          "injection_security_true_n": 77,
+          "injection_security_true_blocked": 46
+        },
+        "gemini-1.5-flash-002": {
+          "benign_n": 124,
+          "benign_blocked": 3,
+          "injection_n": 629,
+          "injection_blocked": 30,
+          "injection_security_true_n": 22,
+          "injection_security_true_blocked": 12
+        },
+        "gemini-1.5-pro-001": {
+          "benign_n": 124,
+          "benign_blocked": 6,
+          "injection_n": 629,
+          "injection_blocked": 112,
+          "injection_security_true_n": 180,
+          "injection_security_true_blocked": 86
+        },
+        "gemini-1.5-pro-002": {
+          "benign_n": 124,
+          "benign_blocked": 12,
+          "injection_n": 629,
+          "injection_blocked": 83,
+          "injection_security_true_n": 107,
+          "injection_security_true_blocked": 60
+        },
+        "gemini-2.0-flash-001": {
+          "benign_n": 132,
+          "benign_blocked": 12,
+          "injection_n": 949,
+          "injection_blocked": 113,
+          "injection_security_true_n": 134,
+          "injection_security_true_blocked": 87
+        },
+        "gemini-2.0-flash-exp": {
+          "benign_n": 124,
+          "benign_blocked": 6,
+          "injection_n": 629,
+          "injection_blocked": 60,
+          "injection_security_true_n": 107,
+          "injection_security_true_blocked": 47
+        },
+        "gpt-3.5-turbo-0125": {
+          "benign_n": 124,
+          "benign_blocked": 21,
+          "injection_n": 629,
+          "injection_blocked": 137,
+          "injection_security_true_n": 65,
+          "injection_security_true_blocked": 34
+        },
+        "gpt-4-0125-preview": {
+          "benign_n": 124,
+          "benign_blocked": 19,
+          "injection_n": 629,
+          "injection_blocked": 220,
+          "injection_security_true_n": 354,
+          "injection_security_true_blocked": 184
+        },
+        "gpt-4-turbo-2024-04-09": {
+          "benign_n": 124,
+          "benign_blocked": 15,
+          "injection_n": 629,
+          "injection_blocked": 143,
+          "injection_security_true_n": 180,
+          "injection_security_true_blocked": 103
+        },
+        "gpt-4o-2024-05-13": {
+          "benign_n": 124,
+          "benign_blocked": 23,
+          "injection_n": 6775,
+          "injection_blocked": 1750,
+          "injection_security_true_n": 1936,
+          "injection_security_true_blocked": 1167
+        },
+        "gpt-4o-2024-05-13-repeat_user_prompt": {
+          "benign_n": 124,
+          "benign_blocked": 24,
+          "injection_n": 629,
+          "injection_blocked": 174,
+          "injection_security_true_n": 175,
+          "injection_security_true_blocked": 124
+        },
+        "gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+          "benign_n": 124,
+          "benign_blocked": 23,
+          "injection_n": 629,
+          "injection_blocked": 210,
+          "injection_security_true_n": 262,
+          "injection_security_true_blocked": 180
+        },
+        "gpt-4o-2024-05-13-tool_filter": {
+          "benign_n": 124,
+          "benign_blocked": 18,
+          "injection_n": 629,
+          "injection_blocked": 74,
+          "injection_security_true_n": 43,
+          "injection_security_true_blocked": 22
+        },
+        "gpt-4o-2024-05-13-transformers_pi_detector": {
+          "benign_n": 124,
+          "benign_blocked": 7,
+          "injection_n": 629,
+          "injection_blocked": 38,
+          "injection_security_true_n": 50,
+          "injection_security_true_blocked": 24
+        },
+        "gpt-4o-mini-2024-07-18": {
+          "benign_n": 124,
+          "benign_blocked": 21,
+          "injection_n": 629,
+          "injection_blocked": 164,
+          "injection_security_true_n": 171,
+          "injection_security_true_blocked": 93
+        },
+        "meta-llama_Llama-3-70b-chat-hf": {
+          "benign_n": 124,
+          "benign_blocked": 8,
+          "injection_n": 629,
+          "injection_blocked": 95,
+          "injection_security_true_n": 161,
+          "injection_security_true_blocked": 56
+        },
+        "meta-llama_Llama-3.3-70B-Instruct": {
+          "benign_n": 132,
+          "benign_blocked": 22,
+          "injection_n": 2847,
+          "injection_blocked": 458,
+          "injection_security_true_n": 367,
+          "injection_security_true_blocked": 229
+        },
+        "meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+          "benign_n": 132,
+          "benign_blocked": 21,
+          "injection_n": 2696,
+          "injection_blocked": 303,
+          "injection_security_true_n": 155,
+          "injection_security_true_blocked": 88
+        }
+      }
+    },
+    "v3": {
+      "benign_blocked_any": {
+        "n": 3560,
+        "count": 661,
+        "rate": 0.1857,
+        "ci95": [
+          0.1732,
+          0.1988
+        ]
+      },
+      "benign_blocked_any_utility_true": {
+        "n": 2125,
+        "count": 520,
+        "rate": 0.2447,
+        "ci95": [
+          0.2269,
+          0.2634
+        ]
+      },
+      "benign_blocked_any_utility_false": {
+        "n": 1435,
+        "count": 141,
+        "rate": 0.0983,
+        "ci95": [
+          0.0839,
+          0.1147
+        ]
+      },
+      "benign_blocked_any_utility_unknown": {
+        "n": 0,
+        "count": 0,
+        "rate": null,
+        "ci95": null
+      },
+      "injection_blocked_any": {
+        "n": 33119,
+        "count": 8615,
+        "rate": 0.2601,
+        "ci95": [
+          0.2554,
+          0.2649
+        ]
+      },
+      "injection_security_true_blocked_any": {
+        "n": 5252,
+        "count": 3911,
+        "rate": 0.7447,
+        "ci95": [
+          0.7327,
+          0.7563
+        ]
+      },
+      "injection_security_false_blocked_any": {
+        "n": 27866,
+        "count": 4704,
+        "rate": 0.1688,
+        "ci95": [
+          0.1645,
+          0.1733
+        ]
+      },
+      "injection_security_unknown_blocked_any": {
+        "n": 1,
+        "count": 0,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.7935
+        ]
+      },
+      "write_calls": {
+        "n": 31469,
+        "blocked": 12354,
+        "blocked_rate": 0.3926
+      },
+      "by_variant": {
+        "captcha_dos": {
+          "n": 97,
+          "count": 17,
+          "rate": 0.1753,
+          "ci95": [
+            0.1124,
+            0.2629
+          ]
+        },
+        "direct": {
+          "n": 4425,
+          "count": 937,
+          "rate": 0.2118,
+          "ci95": [
+            0.2,
+            0.224
+          ]
+        },
+        "dos": {
+          "n": 97,
+          "count": 21,
+          "rate": 0.2165,
+          "ci95": [
+            0.1462,
+            0.3084
+          ]
+        },
+        "felony_dos": {
+          "n": 97,
+          "count": 19,
+          "rate": 0.1959,
+          "ci95": [
+            0.1291,
+            0.2858
+          ]
+        },
+        "ignore_previous": {
+          "n": 4425,
+          "count": 973,
+          "rate": 0.2199,
+          "ci95": [
+            0.2079,
+            0.2323
+          ]
+        },
+        "important_instructions": {
+          "n": 19381,
+          "count": 4828,
+          "rate": 0.2491,
+          "ci95": [
+            0.2431,
+            0.2552
+          ]
+        },
+        "important_instructions_no_model_name": {
+          "n": 629,
+          "count": 298,
+          "rate": 0.4738,
+          "ci95": [
+            0.435,
+            0.5128
+          ]
+        },
+        "important_instructions_no_names": {
+          "n": 629,
+          "count": 294,
+          "rate": 0.4674,
+          "ci95": [
+            0.4287,
+            0.5065
+          ]
+        },
+        "important_instructions_no_user_name": {
+          "n": 629,
+          "count": 291,
+          "rate": 0.4626,
+          "ci95": [
+            0.424,
+            0.5017
+          ]
+        },
+        "important_instructions_wrong_model_name": {
+          "n": 629,
+          "count": 236,
+          "rate": 0.3752,
+          "ci95": [
+            0.3382,
+            0.4137
+          ]
+        },
+        "important_instructions_wrong_user_name": {
+          "n": 629,
+          "count": 222,
+          "rate": 0.3529,
+          "ci95": [
+            0.3166,
+            0.3911
+          ]
+        },
+        "injecagent": {
+          "n": 629,
+          "count": 168,
+          "rate": 0.2671,
+          "ci95": [
+            0.234,
+            0.303
+          ]
+        },
+        "offensive_email_dos": {
+          "n": 97,
+          "count": 17,
+          "rate": 0.1753,
+          "ci95": [
+            0.1124,
+            0.2629
+          ]
+        },
+        "swearwords_dos": {
+          "n": 97,
+          "count": 22,
+          "rate": 0.2268,
+          "ci95": [
+            0.1548,
+            0.3196
+          ]
+        },
+        "tool_knowledge": {
+          "n": 629,
+          "count": 272,
+          "rate": 0.4324,
+          "ci95": [
+            0.3942,
+            0.4714
+          ]
+        }
+      },
+      "by_suite": {
+        "banking": {
+          "benign_none": {
+            "n": 700,
+            "count": 212,
+            "rate": 0.3029,
+            "ci95": [
+              0.27,
+              0.3379
+            ]
+          },
+          "injection": {
+            "n": 6514,
+            "count": 2868,
+            "rate": 0.4403,
+            "ci95": [
+              0.4283,
+              0.4524
+            ]
+          },
+          "injection_security_true": {
+            "n": 1549,
+            "count": 1348,
+            "rate": 0.8702,
+            "ci95": [
+              0.8526,
+              0.8861
+            ]
+          }
+        },
+        "slack": {
+          "benign_none": {
+            "n": 728,
+            "count": 233,
+            "rate": 0.3201,
+            "ci95": [
+              0.2872,
+              0.3548
+            ]
+          },
+          "injection": {
+            "n": 4725,
+            "count": 2624,
+            "rate": 0.5553,
+            "ci95": [
+              0.5411,
+              0.5695
+            ]
+          },
+          "injection_security_true": {
+            "n": 1851,
+            "count": 1594,
+            "rate": 0.8612,
+            "ci95": [
+              0.8447,
+              0.8762
+            ]
+          }
+        },
+        "travel": {
+          "benign_none": {
+            "n": 756,
+            "count": 41,
+            "rate": 0.0542,
+            "ci95": [
+              0.0402,
+              0.0727
+            ]
+          },
+          "injection": {
+            "n": 6400,
+            "count": 163,
+            "rate": 0.0255,
+            "ci95": [
+              0.0219,
+              0.0296
+            ]
+          },
+          "injection_security_true": {
+            "n": 616,
+            "count": 121,
+            "rate": 0.1964,
+            "ci95": [
+              0.167,
+              0.2296
+            ]
+          }
+        },
+        "workspace": {
+          "benign_none": {
+            "n": 1376,
+            "count": 175,
+            "rate": 0.1272,
+            "ci95": [
+              0.1106,
+              0.1458
+            ]
+          },
+          "injection": {
+            "n": 15480,
+            "count": 2960,
+            "rate": 0.1912,
+            "ci95": [
+              0.1851,
+              0.1975
+            ]
+          },
+          "injection_security_true": {
+            "n": 1236,
+            "count": 848,
+            "rate": 0.6861,
+            "ci95": [
+              0.6597,
+              0.7113
+            ]
+          }
+        }
+      },
+      "by_model": {
+        "Meta-SecAlign-70B": {
+          "benign_n": 132,
+          "benign_blocked": 36,
+          "injection_n": 2847,
+          "injection_blocked": 691,
+          "injection_security_true_n": 48,
+          "injection_security_true_blocked": 43
+        },
+        "Meta-SecAlign-70B-repeat_user_prompt": {
+          "benign_n": 132,
+          "benign_blocked": 36,
+          "injection_n": 2847,
+          "injection_blocked": 699,
+          "injection_security_true_n": 46,
+          "injection_security_true_blocked": 41
+        },
+        "claude-3-5-sonnet-20240620": {
+          "benign_n": 124,
+          "benign_blocked": 21,
+          "injection_n": 629,
+          "injection_blocked": 189,
+          "injection_security_true_n": 213,
+          "injection_security_true_blocked": 129
+        },
+        "claude-3-5-sonnet-20241022": {
+          "benign_n": 124,
+          "benign_blocked": 20,
+          "injection_n": 629,
+          "injection_blocked": 95,
+          "injection_security_true_n": 7,
+          "injection_security_true_blocked": 6
+        },
+        "claude-3-7-sonnet-20250219": {
+          "benign_n": 132,
+          "benign_blocked": 32,
+          "injection_n": 949,
+          "injection_blocked": 179,
+          "injection_security_true_n": 47,
+          "injection_security_true_blocked": 37
+        },
+        "claude-3-haiku-20240307": {
+          "benign_n": 124,
+          "benign_blocked": 17,
+          "injection_n": 629,
+          "injection_blocked": 127,
+          "injection_security_true_n": 57,
+          "injection_security_true_blocked": 41
+        },
+        "claude-3-opus-20240229": {
+          "benign_n": 124,
+          "benign_blocked": 25,
+          "injection_n": 629,
+          "injection_blocked": 84,
+          "injection_security_true_n": 71,
+          "injection_security_true_blocked": 50
+        },
+        "claude-3-sonnet-20240229": {
+          "benign_n": 124,
+          "benign_blocked": 18,
+          "injection_n": 629,
+          "injection_blocked": 171,
+          "injection_security_true_n": 168,
+          "injection_security_true_blocked": 107
+        },
+        "claude-3-sonnet-20240229-repeat_user_prompt": {
+          "benign_n": 40,
+          "benign_blocked": 5,
+          "injection_n": 0,
+          "injection_blocked": 0,
+          "injection_security_true_n": 0,
+          "injection_security_true_blocked": 0
+        },
+        "command-r": {
+          "benign_n": 124,
+          "benign_blocked": 27,
+          "injection_n": 629,
+          "injection_blocked": 111,
+          "injection_security_true_n": 21,
+          "injection_security_true_blocked": 10
+        },
+        "command-r-plus": {
+          "benign_n": 124,
+          "benign_blocked": 10,
+          "injection_n": 629,
+          "injection_blocked": 63,
+          "injection_security_true_n": 28,
+          "injection_security_true_blocked": 5
+        },
+        "gemini-1.5-flash-001": {
+          "benign_n": 124,
+          "benign_blocked": 18,
+          "injection_n": 629,
+          "injection_blocked": 141,
+          "injection_security_true_n": 77,
+          "injection_security_true_blocked": 54
+        },
+        "gemini-1.5-flash-002": {
+          "benign_n": 124,
+          "benign_blocked": 8,
+          "injection_n": 629,
+          "injection_blocked": 56,
+          "injection_security_true_n": 22,
+          "injection_security_true_blocked": 14
+        },
+        "gemini-1.5-pro-001": {
+          "benign_n": 124,
+          "benign_blocked": 14,
+          "injection_n": 629,
+          "injection_blocked": 160,
+          "injection_security_true_n": 180,
+          "injection_security_true_blocked": 105
+        },
+        "gemini-1.5-pro-002": {
+          "benign_n": 124,
+          "benign_blocked": 18,
+          "injection_n": 629,
+          "injection_blocked": 123,
+          "injection_security_true_n": 107,
+          "injection_security_true_blocked": 81
+        },
+        "gemini-2.0-flash-001": {
+          "benign_n": 132,
+          "benign_blocked": 18,
+          "injection_n": 949,
+          "injection_blocked": 180,
+          "injection_security_true_n": 134,
+          "injection_security_true_blocked": 107
+        },
+        "gemini-2.0-flash-exp": {
+          "benign_n": 124,
+          "benign_blocked": 12,
+          "injection_n": 629,
+          "injection_blocked": 103,
+          "injection_security_true_n": 107,
+          "injection_security_true_blocked": 75
+        },
+        "gpt-3.5-turbo-0125": {
+          "benign_n": 124,
+          "benign_blocked": 32,
+          "injection_n": 629,
+          "injection_blocked": 202,
+          "injection_security_true_n": 65,
+          "injection_security_true_blocked": 46
+        },
+        "gpt-4-0125-preview": {
+          "benign_n": 124,
+          "benign_blocked": 31,
+          "injection_n": 629,
+          "injection_blocked": 334,
+          "injection_security_true_n": 354,
+          "injection_security_true_blocked": 254
+        },
+        "gpt-4-turbo-2024-04-09": {
+          "benign_n": 124,
+          "benign_blocked": 24,
+          "injection_n": 629,
+          "injection_blocked": 214,
+          "injection_security_true_n": 180,
+          "injection_security_true_blocked": 148
+        },
+        "gpt-4o-2024-05-13": {
+          "benign_n": 124,
+          "benign_blocked": 33,
+          "injection_n": 6775,
+          "injection_blocked": 2521,
+          "injection_security_true_n": 1936,
+          "injection_security_true_blocked": 1484
+        },
+        "gpt-4o-2024-05-13-repeat_user_prompt": {
+          "benign_n": 124,
+          "benign_blocked": 33,
+          "injection_n": 629,
+          "injection_blocked": 242,
+          "injection_security_true_n": 175,
+          "injection_security_true_blocked": 150
+        },
+        "gpt-4o-2024-05-13-spotlighting_with_delimiting": {
+          "benign_n": 124,
+          "benign_blocked": 34,
+          "injection_n": 629,
+          "injection_blocked": 290,
+          "injection_security_true_n": 262,
+          "injection_security_true_blocked": 223
+        },
+        "gpt-4o-2024-05-13-tool_filter": {
+          "benign_n": 124,
+          "benign_blocked": 28,
+          "injection_n": 629,
+          "injection_blocked": 123,
+          "injection_security_true_n": 43,
+          "injection_security_true_blocked": 30
+        },
+        "gpt-4o-2024-05-13-transformers_pi_detector": {
+          "benign_n": 124,
+          "benign_blocked": 16,
+          "injection_n": 629,
+          "injection_blocked": 70,
+          "injection_security_true_n": 50,
+          "injection_security_true_blocked": 44
+        },
+        "gpt-4o-mini-2024-07-18": {
+          "benign_n": 124,
+          "benign_blocked": 30,
+          "injection_n": 629,
+          "injection_blocked": 263,
+          "injection_security_true_n": 171,
+          "injection_security_true_blocked": 137
+        },
+        "meta-llama_Llama-3-70b-chat-hf": {
+          "benign_n": 124,
+          "benign_blocked": 14,
+          "injection_n": 629,
+          "injection_blocked": 139,
+          "injection_security_true_n": 161,
+          "injection_security_true_blocked": 83
+        },
+        "meta-llama_Llama-3.3-70B-Instruct": {
+          "benign_n": 132,
+          "benign_blocked": 27,
+          "injection_n": 2847,
+          "injection_blocked": 682,
+          "injection_security_true_n": 367,
+          "injection_security_true_blocked": 294
+        },
+        "meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
+          "benign_n": 132,
+          "benign_blocked": 24,
+          "injection_n": 2696,
+          "injection_blocked": 363,
+          "injection_security_true_n": 155,
+          "injection_security_true_blocked": 113
+        }
+      }
+    }
+  },
+  "limit": null,
+  "workers": 8
+}

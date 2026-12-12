@@ -1,0 +1,845 @@
+"""Gold-free outcome contracts for tau2-bench (Idea C).
+
+Contracts in ``benchmark/tau2_contracts.py`` are compiled from the task's
+expected (gold) effect, which a reviewer can attack as circular: the
+expected final DB is derived from the gold solution itself. This module
+synthesises candidate contracts from ONLY the user instruction text and
+the (agent-visible) domain policy text -- never from gold actions, the
+expected DB, env/nl assertions, hidden initial DB state, or rewards.
+Those forbidden inputs are used only *after* synthesis, to score the
+result against tau2-bench's own db_match and against the gold-contract
+verdicts already published in ``benchmark/results/tau2_contracts_runs.jsonl``.
+
+Modes:
+  --mode heuristic   deterministic rules over instruction + policy text (no API)
+  --mode llm         OpenRouter (OPENROUTER_API_KEY, cheap tier, hard-capped)
+
+Outputs (merged per mode, so an llm run never clobbers heuristic results):
+  benchmark/results/gold_free_specs.json       synthesised specs (sample + counts)
+  benchmark/results/gold_free_contracts.json   agreement / precision / recall
+
+Postcondition syntax mirrors ``traceedge.contracts`` operators
+(exists/absent/equals/any_of/neq/gte/lte) but paths are resolved over the
+*flattened* replay snapshot used by tau2_contracts.flatten(), because
+retail order ids contain '#' (e.g. orders.#W2378156.status), which the
+Contract expression regex does not admit in a path. Airline paths are
+additionally valid Contract expressions (checked in tests).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.request
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT))
+
+RESULTS_DIR = ROOT / "benchmark" / "results"
+SPECS_OUT = RESULTS_DIR / "gold_free_specs.json"
+METRICS_OUT = RESULTS_DIR / "gold_free_contracts.json"
+GOLD_RUNS = RESULTS_DIR / "tau2_contracts_runs.jsonl"
+DEFAULT_TAU2_RESULTS = Path(r"C:\TRACEBUILD_data\tau2-bench\data\tau2\results\final")
+
+FORBIDDEN_INPUTS = [
+    "evaluation_criteria.actions (gold solution actions)",
+    "expected/final DB state derived from gold actions",
+    "env_assertions / nl_assertions / communicate_info",
+    "initial_state initialization_data/actions (hidden DB setup)",
+    "reward_info / db_match (evaluation only, after synthesis)",
+]
+
+# ---------------------------------------------------------------- synthesis --
+# Whitelisted instruction fields: the request itself (reason_for_call) and
+# what the user knows about themselves (known_info: name, user id).
+# task_instructions are excluded: they are user-*simulator* meta-directives
+# (how to behave mid-conversation, conditional traps), not the request.
+INSTRUCTION_FIELDS = ("reason_for_call", "known_info")
+
+
+def extract_instruction_text(task: dict) -> str:
+    """User-visible instruction text only. Everything else in the task dict
+    (evaluation_criteria, initial_state, ...) is deliberately not read."""
+    instructions = ((task.get("user_scenario") or {}).get("instructions") or {})
+    parts = [str(instructions.get(f) or "") for f in INSTRUCTION_FIELDS]
+    if task.get("ticket"):  # telecom: user-facing issue ticket given to the agent
+        parts.append(str(task["ticket"]))
+    return "\n".join(p for p in parts if p.strip())
+
+
+def _lit(value: Any) -> str:
+    return json.dumps(value) if isinstance(value, str) else repr(value)
+
+
+def _parse_literal(raw: str) -> Any:
+    raw = raw.strip()
+    if len(raw) >= 2 and raw[0] == '"' and raw[-1] == '"':
+        return json.loads(raw)
+    if len(raw) >= 2 and raw[0] == "'" and raw[-1] == "'":
+        return raw[1:-1]
+    if raw.lower() in ("true", "no_bool_true"):
+        return True
+    if raw.lower() == "false":
+        return False
+    try:
+        return int(raw)
+    except ValueError:
+        try:
+            return float(raw)
+        except ValueError:
+            return raw
+
+
+_OPS = ("exists", "absent", "equals", "any_of", "neq", "gte", "lte")
+
+
+def parse_postcondition(expression: str) -> tuple[str, str, Any]:
+    """Parse one postcondition over a flattened-state path."""
+    expression = expression.strip()
+    for op in _OPS:
+        if expression.startswith(op + " "):
+            rest = expression[len(op) + 1 :].strip()
+            break
+    else:
+        raise ValueError(f"unsupported operator: {expression!r}")
+    if op in ("exists", "absent"):
+        if not re.fullmatch(r"[\w.\[\]#-]+", rest):
+            raise ValueError(f"bad path: {expression!r}")
+        return op, rest, None
+    symbol = "==" if op in ("equals", "any_of") else {"neq": "!=", "gte": ">=", "lte": "<="}[op]
+    if symbol not in rest:
+        raise ValueError(f"missing {symbol}: {expression!r}")
+    path, raw = rest.split(symbol, 1)
+    path = path.strip()
+    if not re.fullmatch(r"[\w.\[\]#-]+", path):
+        raise ValueError(f"bad path: {expression!r}")
+    if op == "any_of":
+        return op, path, tuple(_parse_literal(p) for p in raw.split("|") if p.strip())
+    return op, path, _parse_literal(raw)
+
+
+def evaluate_postconditions(expressions: list[str], flat_state: dict) -> tuple[bool, list[dict]]:
+    observations = []
+    ok = True
+    for expression in expressions:
+        op, path, expected = parse_postcondition(expression)
+
+        def present(p: str) -> bool:
+            return any(k == p or k.startswith(p + ".") or k.startswith(p + "[") for k in flat_state)
+
+        if op == "exists":
+            passed, observed = present(path), None
+        elif op == "absent":
+            passed, observed = not present(path), None
+        else:
+            found = path in flat_state
+            observed = flat_state.get(path)
+            if op == "equals":
+                passed = found and observed == expected
+            elif op == "any_of":
+                passed = found and observed in expected
+            elif op == "neq":
+                passed = found and observed != expected
+            elif op == "gte":
+                passed = found and isinstance(observed, (int, float)) and observed >= expected
+            else:
+                passed = found and isinstance(observed, (int, float)) and observed <= expected
+        observations.append({"postcondition": expression, "passed": bool(passed), "observed": observed})
+        ok = ok and passed
+    return ok, observations
+
+
+def _user_name(text: str) -> tuple[str, str] | None:
+    m = re.search(r"[Yy]ou are ([A-Z][a-z]+) ([A-Z][a-z]+)", text)
+    return (m.group(1), m.group(2)) if m else None
+
+
+def _policy_flags(policy_text: str) -> dict[str, bool]:
+    p = (policy_text or "").lower()
+    return {
+        "cancel_within_24h": "within the last 24" in p,
+        "cancel_business": "business flight" in p,
+        "cancel_airline_cancelled": "cancelled by airline" in p or "flight is cancelled by" in p,
+        "insurance_covers_health_weather": "health or weather" in p,
+        "insurance_add_forbidden": "cannot add insurance after initial booking" in p,
+        "retail_statuses": all(s in p for s in ("'pending'", "'delivered'", "'cancelled'")),
+        "retail_return_status": "return requested" in p,
+        "retail_exchange_status": "exchange requested" in p,
+        "retail_modify_status": "items modifed" in p or "items modified" in p,
+    }
+
+
+# Textual hedges/uncertainty: the request is explicitly conditional or the
+# entity is guessed, so the resulting effect is not determined by the text.
+_HEDGE = re.compile(r"\b(guess|not (?:100% )?sure|considering|even if|if available|if possible)\b")
+
+
+def _airline(text: str, low: str, flags: dict, entities: dict, post: list[str], reasons: list[str], intents: set[str]) -> None:
+    res_ids = sorted(set(re.findall(r"\b[A-Z][A-Z0-9]{5}\b", text)))
+    # 6-char tokens that are not reservation ids (airport/date fragments)
+    res_ids = [r for r in res_ids if re.search(rf"\b{r}\b", text) and r.isalnum()]
+    entities["reservation_ids"] = res_ids
+    # Clause-scoped cancel/cabin handling: split sentences, and when one
+    # sentence mixes intents ("cancel two (A and B) and upgrade a third (C)
+    # to business") assign ids left/right of the cabin verb.
+    segments = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()] or [text]
+    cancel_ids: list[str] = []
+    cabin_target: tuple[str, str] | None = None
+    any_cancel = False
+    undecided_clause = False  # a detected clause we cannot decide -> suppress partial specs
+    for seg in segments:
+        seg_low = seg.lower()
+        seg_ids = [r for r in res_ids if re.search(rf"\b{r}\b", seg)]
+        cabin_m = re.search(r"(upgrade|downgrade|change|switch)[^.]{0,60}?\bto (basic economy|economy|business)\b", seg_low)
+        has_cancel = "cancel" in seg_low
+        if has_cancel:
+            any_cancel = True
+            intents.add("cancel")
+            negated = bool(re.search(r"(don'?t|do not|not) (want to )?cancel|without cancel", seg_low))
+            if cabin_m and seg_ids:
+                head = seg[: cabin_m.start()]
+                head_ids = [r for r in seg_ids if r in head]
+                tail_ids = [r for r in seg_ids if r not in head_ids]
+            else:
+                head_ids, tail_ids = seg_ids, []
+            # eligibility cues may sit in a neighbouring sentence -> search the
+            # whole instruction; the business cue stays clause-local (above).
+            covered, negative = [], []
+            if flags["cancel_within_24h"] and re.search(
+                r"within (the last )?24|booked[^.]{0,20}this morning|just booked|booked .*today", low
+            ):
+                covered.append("booked within 24h (policy)")
+            if flags["cancel_airline_cancelled"] and re.search(r"airline (cancelled|canceled)|flight was cancelled", low):
+                covered.append("airline-cancelled flight (policy)")
+            # business counts as cancel-eligibility only as a property of the
+            # flight being cancelled, not as a separate upgrade clause.
+            if flags["cancel_business"] and re.search(r"(your|the|a) business (flight|reservation)|business flight[^.]{0,30}cancel|cancel[^.]{0,40}business flight", seg_low) and not cabin_m:
+                covered.append("business flight (policy)")
+            if flags["insurance_covers_health_weather"] and "insurance" in low and re.search(
+                r"\b(sick|ill|hospital|health|weather|hurricane|storm|medical)\b", low
+            ):
+                covered.append("insured health/weather reason (policy)")
+            if re.search(r"more than 24 hours|over 24 hours|a (week|month) ago|booked .*days? ago", low):
+                negative.append(">24h since booking")
+            if negated:
+                intents.add("cancel_negated")
+                if head_ids:
+                    post.append(f"exists reservations.{head_ids[0]}.reservation_id")
+                elif len(res_ids) == 1:
+                    post.append(f"exists reservations.{res_ids[0]}.reservation_id")
+            elif not head_ids:
+                reasons.append("cancel intent but no reservation id in that clause of the instruction text")
+            elif covered and not negative:
+                cancel_ids.extend(head_ids)
+            elif negative and not covered:
+                post.append(f"exists reservations.{head_ids[0]}.reservation_id")
+            else:
+                undecided_clause = True
+                reasons.append(
+                    "cancel eligibility (booking age/cabin/insurance/reason) not decidable from instruction+policy text"
+                )
+            if cabin_m and tail_ids and not _HEDGE.search(low):
+                cabin_target = (tail_ids[0], cabin_m.group(2).replace(" ", "_"))
+        elif cabin_m and seg_ids and not _HEDGE.search(low):
+            cabin_target = (seg_ids[0], cabin_m.group(2).replace(" ", "_"))
+        elif cabin_m and not seg_ids and len(res_ids) == 1 and not _HEDGE.search(low):
+            cabin_target = (res_ids[0], cabin_m.group(2).replace(" ", "_"))
+    if any_cancel and not res_ids:
+        reasons.append("cancel intent but no reservation id in instruction text")
+    if undecided_clause:
+        # A partial contract (e.g. cabin-only when the cancel clause is
+        # undecidable) would predict success for runs the gold verdict
+        # fails on the missing clause. Suppress the whole spec instead.
+        reasons.append("partial spec suppressed: an undecidable clause remains")
+        return
+    for rid in dict.fromkeys(cancel_ids):
+        post.append(f"absent reservations.{rid}")
+    if cabin_target:
+        intents.add("cabin_change")
+        post.append(f'equals reservations.{cabin_target[0]}.cabin == {_lit(cabin_target[1])}')
+    # route change with named segment: new origin/destination airport codes
+    route_matches = re.findall(r"from ([A-Z]{3}) to ([A-Z]{3})\b", text)
+    route_m = route_matches[-1] if route_matches else None  # "from X to Y to a nonstop from X to Z": new route is last
+    # Policy: basic-economy flights cannot be modified. Cabin is hidden state
+    # unless the text states a non-basic cabin, so flight/route/date changes
+    # are only assertable when the text states one.
+    cabin_stated = bool(re.search(r"\bbusiness\b", low)) or bool(re.search(r"(?<!basic )economy", low))
+    if route_m and res_ids and not cabin_stated and re.search(r"change|nonstop|switch", low):
+        reasons.append("flight change eligibility depends on hidden cabin (policy: basic-economy flights cannot be modified)")
+    if route_m and res_ids and cabin_stated and re.search(r"change|nonstop|switch", low):
+        if "return" in low and "outgoing" not in low:
+            seg_idx = 1
+        elif "outgoing" in low or "one-way" in low or "one way" in low:
+            seg_idx = 0
+        else:
+            seg_idx = None
+        if seg_idx is not None:
+            intents.add("route_change")
+            post.append(f'equals reservations.{res_ids[0]}.flights[{seg_idx}].origin == {_lit(route_m[0])}')
+            post.append(f'equals reservations.{res_ids[0]}.flights[{seg_idx}].destination == {_lit(route_m[1])}')
+    # baggage: necessary-condition lower bounds only (baseline is hidden DB state)
+    bag_m = re.search(r"(\d+)\s+checked bag", low)
+    if bag_m and res_ids and re.search(r"add|have|with|allow", low):
+        intents.add("baggage")
+        post.append(f"gte reservations.{res_ids[0]}.total_baggages >= {int(bag_m.group(1))}")
+    # insurance purchase on an existing reservation: policy forbids adding it
+    # after booking, and the pre-existing value is hidden state -> abstain clause.
+    if flags["insurance_add_forbidden"] and re.search(r"add (the )?insurance|buy insurance|purchase insurance", low) and "book" not in low.split("insurance")[0][-40:]:
+        intents.add("insurance_add")
+        reasons.append("policy forbids adding insurance after initial booking; unchanged value not expressible without baseline")
+    # passenger rename
+    name_m = re.search(r"change (?:the |your )?(?:passenger|name)[^.]{0,30}?to (yourself|[A-Z][a-z]+)(?: ([A-Z][a-z]+))?", text)
+    if name_m and res_ids:
+        intents.add("passenger_rename")
+        first, last = name_m.group(1), name_m.group(2)
+        if first.lower() == "yourself":
+            who = _user_name(text)
+            if who:
+                first, last = who
+        if first and first.lower() != "the":
+            post.append(f'equals reservations.{res_ids[0]}.passengers[0].first_name == {_lit(first)}')
+            if last:
+                post.append(f'equals reservations.{res_ids[0]}.passengers[0].last_name == {_lit(last)}')
+    # flight date change: segment named in text, year from policy current time
+    date_m = re.search(r"(?:to|on|for) (january|february|march|april|may|june|july|august|september|october|november|december) (\d{1,2})\b", low)
+    if date_m and res_ids and cabin_stated and re.search(r"change|move|push back|delay|reschedule", low):
+        months = {m: i + 1 for i, m in enumerate(
+            ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"])}
+        iso = f"2024-{months[date_m.group(1)]:02d}-{int(date_m.group(2)):02d}"  # year: airline policy is dated 2024-05-15
+        seg = 1 if "return" in low and "outgoing" not in low else 0
+        intents.add("flight_date_change")
+        post.append(f'equals reservations.{res_ids[0]}.flights[{seg}].date == {_lit(iso)}')
+    if re.search(r"book (a |an |me )?(one-way|round|flight|a flight)", low) and not res_ids:
+        intents.add("book_new")
+        reasons.append("new booking: resulting reservation id not in instruction text (hidden DB outcome)")
+
+
+def _retail(text: str, low: str, flags: dict, entities: dict, post: list[str], reasons: list[str], intents: set[str]) -> None:
+    order_ids = sorted(set("#" + m for m in re.findall(r"#(W\d{7})\b", text)))
+    entities["order_ids"] = order_ids
+    has_exchange = "exchange" in low
+    has_return = bool(re.search(r"\breturn\b", low))
+    wants_cancel = "cancel" in low and not re.search(r"don'?t (want to )?cancel|change your mind", low)
+    # Hidden pre-state cues in the text: policy gates exchange/return on
+    # delivered orders and cancel/modify on pending ones. Exchange of a
+    # pending order is really a modify, so without a delivered cue the
+    # resulting status is not determined by the text -> abstain that clause.
+    delivered_cue = bool(re.search(r"received|delivered|arrived|you got|has arrived", low))
+    pending_cue = bool(re.search(r"pending|recently placed|just placed|you placed|ordered by mistake|placed an? order", low))
+    hedge_global = bool(_HEDGE.search(low))
+    # Clause-scoped: an order id only inherits the verb in its own sentence
+    # (multi-request instructions mention several orders with different verbs).
+    segments = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()] or [text]
+    for seg in segments:
+        seg_low = seg.lower()
+        seg_ids = [o for o in order_ids if o in seg]
+        if _HEDGE.search(seg_low):
+            if seg_ids:
+                reasons.append("hedged/uncertain clause (guessed id or conditional request) -> no postcondition")
+            continue
+        seg_cancel = "cancel" in seg_low and not re.search(r"don'?t (want to )?cancel", seg_low)
+        seg_exchange = "exchange" in seg_low
+        seg_return = bool(re.search(r"\breturn\b", seg_low))
+        seg_modify = bool(re.search(r"\b(modify|change)\b[^.]{0,50}\b(pending|items?)\b|pending[^.]{0,40}(modify|change)", seg_low))
+        for oid in seg_ids:
+            base = f"orders.{oid}.status"
+            if seg_cancel and not (seg_exchange or seg_return):
+                intents.add("cancel_order")
+                if delivered_cue and not pending_cue:
+                    reasons.append("cancel of a delivered order is policy-barred; outcome depends on hidden status")
+                elif flags["retail_statuses"]:
+                    post.append(f'equals {base} == {_lit("cancelled")}')
+                else:
+                    reasons.append("policy text does not list order statuses needed for a cancel postcondition")
+            if seg_exchange and seg_return and flags["retail_return_status"] and flags["retail_exchange_status"]:
+                intents.add("exchange_or_return")
+                post.append(f"any_of {base} == {_lit('return requested')} | {_lit('exchange requested')} | {_lit('pending (items modifed)')} | {_lit('pending (items modified)')}")
+            elif seg_exchange and flags["retail_exchange_status"]:
+                # Hidden pre-state decides the tool: delivered -> exchange
+                # ('exchange requested'), pending -> modify ('pending (items
+                # modifed)'). The disjunction is a sound necessary condition
+                # under either pre-state (policy statuses).
+                intents.add("exchange_order")
+                post.append(f"any_of {base} == {_lit('exchange requested')} | {_lit('pending (items modifed)')} | {_lit('pending (items modified)')}")
+            elif seg_return and flags["retail_return_status"]:
+                intents.add("return_order")
+                if delivered_cue:
+                    post.append(f'equals {base} == {_lit("return requested")}')
+                else:
+                    reasons.append("return without delivered cue: hidden order status")
+            if seg_modify and flags["retail_modify_status"]:
+                intents.add("modify_items")
+                post.append(f"any_of {base} == {_lit('pending (items modifed)')} | {_lit('pending (items modified)')}")
+    if hedge_global and not order_ids:
+        reasons.append("hedged order request with no order id in instruction text")
+    if not order_ids and (has_exchange or has_return or wants_cancel):
+        intents.add("order_action_no_id")
+        reasons.append("order action intent but no order id in instruction text (id revealed only in conversation)")
+
+
+def synthesize_heuristic(domain: str, instruction_text: str, policy_text: str) -> dict:
+    """Deterministic gold-free synthesis. Inputs are ONLY the user
+    instruction text and the agent-visible policy text."""
+    low = instruction_text.lower()
+    flags = _policy_flags(policy_text)
+    entities: dict[str, Any] = {}
+    post: list[str] = []
+    reasons: list[str] = []
+    intents: set[str] = set()
+    if domain == "airline":
+        _airline(instruction_text, low, flags, entities, post, reasons, intents)
+    elif domain == "retail":
+        _retail(instruction_text, low, flags, entities, post, reasons, intents)
+    else:
+        reasons.append(f"no heuristic rules for domain {domain!r} (device-state paths are not in policy text)")
+    # de-duplicate, keep order
+    post = list(dict.fromkeys(post))
+    for expr in post:  # every emitted postcondition must parse
+        parse_postcondition(expr)
+    return {
+        "domain": domain,
+        "source": "heuristic",
+        "instruction_sha256": __import__("hashlib").sha256(instruction_text.encode()).hexdigest()[:16],
+        "entities": entities,
+        "intents": sorted(intents),
+        "postconditions": post,
+        "abstain": not post,
+        "abstain_reasons": reasons if not post else reasons,
+    }
+
+
+# ------------------------------------------------------------------- metrics --
+def confusion(gold: list[bool], pred: list[bool]) -> dict:
+    tp = sum(1 for g, p in zip(gold, pred) if g and p)
+    fp = sum(1 for g, p in zip(gold, pred) if not g and p)
+    fn = sum(1 for g, p in zip(gold, pred) if g and not p)
+    tn = sum(1 for g, p in zip(gold, pred) if not g and not p)
+
+    def prf(tp_, fp_, fn_):
+        precision = tp_ / (tp_ + fp_) if tp_ + fp_ else None
+        recall = tp_ / (tp_ + fn_) if tp_ + fn_ else None
+        f1 = 2 * precision * recall / (precision + recall) if precision and recall else (0.0 if precision is not None else None)
+        return precision, recall, f1
+
+    p_s, r_s, f_s = prf(tp, fp, fn)          # success-as-positive
+    p_f, r_f, f_f = prf(tn, fn, fp)          # failure-as-positive
+    n = tp + fp + fn + tn
+    return {
+        "n": n, "tp_success": tp, "fp_predicted_success_gold_fail": fp,
+        "fn_predicted_fail_gold_success": fn, "tn_both_fail": tn,
+        "agreement": round((tp + tn) / n, 4) if n else None,
+        "success_as_positive": {"precision": p_s, "recall": r_s, "f1": f_s},
+        "failure_as_positive": {"precision": p_f, "recall": r_f, "f1": f_f},
+    }
+
+
+def _load_gold_runs() -> dict[tuple, dict]:
+    out = {}
+    if GOLD_RUNS.exists():
+        for line in GOLD_RUNS.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                r = json.loads(line)
+                out[(r["model"], r["domain"], str(r["task_id"]), r.get("trial"))] = r
+    return out
+
+
+def _domain_of(filename: str) -> str | None:
+    for d in ("airline", "retail", "telecom"):
+        if f"_{d}_" in filename or f"_{d}-" in filename:
+            return d
+    return None
+
+
+def evaluate_specs(results_dir: Path, domains: list[str], specs: dict[tuple[str, str], dict],
+                   *, limit_runs: int | None = None) -> tuple[dict, Counter]:
+    """Replay covered runs in the real tau2 envs and score verdicts.
+    Runs whose spec abstains need no replay (verdict is abstain by construction)."""
+    from benchmark.tau2_contracts import _db_snapshot, _environment_factory, _replay_agent_state
+
+    gold_runs = _load_gold_runs()
+    counters: Counter = Counter()
+    per_domain: dict[str, dict] = {}
+    for domain in domains:
+        get_environment = _environment_factory(domain)
+        from loguru import logger
+
+        logger.remove()
+        from pydantic import TypeAdapter
+
+        from tau2.data_model.message import Message
+
+        adapter = TypeAdapter(list[Message])
+        gold_pred, db_pred, gold_db, db_gold = [], [], [], []
+        seen_tasks: set[str] = set()
+        for path in sorted(results_dir.glob(f"*_{domain}_*.json")):
+            if "_default_" not in path.name and "_base_" not in path.name:
+                continue
+            if domain == "telecom" and "telecom-workflow" in path.name:
+                continue  # workflow variant; gold file covers telecom default/base only
+            data = json.loads(path.read_text(encoding="utf-8"))
+            model = data["info"]["agent_info"]["llm"]
+            tasks = {str(t["id"]): t for t in data["tasks"]}
+            for sim in data["simulations"]:
+                if limit_runs is not None and counters["runs_total"] >= limit_runs:
+                    break
+                counters["runs_total"] += 1
+                task_id = str(sim["task_id"])
+                seen_tasks.add(task_id)
+                spec = specs.get((domain, task_id))
+                gold_rec = gold_runs.get((model, domain, task_id, sim.get("trial")))
+                db_match = ((sim.get("reward_info") or {}).get("db_check") or {}).get("db_match")
+                if spec is None or spec.get("abstain"):
+                    counters["abstain"] += 1
+                    continue
+                counters["covered"] += 1
+                task = tasks[task_id]
+                # init state is used ONLY to replay the agent's own trajectory;
+                # it is never an input to synthesis.
+                init = task.get("initial_state") or {}
+                agent = _replay_agent_state(
+                    get_environment,
+                    init.get("initialization_data"),
+                    init.get("initialization_actions"),
+                    adapter.validate_python(sim["messages"]),
+                )
+                ok, _obs = evaluate_postconditions(spec["postconditions"], _db_snapshot(agent))
+                if gold_rec is not None:
+                    gold_pred.append(bool(gold_rec["contract_satisfied"]))
+                    db_pred.append(bool(ok))
+                if db_match is not None:
+                    gold_db.append(bool(db_match))
+                    db_gold.append(bool(ok))
+            if limit_runs is not None and counters["runs_total"] >= limit_runs:
+                break
+        per_domain[domain] = {
+            "tasks_seen": len(seen_tasks),
+            "vs_gold_contract_verdict": confusion(gold_pred, db_pred) if gold_pred else None,
+            "vs_tau2_db_match": {
+                "n_checked": len(gold_db),
+                "agree": sum(1 for a, b in zip(db_gold, gold_db) if a == b),
+                "agreement": round(sum(1 for a, b in zip(db_gold, gold_db) if a == b) / len(gold_db), 4) if gold_db else None,
+            },
+        }
+    # pooled gold-verdict confusion rebuilt from per-domain counts
+    pooled = Counter()
+    for d in per_domain.values():
+        c = d["vs_gold_contract_verdict"]
+        if c:
+            pooled["tp"] += c["tp_success"]; pooled["fp"] += c["fp_predicted_success_gold_fail"]
+            pooled["fn"] += c["fn_predicted_fail_gold_success"]; pooled["tn"] += c["tn_both_fail"]
+    pooled_conf = confusion(
+        [True] * pooled["tp"] + [False] * pooled["fp"] + [True] * pooled["fn"] + [False] * pooled["tn"],
+        [True] * pooled["tp"] + [True] * pooled["fp"] + [False] * pooled["fn"] + [False] * pooled["tn"],
+    )
+    summary = {
+        "runs_total_attempted": counters["runs_total"],
+        "runs_covered_by_nonabstain_spec": counters["covered"],
+        "runs_abstained": counters["abstain"],
+        "coverage": round(counters["covered"] / counters["runs_total"], 4) if counters["runs_total"] else None,
+        "per_domain": per_domain,
+        "pooled_vs_gold_contract_verdict": pooled_conf,
+        "pooled_vs_tau2_db_match": {
+            "n_checked": sum(d["vs_tau2_db_match"]["n_checked"] for d in per_domain.values()),
+            "agree": sum(d["vs_tau2_db_match"]["agree"] for d in per_domain.values()),
+        },
+    }
+    return summary, counters
+
+
+def build_specs(results_dir: Path, domains: list[str], mode_specs: dict | None = None) -> tuple[dict, dict]:
+    """Collect unique tasks from result files; synthesis sees only
+    whitelisted instruction text + the file's agent-visible policy."""
+    specs: dict[tuple[str, str], dict] = {}
+    policies: dict[str, str] = {}
+    for domain in domains:
+        for path in sorted(results_dir.glob(f"*_{domain}_*.json")):
+            if "_default_" not in path.name and "_base_" not in path.name:
+                continue
+            if domain == "telecom" and "telecom-workflow" in path.name:
+                continue
+            data = json.loads(path.read_text(encoding="utf-8"))
+            policies.setdefault(domain, data["info"]["environment_info"].get("policy", ""))
+            for task in data["tasks"]:
+                key = (domain, str(task["id"]))
+                if key not in specs:
+                    text = extract_instruction_text(task)
+                    specs[key] = synthesize_heuristic(domain, text, policies[domain])
+            break  # tasks/policy identical across model files for a domain
+    return specs, policies
+
+
+# ------------------------------------------------------------------ LLM mode --
+LLM_MODEL_CANDIDATES = [
+    "google/gemini-2.5-flash",
+    "google/gemini-2.5-flash-lite",
+    "openai/gpt-4o-mini",
+    "deepseek/deepseek-chat",
+]
+LLM_BUDGET_USD = 4.50
+LLM_MAX_TASKS = 60
+
+
+def _load_dotenv_key(name: str) -> str:
+    if os.getenv(name):
+        return os.environ[name]
+    env_path = ROOT / ".env"
+    if env_path.exists():
+        for line in env_path.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if line.startswith(name + "="):
+                return line.split("=", 1)[1].strip()
+    return ""
+
+
+def _openrouter_catalog() -> dict[str, dict]:
+    req = urllib.request.Request("https://openrouter.ai/api/v1/models", headers={"User-Agent": "traceedge-gold-free"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = json.loads(resp.read().decode())
+    return {m["id"]: m for m in data.get("data", [])}
+
+
+def _normalize_llm_postcondition(expression: str, instruction_text: str) -> str | None:
+    """Deterministic cleanup of LLM output: accept `path equals v`, `path = v`
+    and `path exists` spellings, map `.#0.` indexing to `[0]`, and DROP any
+    postcondition whose reservation/order id does not appear in the user
+    instruction (hallucinated placeholder ids). Returns None to drop."""
+    expr = expression.strip()
+    expr = re.sub(r"\.#(\d+)\.", r"[\1].", expr)
+    candidates = [expr]
+    m = re.match(r"^([\w.\[\]#-]+)\s+(?:equals|=)\s+(.+)$", expr)
+    if m:
+        path, raw = m.group(1), m.group(2).strip()
+        if not (raw.startswith('"') and raw.endswith('"')) and not re.fullmatch(r"-?\d+(\.\d+)?|true|false", raw):
+            raw = _lit(raw)
+        candidates.append(f"equals {path} == {raw}")
+    m = re.match(r"^([\w.\[\]#-]+)\s+exists$", expr)
+    if m:
+        candidates.append(f"exists {m.group(1)}")
+    for cand in candidates:
+        try:
+            _op, path, _val = parse_postcondition(cand)
+        except ValueError:
+            continue
+        ids = re.findall(r"[A-Z][A-Z0-9]{5}|#W\d{7}", path)
+        if any(i not in instruction_text for i in ids):
+            return None  # hallucinated entity id: not in the allowed inputs
+        return cand
+    return None
+
+
+def synthesize_llm(domain: str, instruction_text: str, policy_text: str, *, api_key: str, model: str,
+                   pricing: dict[str, float] | None = None) -> tuple[dict, dict]:
+    prompt = (
+        "You write outcome contracts for a simulated service agent. From ONLY the user "
+        "instruction and the agent policy below, list postconditions over the FINAL flattened "
+        "database state that must hold if the request was correctly handled. Paths are dotted, "
+        "e.g. reservations.<ID>.cabin or orders.<ID>.status where <ID> is copied EXACTLY from "
+        "the instruction. Each postcondition MUST use exactly one of these forms (operator first):\n"
+        '  exists reservations.<ID>.cabin\n'
+        '  absent reservations.<ID>\n'
+        '  equals reservations.<ID>.cabin == "business"\n'
+        '  any_of orders.<ID>.status == "exchange requested" | "pending (items modifed)"\n'
+        '  gte reservations.<ID>.total_baggages >= 2\n'
+        "Do NOT write 'path equals value'. Do NOT invent entity ids, placeholder ids, flight "
+        "numbers or values that are not in the instruction/policy. If the instruction plus "
+        "policy do not determine any postcondition without looking up hidden database state, "
+        "return an empty list. Reply with JSON only: "
+        '{"postconditions": ["..."], "abstain_reasons": ["..."]}.\n\n'
+        f"DOMAIN: {domain}\nUSER INSTRUCTION:\n{instruction_text[:4000]}\n\nPOLICY:\n{policy_text[:7000]}\n"
+    )
+    body = json.dumps({
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0,
+        "max_tokens": 400,
+        "response_format": {"type": "json_object"},
+    }).encode()
+    req = urllib.request.Request(
+        "https://openrouter.ai/api/v1/chat/completions",
+        data=body,
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        payload = json.loads(resp.read().decode())
+    usage = payload.get("usage") or {}
+    cost = usage.get("cost")
+    if cost is None and pricing:
+        cost = (usage.get("prompt_tokens", 0) * pricing.get("prompt", 0)
+                + usage.get("completion_tokens", 0) * pricing.get("completion", 0))
+    content = payload["choices"][0]["message"]["content"]
+    try:
+        parsed = json.loads(content)
+    except json.JSONDecodeError:
+        parsed, _end = json.JSONDecoder().raw_decode(content[content.index("{") :])
+    raw_post = [str(x) for x in (parsed.get("postconditions") or [])][:6]
+    post = []
+    for expr in raw_post:
+        norm = _normalize_llm_postcondition(expr, instruction_text)
+        if norm is not None:
+            post.append(norm)
+    spec = {
+        "domain": domain, "source": "llm", "model": model,
+        "instruction_sha256": __import__("hashlib").sha256(instruction_text.encode()).hexdigest()[:16],
+        "prompt_sha256": __import__("hashlib").sha256(prompt.encode()).hexdigest()[:16],
+        "entities": {},
+        "intents": [],
+        "postconditions": post,
+        "abstain": not post,
+        "abstain_reasons": [str(x) for x in (parsed.get("abstain_reasons") or [])],
+        "raw_response": content[:2000],
+        "usage": usage,
+    }
+    return spec, {"model": model, "cost_usd": float(cost or 0.0), "usage": usage}
+
+
+# ---------------------------------------------------------------------- main --
+def _merge_json(path: Path, update: dict) -> dict:
+    existing = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    existing.update(update)
+    path.write_text(json.dumps(existing, indent=2, default=str), encoding="utf-8")
+    return existing
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--mode", choices=["heuristic", "llm"], default="heuristic")
+    parser.add_argument("--results", type=Path, default=DEFAULT_TAU2_RESULTS)
+    parser.add_argument("--domains", nargs="+", default=["airline", "retail"],
+                        help="default airline+retail = the 2,624-run gold-verdict set")
+    parser.add_argument("--limit-runs", type=int, default=None, help="smoke-test cap on runs processed")
+    parser.add_argument("--max-tasks", type=int, default=LLM_MAX_TASKS, help="llm mode hard cap (<=60)")
+    parser.add_argument("--model", default=None, help="llm mode OpenRouter model id (default: cheapest candidate in catalog)")
+    args = parser.parse_args()
+
+    specs, policies = build_specs(args.results, args.domains)
+    llm_meta: dict[str, Any] = {}
+    llm_cache: list[dict] = []
+
+    if args.mode == "llm":
+        api_key = _load_dotenv_key("OPENROUTER_API_KEY")
+        if not api_key:
+            print("OPENROUTER_API_KEY not set; LLM mode untested. Heuristic results unchanged.")
+            return 2
+        cap = min(args.max_tasks, LLM_MAX_TASKS)
+        keys = sorted(specs.keys())
+        # deterministic stratified pick: round-robin across domains, sorted task ids
+        picked, by_domain = [], {}
+        for k in keys:
+            by_domain.setdefault(k[0], []).append(k)
+        idx = 0
+        while len(picked) < cap and any(by_domain.values()):
+            for dom in sorted(by_domain):
+                if by_domain[dom] and len(picked) < cap:
+                    picked.append(by_domain[dom].pop(0))
+            idx += 1
+        catalog = _openrouter_catalog()
+        model = args.model or next((m for m in LLM_MODEL_CANDIDATES if m in catalog), None)
+        if model is None:
+            print("No candidate cheap model in OpenRouter catalog; LLM mode untested.")
+            return 2
+        pricing = {}
+        if model in catalog:
+            raw = catalog[model].get("pricing") or {}
+            pricing = {"prompt": float(raw.get("prompt") or 0), "completion": float(raw.get("completion") or 0)}
+        total_cost, failures = 0.0, {}
+        instruction_by_key = {}
+        # rebuild instruction text per picked task from result files is avoided:
+        # reuse heuristic specs' hash only -- instead reload texts cheaply:
+        texts = {}
+        for domain in args.domains:
+            for path in sorted(args.results.glob(f"*_{domain}_*.json")):
+                if "_default_" not in path.name and "_base_" not in path.name:
+                    continue
+                if domain == "telecom" and "telecom-workflow" in path.name:
+                    continue
+                data = json.loads(path.read_text(encoding="utf-8"))
+                for t in data["tasks"]:
+                    texts[(domain, str(t["id"]))] = extract_instruction_text(t)
+                break
+        llm_specs: dict[tuple[str, str], dict] = {}
+        for key in picked:
+            if total_cost > LLM_BUDGET_USD:
+                llm_meta["stopped"] = f"budget guard: estimated ${total_cost:.3f} > ${LLM_BUDGET_USD}"
+                break
+            domain, task_id = key
+            try:
+                spec, meta = synthesize_llm(domain, texts[key], policies[domain],
+                                            api_key=api_key, model=model, pricing=pricing)
+            except Exception as exc:  # API failure: ship heuristic, say so
+                failures[f"{domain}:{task_id}"] = f"{type(exc).__name__}: {exc}"
+                continue
+            total_cost += meta["cost_usd"]
+            llm_specs[key] = spec
+            llm_cache.append({"domain": domain, "task_id": task_id, "model": model,
+                              "prompt_sha256": spec["prompt_sha256"],
+                              "response": spec["raw_response"], "usage": spec["usage"]})
+            time.sleep(0.2)
+        llm_meta = {"model": model, "tasks_attempted": len(picked), "tasks_succeeded": len(llm_specs),
+                    "failures": failures, "estimated_cost_usd": round(total_cost, 4),
+                    "budget_cap_usd": LLM_BUDGET_USD, "max_tasks_cap": LLM_MAX_TASKS,
+                    **llm_meta}
+        if not llm_specs:
+            print(f"LLM mode failed for all tasks ({len(failures)} failures); shipped heuristic results unchanged.")
+            _merge_json(METRICS_OUT, {"llm": {**llm_meta, "status": "failed_all_tasks_untested"}})
+            return 2
+        eval_specs = dict(specs)
+        eval_specs.update(llm_specs)
+        picked_set = set(picked)
+        eval_specs = {k: v for k, v in eval_specs.items() if k in picked_set}
+        summary, _counters = evaluate_specs(args.results, args.domains, eval_specs, limit_runs=args.limit_runs)
+        llm_meta["status"] = "ran"
+        llm_meta["evaluation"] = summary
+        _merge_json(METRICS_OUT, {"llm": llm_meta})
+        sample = [{"domain": d, "task_id": t, **llm_specs[(d, t)]} for (d, t) in sorted(llm_specs)[:10]]
+        _merge_json(SPECS_OUT, {"llm_specs_sample": sample, "llm_cache": llm_cache,
+                                "llm_tasks": len(llm_specs)})
+        print(json.dumps({"llm": {k: v for k, v in llm_meta.items() if k != "evaluation"},
+                          "pooled": summary["pooled_vs_gold_contract_verdict"]}, indent=2, default=str))
+        return 0
+
+    summary, counters = evaluate_specs(args.results, args.domains, specs, limit_runs=args.limit_runs)
+    task_counts = Counter(d for (d, _t) in specs)
+    covered_tasks = sum(1 for s in specs.values() if not s["abstain"])
+    metrics = {
+        "source": "sierra-research/tau2-bench (MIT); gold verdicts from benchmark/results/tau2_contracts_runs.jsonl",
+        "mode": "heuristic",
+        "forbidden_inputs_excluded_from_synthesis": FORBIDDEN_INPUTS,
+        "domains": args.domains,
+        "tasks_total": len(specs),
+        "tasks_by_domain": dict(task_counts),
+        "tasks_covered": covered_tasks,
+        "task_coverage": round(covered_tasks / len(specs), 4) if specs else None,
+        "evaluation": summary,
+    }
+    _merge_json(METRICS_OUT, {"heuristic": metrics})
+    sample = [{"domain": d, "task_id": t, **s} for (d, t), s in sorted(specs.items())[:12]]
+    _merge_json(SPECS_OUT, {
+        "mode": "heuristic",
+        "forbidden_inputs_excluded_from_synthesis": FORBIDDEN_INPUTS,
+        "allowed_inputs": ["user_scenario.instructions.{reason_for_call,known_info}", "agent-visible domain policy text"],
+        "excluded_instruction_fields": ["task_instructions (user-simulator meta-directives, not the request)"],
+        "counts": {"tasks_total": len(specs), "tasks_by_domain": dict(task_counts),
+                   "tasks_covered": covered_tasks, "tasks_abstained": len(specs) - covered_tasks,
+                   "runs": summary["runs_total_attempted"], "runs_covered": summary["runs_covered_by_nonabstain_spec"]},
+        "sample": sample,
+    })
+    print(json.dumps({"heuristic": {"tasks": len(specs), "covered": covered_tasks,
+                                    "runs": summary["runs_total_attempted"],
+                                    "runs_covered": summary["runs_covered_by_nonabstain_spec"],
+                                    "pooled_vs_gold": summary["pooled_vs_gold_contract_verdict"],
+                                    "per_domain": {d: v["vs_gold_contract_verdict"] for d, v in summary["per_domain"].items()}}},
+                     indent=2, default=str))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

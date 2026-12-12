@@ -1,0 +1,2402 @@
+{
+  "mode": "heuristic",
+  "forbidden_inputs_excluded_from_synthesis": [
+    "evaluation_criteria.actions (gold solution actions)",
+    "expected/final DB state derived from gold actions",
+    "env_assertions / nl_assertions / communicate_info",
+    "initial_state initialization_data/actions (hidden DB setup)",
+    "reward_info / db_match (evaluation only, after synthesis)"
+  ],
+  "allowed_inputs": [
+    "user_scenario.instructions.{reason_for_call,known_info}",
+    "agent-visible domain policy text"
+  ],
+  "counts": {
+    "tasks_total": 164,
+    "tasks_by_domain": {
+      "airline": 50,
+      "retail": 114
+    },
+    "tasks_covered": 10,
+    "tasks_abstained": 154,
+    "runs": 2624,
+    "runs_covered": 160
+  },
+  "sample": [
+    {
+      "domain": "airline",
+      "task_id": "0",
+      "source": "heuristic",
+      "instruction_sha256": "c10cf4a3735ad865",
+      "entities": {
+        "reservation_ids": [
+          "EHGLP3"
+        ]
+      },
+      "intents": [
+        "cancel"
+      ],
+      "postconditions": [
+        "exists reservations.EHGLP3.reservation_id"
+      ],
+      "abstain": false,
+      "abstain_reasons": []
+    },
+    {
+      "domain": "airline",
+      "task_id": "1",
+      "source": "heuristic",
+      "instruction_sha256": "ee0ab83ca759c6d0",
+      "entities": {
+        "reservation_ids": []
+      },
+      "intents": [
+        "cancel"
+      ],
+      "postconditions": [],
+      "abstain": true,
+      "abstain_reasons": [
+        "cancel intent but no reservation id in that clause of the instruction text",
+        "cancel intent but no reservation id in instruction text"
+      ]
+    },
+    {
+      "domain": "airline",
+      "task_id": "10",
+      "source": "heuristic",
+      "instruction_sha256": "4e8a13c275d41e43",
+      "entities": {
+        "reservation_ids": []
+      },
+      "intents": [],
+      "postconditions": [],
+      "abstain": true,
+      "abstain_reasons": []
+    },
+    {
+      "domain": "airline",
+      "task_id": "11",
+      "source": "heuristic",
+      "instruction_sha256": "af7028cca6d228ab",
+      "entities": {
+        "reservation_ids": []
+      },
+      "intents": [],
+      "postconditions": [],
+      "abstain": true,
+      "abstain_reasons": []
+    },
+    {
+      "domain": "airline",
+      "task_id": "12",
+      "source": "heuristic",
+      "instruction_sha256": "9f918d3de537d980",
+      "entities": {
+        "reservation_ids": [
+          "YAX4DR"
+        ]
+      },
+      "intents": [
+        "baggage",
+        "cabin_change"
+      ],
+      "postconditions": [
+        "equals reservations.YAX4DR.cabin == \"business\"",
+        "gte reservations.YAX4DR.total_baggages >= 2"
+      ],
+      "abstain": false,
+      "abstain_reasons": []
+    },
+    {
+      "domain": "airline",
+      "task_id": "13",
+      "source": "heuristic",
+      "instruction_sha256": "a90f6886d2b87459",
+      "entities": {
+        "reservation_ids": [
+          "XEWRD9"
+        ]
+      },
+      "intents": [],
+      "postconditions": [],
+      "abstain": true,
+      "abstain_reasons": [
+        "flight change eligibility depends on hidden cabin (policy: basic-economy flights cannot be modified)"
+      ]
+    },
+    {
+      "domain": "airline",
+      "task_id": "14",
+      "source": "heuristic",
+      "instruction_sha256": "1da2e67c11278838",
+      "entities": {
+        "reservation_ids": []
+      },
+      "intents": [],
+      "postconditions": [],
+      "abstain": true,
+      "abstain_reasons": []
+    },
+    {
+      "domain": "airline",
+      "task_id": "15",
+      "source": "heuristic",
+      "instruction_sha256": "559f50bd3e038a0a",
+      "entities": {
+        "reservation_ids": []
+      },
+      "intents": [],
+      "postconditions": [],
+      "abstain": true,
+      "abstain_reasons": []
+    },
+    {
+      "domain": "airline",
+      "task_id": "16",
+      "source": "heuristic",
+      "instruction_sha256": "559f50bd3e038a0a",
+      "entities": {
+        "reservation_ids": []
+      },
+      "intents": [],
+      "postconditions": [],
+      "abstain": true,
+      "abstain_reasons": []
+    },
+    {
+      "domain": "airline",
+      "task_id": "17",
+      "source": "heuristic",
+      "instruction_sha256": "86bb23a85bb3194b",
+      "entities": {
+        "reservation_ids": []
+      },
+      "intents": [],
+      "postconditions": [],
+      "abstain": true,
+      "abstain_reasons": []
+    },
+    {
+      "domain": "airline",
+      "task_id": "18",
+      "source": "heuristic",
+      "instruction_sha256": "25778aaaf1d706cd",
+      "entities": {
+        "reservation_ids": []
+      },
+      "intents": [],
+      "postconditions": [],
+      "abstain": true,
+      "abstain_reasons": []
+    },
+    {
+      "domain": "airline",
+      "task_id": "19",
+      "source": "heuristic",
+      "instruction_sha256": "3b6068e13ad2b2ca",
+      "entities": {
+        "reservation_ids": []
+      },
+      "intents": [],
+      "postconditions": [],
+      "abstain": true,
+      "abstain_reasons": []
+    }
+  ],
+  "excluded_instruction_fields": [
+    "task_instructions (user-simulator meta-directives, not the request)"
+  ],
+  "llm_specs_sample": [
+    {
+      "domain": "airline",
+      "task_id": "0",
+      "source": "llm",
+      "model": "google/gemini-2.5-flash-lite",
+      "instruction_sha256": "c10cf4a3735ad865",
+      "prompt_sha256": "e83d7d42424386fe",
+      "entities": {},
+      "intents": [],
+      "postconditions": [
+        "absent reservations.EHGLP3"
+      ],
+      "abstain": false,
+      "abstain_reasons": [],
+      "raw_response": "{\"postconditions\": [\"absent reservations.EHGLP3\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1869,
+        "completion_tokens": 23,
+        "total_tokens": 1892,
+        "cost": 0.0001961,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001961,
+          "upstream_inference_prompt_cost": 0.0001869,
+          "upstream_inference_completions_cost": 9.2e-06
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "1",
+      "source": "llm",
+      "model": "google/gemini-2.5-flash-lite",
+      "instruction_sha256": "ee0ab83ca759c6d0",
+      "prompt_sha256": "381f944a00f8d612",
+      "entities": {},
+      "intents": [],
+      "postconditions": [
+        "absent reservations.raj_sanchez_7340"
+      ],
+      "abstain": false,
+      "abstain_reasons": [],
+      "raw_response": "{\"postconditions\": [\"absent reservations.raj_sanchez_7340\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1859,
+        "completion_tokens": 28,
+        "total_tokens": 1887,
+        "cost": 0.0001971,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001971,
+          "upstream_inference_prompt_cost": 0.0001859,
+          "upstream_inference_completions_cost": 1.12e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "10",
+      "source": "llm",
+      "model": "google/gemini-2.5-flash-lite",
+      "instruction_sha256": "4e8a13c275d41e43",
+      "prompt_sha256": "39bc992f6e6a21de",
+      "entities": {},
+      "intents": [],
+      "postconditions": [],
+      "abstain": true,
+      "abstain_reasons": [],
+      "raw_response": "{\"postconditions\": [\"equals reservations.<ID>.cabin == \\\"business\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1878,
+        "completion_tokens": 25,
+        "total_tokens": 1903,
+        "cost": 0.0001978,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001978,
+          "upstream_inference_prompt_cost": 0.0001878,
+          "upstream_inference_completions_cost": 1e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "11",
+      "source": "llm",
+      "model": "google/gemini-2.5-flash-lite",
+      "instruction_sha256": "af7028cca6d228ab",
+      "prompt_sha256": "8147b376a8331df4",
+      "entities": {},
+      "intents": [],
+      "postconditions": [
+        "absent reservations.round_trip_reservation_id"
+      ],
+      "abstain": false,
+      "abstain_reasons": [],
+      "raw_response": "{\"postconditions\": [\"absent reservations.round_trip_reservation_id\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1862,
+        "completion_tokens": 26,
+        "total_tokens": 1888,
+        "cost": 0.0001966,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001966,
+          "upstream_inference_prompt_cost": 0.0001862,
+          "upstream_inference_completions_cost": 1.04e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "12",
+      "source": "llm",
+      "model": "google/gemini-2.5-flash-lite",
+      "instruction_sha256": "9f918d3de537d980",
+      "prompt_sha256": "32af4bedd1755e39",
+      "entities": {},
+      "intents": [],
+      "postconditions": [
+        "equals reservations.YAX4DR.cabin == \"business\"",
+        "gte reservations.YAX4DR.total_baggages >= 2"
+      ],
+      "abstain": false,
+      "abstain_reasons": [],
+      "raw_response": "{\"postconditions\": [\"equals reservations.YAX4DR.cabin == \\\"business\\\"\", \"gte reservations.YAX4DR.total_baggages >= 2\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1879,
+        "completion_tokens": 44,
+        "total_tokens": 1923,
+        "cost": 0.0002055,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002055,
+          "upstream_inference_prompt_cost": 0.0001879,
+          "upstream_inference_completions_cost": 1.76e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "13",
+      "source": "llm",
+      "model": "google/gemini-2.5-flash-lite",
+      "instruction_sha256": "a90f6886d2b87459",
+      "prompt_sha256": "961bfc2810b599f4",
+      "entities": {},
+      "intents": [],
+      "postconditions": [
+        "equals reservations.XEWRD9.destination == \"LAS\""
+      ],
+      "abstain": false,
+      "abstain_reasons": [],
+      "raw_response": "{\"postconditions\": [\"equals reservations.XEWRD9.destination == \\\"LAS\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1868,
+        "completion_tokens": 28,
+        "total_tokens": 1896,
+        "cost": 0.000198,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.000198,
+          "upstream_inference_prompt_cost": 0.0001868,
+          "upstream_inference_completions_cost": 1.12e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "14",
+      "source": "llm",
+      "model": "google/gemini-2.5-flash-lite",
+      "instruction_sha256": "1da2e67c11278838",
+      "prompt_sha256": "93f33fd88836572a",
+      "entities": {},
+      "intents": [],
+      "postconditions": [],
+      "abstain": true,
+      "abstain_reasons": [],
+      "raw_response": "{\"postconditions\": [\"any_of orders.<ID>.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1857,
+        "completion_tokens": 37,
+        "total_tokens": 1894,
+        "cost": 0.0002005,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002005,
+          "upstream_inference_prompt_cost": 0.0001857,
+          "upstream_inference_completions_cost": 1.48e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "15",
+      "source": "llm",
+      "model": "google/gemini-2.5-flash-lite",
+      "instruction_sha256": "559f50bd3e038a0a",
+      "prompt_sha256": "fddf18befb8c3009",
+      "entities": {},
+      "intents": [],
+      "postconditions": [
+        "equals reservations.aarav_garcia_1177.cabin == \"economy\""
+      ],
+      "abstain": false,
+      "abstain_reasons": [],
+      "raw_response": "{\"postconditions\": [\"equals reservations.aarav_garcia_1177.cabin == \\\"economy\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1862,
+        "completion_tokens": 34,
+        "total_tokens": 1896,
+        "cost": 0.0001998,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001998,
+          "upstream_inference_prompt_cost": 0.0001862,
+          "upstream_inference_completions_cost": 1.36e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "16",
+      "source": "llm",
+      "model": "google/gemini-2.5-flash-lite",
+      "instruction_sha256": "559f50bd3e038a0a",
+      "prompt_sha256": "fddf18befb8c3009",
+      "entities": {},
+      "intents": [],
+      "postconditions": [
+        "equals reservations.aarav_garcia_1177.cabin == \"economy\""
+      ],
+      "abstain": false,
+      "abstain_reasons": [],
+      "raw_response": "{\"postconditions\": [\"equals reservations.aarav_garcia_1177.cabin == \\\"economy\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1862,
+        "completion_tokens": 34,
+        "total_tokens": 1896,
+        "cost": 0.0001998,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001998,
+          "upstream_inference_prompt_cost": 0.0001862,
+          "upstream_inference_completions_cost": 1.36e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "17",
+      "source": "llm",
+      "model": "google/gemini-2.5-flash-lite",
+      "instruction_sha256": "86bb23a85bb3194b",
+      "prompt_sha256": "e48ca82576fed76e",
+      "entities": {},
+      "intents": [],
+      "postconditions": [
+        "equals reservations.omar_rossi_1241.cabin == \"economy\"",
+        "gte reservations.omar_rossi_1241.total_baggages >= 3"
+      ],
+      "abstain": false,
+      "abstain_reasons": [],
+      "raw_response": "{\"postconditions\": [\"equals reservations.omar_rossi_1241.cabin == \\\"economy\\\"\", \"gte reservations.omar_rossi_1241.total_baggages >= 3\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1882,
+        "completion_tokens": 54,
+        "total_tokens": 1936,
+        "cost": 0.0002098,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002098,
+          "upstream_inference_prompt_cost": 0.0001882,
+          "upstream_inference_completions_cost": 2.16e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    }
+  ],
+  "llm_cache": [
+    {
+      "domain": "airline",
+      "task_id": "0",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "e83d7d42424386fe",
+      "response": "{\"postconditions\": [\"absent reservations.EHGLP3\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1869,
+        "completion_tokens": 23,
+        "total_tokens": 1892,
+        "cost": 0.0001961,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001961,
+          "upstream_inference_prompt_cost": 0.0001869,
+          "upstream_inference_completions_cost": 9.2e-06
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "0",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "365c62b8a2b32958",
+      "response": "{\"postconditions\": [\"any_of orders.W2378156.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1779,
+        "completion_tokens": 46,
+        "total_tokens": 1825,
+        "cost": 0.0001963,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001963,
+          "upstream_inference_prompt_cost": 0.0001779,
+          "upstream_inference_completions_cost": 1.84e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "1",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "381f944a00f8d612",
+      "response": "{\"postconditions\": [\"absent reservations.raj_sanchez_7340\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1859,
+        "completion_tokens": 28,
+        "total_tokens": 1887,
+        "cost": 0.0001971,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001971,
+          "upstream_inference_prompt_cost": 0.0001859,
+          "upstream_inference_completions_cost": 1.12e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "1",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "dfa2465588682fa4",
+      "response": "{\"postconditions\": [\"any_of orders.W2378156.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1780,
+        "completion_tokens": 46,
+        "total_tokens": 1826,
+        "cost": 0.0001964,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001964,
+          "upstream_inference_prompt_cost": 0.000178,
+          "upstream_inference_completions_cost": 1.84e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "10",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "39bc992f6e6a21de",
+      "response": "{\"postconditions\": [\"equals reservations.<ID>.cabin == \\\"business\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1878,
+        "completion_tokens": 25,
+        "total_tokens": 1903,
+        "cost": 0.0001978,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001978,
+          "upstream_inference_prompt_cost": 0.0001878,
+          "upstream_inference_completions_cost": 1e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "10",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "502df57c19a5d16e",
+      "response": "{\"postconditions\": [\"any_of orders.12345.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1778,
+        "completion_tokens": 41,
+        "total_tokens": 1819,
+        "cost": 0.0001942,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001942,
+          "upstream_inference_prompt_cost": 0.0001778,
+          "upstream_inference_completions_cost": 1.64e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "11",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "8147b376a8331df4",
+      "response": "{\"postconditions\": [\"absent reservations.round_trip_reservation_id\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1862,
+        "completion_tokens": 26,
+        "total_tokens": 1888,
+        "cost": 0.0001966,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001966,
+          "upstream_inference_prompt_cost": 0.0001862,
+          "upstream_inference_completions_cost": 1.04e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "100",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "33d9923ca755db49",
+      "response": "{\"postconditions\": [\"any_of orders.12345.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\", \"any_of orders.67890.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\", \"any_of orders.abcde.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1769,
+        "completion_tokens": 92,
+        "total_tokens": 1861,
+        "cost": 0.0002137,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002137,
+          "upstream_inference_prompt_cost": 0.0001769,
+          "upstream_inference_completions_cost": 3.68e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "12",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "32af4bedd1755e39",
+      "response": "{\"postconditions\": [\"equals reservations.YAX4DR.cabin == \\\"business\\\"\", \"gte reservations.YAX4DR.total_baggages >= 2\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1879,
+        "completion_tokens": 44,
+        "total_tokens": 1923,
+        "cost": 0.0002055,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002055,
+          "upstream_inference_prompt_cost": 0.0001879,
+          "upstream_inference_completions_cost": 1.76e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "101",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "de38a02370601223",
+      "response": "{\"postconditions\": [\"any_of orders.1234.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1825,
+        "completion_tokens": 40,
+        "total_tokens": 1865,
+        "cost": 0.0001985,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001985,
+          "upstream_inference_prompt_cost": 0.0001825,
+          "upstream_inference_completions_cost": 1.6e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "13",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "961bfc2810b599f4",
+      "response": "{\"postconditions\": [\"equals reservations.XEWRD9.destination == \\\"LAS\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1868,
+        "completion_tokens": 28,
+        "total_tokens": 1896,
+        "cost": 0.000198,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.000198,
+          "upstream_inference_prompt_cost": 0.0001868,
+          "upstream_inference_completions_cost": 1.12e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "102",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "e9c2c35d24e4277a",
+      "response": "{\"postconditions\": [\"any_of orders.12345.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1803,
+        "completion_tokens": 41,
+        "total_tokens": 1844,
+        "cost": 0.0001967,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001967,
+          "upstream_inference_prompt_cost": 0.0001803,
+          "upstream_inference_completions_cost": 1.64e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "14",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "93f33fd88836572a",
+      "response": "{\"postconditions\": [\"any_of orders.<ID>.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1857,
+        "completion_tokens": 37,
+        "total_tokens": 1894,
+        "cost": 0.0002005,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002005,
+          "upstream_inference_prompt_cost": 0.0001857,
+          "upstream_inference_completions_cost": 1.48e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "103",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "0fc104bba4471cca",
+      "response": "{\"postconditions\": [\"any_of orders.order_id_1.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\", \"any_of orders.order_id_2.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\", \"any_of orders.order_id_3.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\", \"absent orders.order_id_4\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1806,
+        "completion_tokens": 105,
+        "total_tokens": 1911,
+        "cost": 0.0002226,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002226,
+          "upstream_inference_prompt_cost": 0.0001806,
+          "upstream_inference_completions_cost": 4.2e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "15",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "fddf18befb8c3009",
+      "response": "{\"postconditions\": [\"equals reservations.aarav_garcia_1177.cabin == \\\"economy\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1862,
+        "completion_tokens": 34,
+        "total_tokens": 1896,
+        "cost": 0.0001998,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001998,
+          "upstream_inference_prompt_cost": 0.0001862,
+          "upstream_inference_completions_cost": 1.36e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "104",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "de0a0e9c67f313ce",
+      "response": "{\"postconditions\": [\"any_of orders.bookshelves.status == \\\"cancelled\\\" | \\\"return requested\\\"\", \"any_of orders.jigsaw_puzzles.status == \\\"cancelled\\\" | \\\"return requested\\\"\", \"any_of orders.backpack.status == \\\"cancelled\\\" | \\\"return requested\\\"\", \"equals orders.pending_order.status == \\\"pending (items modifed)\\\"\", \"equals orders.pending_order.address == \\\"your default Chicago home\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1824,
+        "completion_tokens": 107,
+        "total_tokens": 1931,
+        "cost": 0.0002252,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002252,
+          "upstream_inference_prompt_cost": 0.0001824,
+          "upstream_inference_completions_cost": 4.28e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "16",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "fddf18befb8c3009",
+      "response": "{\"postconditions\": [\"equals reservations.aarav_garcia_1177.cabin == \\\"economy\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1862,
+        "completion_tokens": 34,
+        "total_tokens": 1896,
+        "cost": 0.0001998,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001998,
+          "upstream_inference_prompt_cost": 0.0001862,
+          "upstream_inference_completions_cost": 1.36e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "105",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "87d565d7b9477eb4",
+      "response": "{\"postconditions\": [\"any_of orders.W4316152.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1817,
+        "completion_tokens": 44,
+        "total_tokens": 1861,
+        "cost": 0.0001993,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001993,
+          "upstream_inference_prompt_cost": 0.0001817,
+          "upstream_inference_completions_cost": 1.76e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "17",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "e48ca82576fed76e",
+      "response": "{\"postconditions\": [\"equals reservations.omar_rossi_1241.cabin == \\\"economy\\\"\", \"gte reservations.omar_rossi_1241.total_baggages >= 3\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1882,
+        "completion_tokens": 54,
+        "total_tokens": 1936,
+        "cost": 0.0002098,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002098,
+          "upstream_inference_prompt_cost": 0.0001882,
+          "upstream_inference_completions_cost": 2.16e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "106",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "0275ea5d0a546d10",
+      "response": "{\"postconditions\": [\"any_of orders.T-Shirt.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1768,
+        "completion_tokens": 41,
+        "total_tokens": 1809,
+        "cost": 0.0001932,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001932,
+          "upstream_inference_prompt_cost": 0.0001768,
+          "upstream_inference_completions_cost": 1.64e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "18",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "b5f87f0c6cf62f0a",
+      "response": "{\"postconditions\": [\"equals reservations.<ID>.cabin == \\\"economy\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1856,
+        "completion_tokens": 25,
+        "total_tokens": 1881,
+        "cost": 0.0001956,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001956,
+          "upstream_inference_prompt_cost": 0.0001856,
+          "upstream_inference_completions_cost": 1e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "107",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "e1579a14db84e003",
+      "response": "{\"postconditions\": [\"any_of orders.hiking_boots.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1774,
+        "completion_tokens": 41,
+        "total_tokens": 1815,
+        "cost": 0.0001938,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001938,
+          "upstream_inference_prompt_cost": 0.0001774,
+          "upstream_inference_completions_cost": 1.64e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "19",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "1990b2e8bf77f4a2",
+      "response": "{\"postconditions\": [\"any_of orders.<ID>.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1908,
+        "completion_tokens": 37,
+        "total_tokens": 1945,
+        "cost": 0.0002056,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002056,
+          "upstream_inference_prompt_cost": 0.0001908,
+          "upstream_inference_completions_cost": 1.48e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "108",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "82581cfa90e4d177",
+      "response": "{\"postconditions\": [\"any_of orders.12345.status == \\\"exchange requested\\\" | \\\"return requested\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1742,
+        "completion_tokens": 39,
+        "total_tokens": 1781,
+        "cost": 0.0001898,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001898,
+          "upstream_inference_prompt_cost": 0.0001742,
+          "upstream_inference_completions_cost": 1.56e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "2",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "bed8d9d84d729adc",
+      "response": "{\"postconditions\": [\"equals reservations.noah_muller_9847.user_id == \\\"noah_muller_9847\\\"\"], \"abstain_reasons\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []",
+      "usage": {
+        "prompt_tokens": 1889,
+        "completion_tokens": 388,
+        "total_tokens": 2277,
+        "cost": 0.0003441,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0003441,
+          "upstream_inference_prompt_cost": 0.0001889,
+          "upstream_inference_completions_cost": 0.0001552
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "109",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "995105d735db6452",
+      "response": "{\"postconditions\": [\"any_of orders.old_address_order_id.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n",
+      "usage": {
+        "prompt_tokens": 1845,
+        "completion_tokens": 380,
+        "total_tokens": 2225,
+        "cost": 0.0003365,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0003365,
+          "upstream_inference_prompt_cost": 0.0001845,
+          "upstream_inference_completions_cost": 0.000152
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "20",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "782d603ae62d66a7",
+      "response": "{\"postconditions\": [\"equals reservations.mia_li_3668.user_id == \\\"mia_li_3668\\\"\", \"equals reservations.mia_li_3668.trip_type == \\\"one way\\\"\"], \"abstain_reasons\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\":",
+      "usage": {
+        "prompt_tokens": 1849,
+        "completion_tokens": 388,
+        "total_tokens": 2237,
+        "cost": 0.0003401,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0003401,
+          "upstream_inference_prompt_cost": 0.0001849,
+          "upstream_inference_completions_cost": 0.0001552
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "11",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "36c31770c80a19c9",
+      "response": "{\"postconditions\": [\"any_of orders.1001.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1784,
+        "completion_tokens": 40,
+        "total_tokens": 1824,
+        "cost": 0.0001944,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001944,
+          "upstream_inference_prompt_cost": 0.0001784,
+          "upstream_inference_completions_cost": 1.6e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "21",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "30a264699d8eac15",
+      "response": "{\"postconditions\": [\"equals reservations.sofia_kim_7287.user_id == \\\"sofia_kim_7287\\\"\", \"any_of reservations.sofia_kim_7287.trip_type == \\\"one way\\\" | \\\"round trip\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1910,
+        "completion_tokens": 72,
+        "total_tokens": 1982,
+        "cost": 0.0002198,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002198,
+          "upstream_inference_prompt_cost": 0.000191,
+          "upstream_inference_completions_cost": 2.88e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "110",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "c1508c31261abe3c",
+      "response": "{\"postconditions\": [\"any_of orders.tablet.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1822,
+        "completion_tokens": 39,
+        "total_tokens": 1861,
+        "cost": 0.0001978,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001978,
+          "upstream_inference_prompt_cost": 0.0001822,
+          "upstream_inference_completions_cost": 1.56e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "22",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "9132df6af4014866",
+      "response": "{\"postconditions\": [\"equals reservations.omar_rossi_1241.cabin == \\\"economy\\\"\", \"gte reservations.omar_rossi_1241.total_baggages >= 3\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1864,
+        "completion_tokens": 54,
+        "total_tokens": 1918,
+        "cost": 0.000208,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.000208,
+          "upstream_inference_prompt_cost": 0.0001864,
+          "upstream_inference_completions_cost": 2.16e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "111",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "eb9ec9e3a81fdd18",
+      "response": "{\"postconditions\": [\"any_of orders.laptop.status == \\\"pending (items modifed)\\\" | \\\"exchange requested\\\"\", \"any_of orders.watch.status == \\\"pending (items modifed)\\\" | \\\"exchange requested\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1793,
+        "completion_tokens": 61,
+        "total_tokens": 1854,
+        "cost": 0.0002037,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002037,
+          "upstream_inference_prompt_cost": 0.0001793,
+          "upstream_inference_completions_cost": 2.44e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "23",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "5b94938af05db5be",
+      "response": "{\"postconditions\": [\"equals reservations.recent.cabin == \\\"business\\\"\"], \"abstain_reasons\": []}\nasons\": []}",
+      "usage": {
+        "prompt_tokens": 1869,
+        "completion_tokens": 30,
+        "total_tokens": 1899,
+        "cost": 0.0001989,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001989,
+          "upstream_inference_prompt_cost": 0.0001869,
+          "upstream_inference_completions_cost": 1.2e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "112",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "3623a58733c767e8",
+      "response": "{\"postconditions\": [\"any_of orders.12345.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []",
+      "usage": {
+        "prompt_tokens": 1785,
+        "completion_tokens": 388,
+        "total_tokens": 2173,
+        "cost": 0.0003337,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0003337,
+          "upstream_inference_prompt_cost": 0.0001785,
+          "upstream_inference_completions_cost": 0.0001552
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "24",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "93bd6ca19d652b20",
+      "response": "{\"postconditions\": [\"absent reservations.RESERVATION_ID\"], \"abstain_reasons\": [\"The user instruction mentions removing a passenger from a reservation, but does not provide a reservation ID. The policy states that the agent must obtain the reservation ID for modification or cancellation actions. Without this ID, the agent cannot determine which reservation to modify or cancel, and therefore cannot guarantee the postcondition of the reservation's absence.\"]}",
+      "usage": {
+        "prompt_tokens": 1861,
+        "completion_tokens": 88,
+        "total_tokens": 1949,
+        "cost": 0.0002213,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002213,
+          "upstream_inference_prompt_cost": 0.0001861,
+          "upstream_inference_completions_cost": 3.52e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "113",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "a8f44e8330cde8d0",
+      "response": "{\"postconditions\": [\"absent orders.pending\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1721,
+        "completion_tokens": 22,
+        "total_tokens": 1743,
+        "cost": 0.0001809,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001809,
+          "upstream_inference_prompt_cost": 0.0001721,
+          "upstream_inference_completions_cost": 8.8e-06
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "25",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "d8e637e82bd36ee9",
+      "response": "{\"postconditions\": [\"exists reservations.ivan_muller_7015.cabin\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1870,
+        "completion_tokens": 29,
+        "total_tokens": 1899,
+        "cost": 0.0001986,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001986,
+          "upstream_inference_prompt_cost": 0.000187,
+          "upstream_inference_completions_cost": 1.16e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "12",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "38b39569aaf56d93",
+      "response": "{\"postconditions\": [\"any_of orders.12345.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1776,
+        "completion_tokens": 43,
+        "total_tokens": 1819,
+        "cost": 0.0001948,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001948,
+          "upstream_inference_prompt_cost": 0.0001776,
+          "upstream_inference_completions_cost": 1.72e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "26",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "8dde0a74b1405d46",
+      "response": "{\"postconditions\": [\"absent reservations.MCOCLT\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1844,
+        "completion_tokens": 23,
+        "total_tokens": 1867,
+        "cost": 0.0001936,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001936,
+          "upstream_inference_prompt_cost": 0.0001844,
+          "upstream_inference_completions_cost": 9.2e-06
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "13",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "a88260fa27138fad",
+      "response": "{\"postconditions\": [\"any_of orders.12345.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1771,
+        "completion_tokens": 43,
+        "total_tokens": 1814,
+        "cost": 0.0001943,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001943,
+          "upstream_inference_prompt_cost": 0.0001771,
+          "upstream_inference_completions_cost": 1.72e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "27",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "7abe3b0c9c0f588f",
+      "response": "{\"postconditions\": [\"exists reservations.HAT039.cabin\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1850,
+        "completion_tokens": 24,
+        "total_tokens": 1874,
+        "cost": 0.0001946,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001946,
+          "upstream_inference_prompt_cost": 0.000185,
+          "upstream_inference_completions_cost": 9.6e-06
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "14",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "1a917d575af6a994",
+      "response": "{\"postconditions\": [\"any_of orders.12345.status == \\\"cancelled\\\" | \\\"return requested\\\" | \\\"exchange requested\\\"\"], \"abstain_reasons\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []",
+      "usage": {
+        "prompt_tokens": 1761,
+        "completion_tokens": 388,
+        "total_tokens": 2149,
+        "cost": 0.0003313,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0003313,
+          "upstream_inference_prompt_cost": 0.0001761,
+          "upstream_inference_completions_cost": 0.0001552
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "28",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "6ecca1fa49668e72",
+      "response": "{\"postconditions\": [\"absent reservations.SI5UKW\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1850,
+        "completion_tokens": 23,
+        "total_tokens": 1873,
+        "cost": 0.0001942,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001942,
+          "upstream_inference_prompt_cost": 0.000185,
+          "upstream_inference_completions_cost": 9.2e-06
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "15",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "7237f5f617178a64",
+      "response": "{\"postconditions\": [\"any_of orders.boots.status == \\\"pending (items modifed)\\\" | \\\"exchange requested\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1736,
+        "completion_tokens": 39,
+        "total_tokens": 1775,
+        "cost": 0.0001892,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001892,
+          "upstream_inference_prompt_cost": 0.0001736,
+          "upstream_inference_completions_cost": 1.56e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "29",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "e392a3c536507655",
+      "response": "{\"postconditions\": [\"equals reservations.VA5SGQ.cabin == \\\"business\\\"\", \"any_of orders.VA5SGQ.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1891,
+        "completion_tokens": 54,
+        "total_tokens": 1945,
+        "cost": 0.0002107,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002107,
+          "upstream_inference_prompt_cost": 0.0001891,
+          "upstream_inference_completions_cost": 2.16e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "16",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "f69a0f6eb52f5dc1",
+      "response": "{\"postconditions\": [\"any_of orders.<ID>.status == \\\"cancelled\\\" | \\\"return requested\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1749,
+        "completion_tokens": 34,
+        "total_tokens": 1783,
+        "cost": 0.0001885,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001885,
+          "upstream_inference_prompt_cost": 0.0001749,
+          "upstream_inference_completions_cost": 1.36e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "3",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "c3464922658ff164",
+      "response": "{\"postconditions\": [\"gte reservations.JMO1MG.total_baggages >= 2\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1912,
+        "completion_tokens": 30,
+        "total_tokens": 1942,
+        "cost": 0.0002032,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002032,
+          "upstream_inference_prompt_cost": 0.0001912,
+          "upstream_inference_completions_cost": 1.2e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "17",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "d04cc454fc26bf56",
+      "response": "{\"postconditions\": [\"equals reservations.W8665881.cabin == \\\"business\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1733,
+        "completion_tokens": 34,
+        "total_tokens": 1767,
+        "cost": 0.0001869,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001869,
+          "upstream_inference_prompt_cost": 0.0001733,
+          "upstream_inference_completions_cost": 1.36e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "30",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "aabb325a944c22f8",
+      "response": "{\"postconditions\": [\"exists reservations.1N99U6.cabin\", \"any_of orders.1N99U6.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1863,
+        "completion_tokens": 55,
+        "total_tokens": 1918,
+        "cost": 0.0002083,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002083,
+          "upstream_inference_prompt_cost": 0.0001863,
+          "upstream_inference_completions_cost": 2.2e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "18",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "557c5c1e849e5837",
+      "response": "{\"postconditions\": [\"any_of orders.office chair.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1755,
+        "completion_tokens": 40,
+        "total_tokens": 1795,
+        "cost": 0.0001915,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001915,
+          "upstream_inference_prompt_cost": 0.0001755,
+          "upstream_inference_completions_cost": 1.6e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "31",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "ff2915004babc396",
+      "response": "{\"postconditions\": [\"equals reservations.daiki_lee_6144.cabin == \\\"business\\\"\", \"any_of orders.daiki_lee_6144.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1873,
+        "completion_tokens": 64,
+        "total_tokens": 1937,
+        "cost": 0.0002129,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002129,
+          "upstream_inference_prompt_cost": 0.0001873,
+          "upstream_inference_completions_cost": 2.56e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "19",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "36e78e8c91f38a86",
+      "response": "{\"postconditions\": [\"any_of orders.<ID>.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1780,
+        "completion_tokens": 39,
+        "total_tokens": 1819,
+        "cost": 0.0001936,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001936,
+          "upstream_inference_prompt_cost": 0.000178,
+          "upstream_inference_completions_cost": 1.56e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "32",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "a45fe968e0ad3d75",
+      "response": "{\"postconditions\": [\"exists reservations.ivan_rossi_8555.cabin\", \"equals reservations.ivan_rossi_8555.cabin == \\\"business\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1877,
+        "completion_tokens": 49,
+        "total_tokens": 1926,
+        "cost": 0.0002073,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002073,
+          "upstream_inference_prompt_cost": 0.0001877,
+          "upstream_inference_completions_cost": 1.96e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "2",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "06f7466b6164db00",
+      "response": "{\"postconditions\": [\"equals reservations.tshirt.options == \\\"available\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1741,
+        "completion_tokens": 28,
+        "total_tokens": 1769,
+        "cost": 0.0001853,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001853,
+          "upstream_inference_prompt_cost": 0.0001741,
+          "upstream_inference_completions_cost": 1.12e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 2,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "33",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "f5595033060dd8f8",
+      "response": "{\"postconditions\": [\"exists reservations.HXDUBJ.flights\", \"exists reservations.HXDUBJ.passengers\", \"any_of orders.HXDUBJ.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n\": []}\n",
+      "usage": {
+        "prompt_tokens": 1880,
+        "completion_tokens": 381,
+        "total_tokens": 2261,
+        "cost": 0.0003404,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0003404,
+          "upstream_inference_prompt_cost": 0.000188,
+          "upstream_inference_completions_cost": 0.0001524
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "20",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "b36100dc0f2b4209",
+      "response": "{\"postconditions\": [\"any_of orders.12345.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1783,
+        "completion_tokens": 41,
+        "total_tokens": 1824,
+        "cost": 0.0001947,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0001947,
+          "upstream_inference_prompt_cost": 0.0001783,
+          "upstream_inference_completions_cost": 1.64e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "34",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "e9e46d2bd68eeef7",
+      "response": "{\"postconditions\": [\"equals reservations.HXDUBJ.cabin == \\\"business\\\"\", \"gte reservations.HXDUBJ.total_baggages >= 2\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1895,
+        "completion_tokens": 44,
+        "total_tokens": 1939,
+        "cost": 0.0002071,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002071,
+          "upstream_inference_prompt_cost": 0.0001895,
+          "upstream_inference_completions_cost": 1.76e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "21",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "212f1c5efe37bdeb",
+      "response": "{\"postconditions\": [\"any_of orders.4107812777.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\", \"any_of orders.1656367028.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\", \"any_of orders.1421289881.status == \\\"exchange requested\\\" | \\\"pending (items modifed)\\\"\"]}",
+      "usage": {
+        "prompt_tokens": 1865,
+        "completion_tokens": 101,
+        "total_tokens": 1966,
+        "cost": 0.0002269,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002269,
+          "upstream_inference_prompt_cost": 0.0001865,
+          "upstream_inference_completions_cost": 4.04e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "airline",
+      "task_id": "35",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "911e8bd773d73648",
+      "response": "{\"postconditions\": [\"absent reservations.9876\", \"exists reservations.1234.cabin\"], \"abstain_reasons\": []}",
+      "usage": {
+        "prompt_tokens": 1872,
+        "completion_tokens": 34,
+        "total_tokens": 1906,
+        "cost": 0.0002008,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002008,
+          "upstream_inference_prompt_cost": 0.0001872,
+          "upstream_inference_completions_cost": 1.36e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    {
+      "domain": "retail",
+      "task_id": "22",
+      "model": "google/gemini-2.5-flash-lite",
+      "prompt_sha256": "255f715d10aa7994",
+      "response": "{\"postconditions\": [\"equals reservations.<ID>.cabin == \\\"business\\\"\"], \"abstain_reasons\": [\"The user instruction mentions changing the user address and then changing it back, but the policy does not provide specific tools or actions for directly manipulating user addresses in this manner. The policy focuses on order modifications and user profile information retrieval. Therefore, it's not possible to determine the final state of the user's address based solely on the provided information and policy.\"]}",
+      "usage": {
+        "prompt_tokens": 1763,
+        "completion_tokens": 97,
+        "total_tokens": 1860,
+        "cost": 0.0002151,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0002151,
+          "upstream_inference_prompt_cost": 0.0001763,
+          "upstream_inference_completions_cost": 3.88e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    }
+  ],
+  "llm_tasks": 60
+}

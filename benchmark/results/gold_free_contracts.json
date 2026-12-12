@@ -1,0 +1,198 @@
+{
+  "heuristic": {
+    "source": "sierra-research/tau2-bench (MIT); gold verdicts from benchmark/results/tau2_contracts_runs.jsonl",
+    "mode": "heuristic",
+    "forbidden_inputs_excluded_from_synthesis": [
+      "evaluation_criteria.actions (gold solution actions)",
+      "expected/final DB state derived from gold actions",
+      "env_assertions / nl_assertions / communicate_info",
+      "initial_state initialization_data/actions (hidden DB setup)",
+      "reward_info / db_match (evaluation only, after synthesis)"
+    ],
+    "domains": [
+      "airline",
+      "retail"
+    ],
+    "tasks_total": 164,
+    "tasks_by_domain": {
+      "airline": 50,
+      "retail": 114
+    },
+    "tasks_covered": 10,
+    "task_coverage": 0.061,
+    "evaluation": {
+      "runs_total_attempted": 2624,
+      "runs_covered_by_nonabstain_spec": 160,
+      "runs_abstained": 2464,
+      "coverage": 0.061,
+      "per_domain": {
+        "airline": {
+          "tasks_seen": 50,
+          "vs_gold_contract_verdict": {
+            "n": 64,
+            "tp_success": 30,
+            "fp_predicted_success_gold_fail": 6,
+            "fn_predicted_fail_gold_success": 20,
+            "tn_both_fail": 8,
+            "agreement": 0.5938,
+            "success_as_positive": {
+              "precision": 0.8333333333333334,
+              "recall": 0.6,
+              "f1": 0.6976744186046512
+            },
+            "failure_as_positive": {
+              "precision": 0.2857142857142857,
+              "recall": 0.5714285714285714,
+              "f1": 0.38095238095238093
+            }
+          },
+          "vs_tau2_db_match": {
+            "n_checked": 64,
+            "agree": 38,
+            "agreement": 0.5938
+          }
+        },
+        "retail": {
+          "tasks_seen": 114,
+          "vs_gold_contract_verdict": {
+            "n": 96,
+            "tp_success": 48,
+            "fp_predicted_success_gold_fail": 22,
+            "fn_predicted_fail_gold_success": 24,
+            "tn_both_fail": 2,
+            "agreement": 0.5208,
+            "success_as_positive": {
+              "precision": 0.6857142857142857,
+              "recall": 0.6666666666666666,
+              "f1": 0.676056338028169
+            },
+            "failure_as_positive": {
+              "precision": 0.07692307692307693,
+              "recall": 0.08333333333333333,
+              "f1": 0.08
+            }
+          },
+          "vs_tau2_db_match": {
+            "n_checked": 96,
+            "agree": 50,
+            "agreement": 0.5208
+          }
+        }
+      },
+      "pooled_vs_gold_contract_verdict": {
+        "n": 160,
+        "tp_success": 78,
+        "fp_predicted_success_gold_fail": 28,
+        "fn_predicted_fail_gold_success": 44,
+        "tn_both_fail": 10,
+        "agreement": 0.55,
+        "success_as_positive": {
+          "precision": 0.7358490566037735,
+          "recall": 0.639344262295082,
+          "f1": 0.6842105263157895
+        },
+        "failure_as_positive": {
+          "precision": 0.18518518518518517,
+          "recall": 0.2631578947368421,
+          "f1": 0.21739130434782608
+        }
+      },
+      "pooled_vs_tau2_db_match": {
+        "n_checked": 160,
+        "agree": 88
+      }
+    }
+  },
+  "llm": {
+    "model": "google/gemini-2.5-flash-lite",
+    "tasks_attempted": 60,
+    "tasks_succeeded": 60,
+    "failures": {},
+    "estimated_cost_usd": 0.0129,
+    "budget_cap_usd": 4.5,
+    "max_tasks_cap": 60,
+    "status": "ran",
+    "evaluation": {
+      "runs_total_attempted": 2624,
+      "runs_covered_by_nonabstain_spec": 800,
+      "runs_abstained": 1824,
+      "coverage": 0.3049,
+      "per_domain": {
+        "airline": {
+          "tasks_seen": 50,
+          "vs_gold_contract_verdict": {
+            "n": 384,
+            "tp_success": 18,
+            "fp_predicted_success_gold_fail": 18,
+            "fn_predicted_fail_gold_success": 198,
+            "tn_both_fail": 150,
+            "agreement": 0.4375,
+            "success_as_positive": {
+              "precision": 0.5,
+              "recall": 0.08333333333333333,
+              "f1": 0.14285714285714285
+            },
+            "failure_as_positive": {
+              "precision": 0.43103448275862066,
+              "recall": 0.8928571428571429,
+              "f1": 0.5813953488372092
+            }
+          },
+          "vs_tau2_db_match": {
+            "n_checked": 384,
+            "agree": 168,
+            "agreement": 0.4375
+          }
+        },
+        "retail": {
+          "tasks_seen": 114,
+          "vs_gold_contract_verdict": {
+            "n": 416,
+            "tp_success": 16,
+            "fp_predicted_success_gold_fail": 0,
+            "fn_predicted_fail_gold_success": 265,
+            "tn_both_fail": 135,
+            "agreement": 0.363,
+            "success_as_positive": {
+              "precision": 1.0,
+              "recall": 0.05693950177935943,
+              "f1": 0.10774410774410774
+            },
+            "failure_as_positive": {
+              "precision": 0.3375,
+              "recall": 1.0,
+              "f1": 0.5046728971962617
+            }
+          },
+          "vs_tau2_db_match": {
+            "n_checked": 416,
+            "agree": 151,
+            "agreement": 0.363
+          }
+        }
+      },
+      "pooled_vs_gold_contract_verdict": {
+        "n": 800,
+        "tp_success": 34,
+        "fp_predicted_success_gold_fail": 18,
+        "fn_predicted_fail_gold_success": 463,
+        "tn_both_fail": 285,
+        "agreement": 0.3987,
+        "success_as_positive": {
+          "precision": 0.6538461538461539,
+          "recall": 0.06841046277665996,
+          "f1": 0.12386156648451731
+        },
+        "failure_as_positive": {
+          "precision": 0.3810160427807487,
+          "recall": 0.9405940594059405,
+          "f1": 0.5423406279733587
+        }
+      },
+      "pooled_vs_tau2_db_match": {
+        "n_checked": 800,
+        "agree": 319
+      }
+    }
+  }
+}
