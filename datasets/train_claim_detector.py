@@ -192,8 +192,20 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
     )
     model = get_peft_model(model, lora)
     model.print_trainable_parameters()
+    # CPU training of a 0.5B model is memory-tight; checkpointing trades speed
+    # for activation memory so bs=4 fits comfortably.
+    model.gradient_checkpointing_enable()
+    model.enable_input_require_grads()
+    model.config.use_cache = False
 
-    train_encoded = [encode(e) for e in by_split.get("train", [])]
+    train_encoded = [
+        item
+        for item in (encode(e) for e in by_split.get("train", []))
+        if any(label != -100 for label in item["labels"])
+    ]
+    skipped = len(by_split.get("train", [])) - len(train_encoded)
+    if skipped:
+        print(f"skipped {skipped} train examples whose prompt filled max_len")
     optimizer = torch.optim.AdamW(
         [p for p in model.parameters() if p.requires_grad], lr=args.lr
     )
