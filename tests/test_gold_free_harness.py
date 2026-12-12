@@ -507,6 +507,7 @@ def test_load_llm_cache_skips_corrupt_lines(tmp_path):
 
 
 def test_evaluate_specs_missing_task_and_replay_failure_are_infra_rows(tmp_path, monkeypatch):
+    pytest.importorskip("tau2", reason="needs tau2-bench installed: pip install -e \".[tau2]\"")
     # Fake tau2 contracts plumbing: one sim references a task absent from
     # the file (task_lookup), one replay returns infra_error. Neither may
     # abort evaluate_specs; both must land as infra rows (review M5).

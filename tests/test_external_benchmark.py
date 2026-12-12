@@ -27,10 +27,11 @@ def test_goal_state_compiles_to_contract():
     assert ReadOnlyVerifier().probe(contract, environment).observed is True
 
 
-def test_traceedge_agrees_with_benchmark_labels():
-    manifest = compare()
+def test_traceedge_agrees_with_benchmark_labels(tmp_path):
+    out = tmp_path / "external_comparison.json"
+    manifest = compare(output=out)
     assert manifest["metrics"]["cases"] == 12
     assert manifest["metrics"]["agreement"] == 1.0
     assert manifest["metrics"]["tpr"] == 1.0
     assert manifest["metrics"]["fpr"] == 0.0
-    assert Path("benchmark/results/external_comparison.json").exists()
+    assert out.exists()

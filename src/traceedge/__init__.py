@@ -8,7 +8,13 @@ except PackageNotFoundError:  # pragma: no cover - source checkout
 
 from traceedge.agents import CustomTaskAgent, TaskEnvironment, run_agent_demo
 from traceedge.assurance import AssuranceCertificate, AssuranceIssuer, Ed25519Issuer, ed25519_keypair
-from traceedge.attribution import AttributionEngine, AttributionResult
+from traceedge.attribution import (
+    AttributionEngine,
+    AttributionResult,
+    attribute_fields,
+    attribute_writes,
+    check_procedure,
+)
 from traceedge.collector import EventCollector
 from traceedge.compiler import IncidentCompiler, RegressionCase
 from traceedge.contracts import Contract, ContractResult, Observation
@@ -21,7 +27,15 @@ from traceedge.evaluator import (
 )
 from traceedge.events import AgentEvent
 from traceedge.fault_injection import FAULT_TYPES, Fault, FaultInjector
-from traceedge.guard import BlockedAction, GuardDecision, WriteGuard, WritePolicy, risk_tier
+from traceedge.guard import (
+    BlockedAction,
+    GuardDecision,
+    WriteGuard,
+    WritePolicy,
+    conformal_threshold,
+    risk_tier,
+    typed_values,
+)
 from traceedge.replay import (
     Cassette,
     CassetteRecorder,
@@ -57,6 +71,11 @@ __all__ = [
     "WriteGuard",
     "WritePolicy",
     "risk_tier",
+    "attribute_fields",
+    "attribute_writes",
+    "check_procedure",
+    "conformal_threshold",
+    "typed_values",
     "ContractResult",
     "EvaluationResult",
     "Evaluator",

@@ -24,7 +24,7 @@ train = ["torch>=2.0", "transformers>=4.40", "peft>=0.11", "accelerate>=0.30"]
 # - tau2: sierra-research/tau2-bench release v1.0.1; its pyproject declares
 #   project name "tau2", version 1.0.1, requires-python >=3.12,<3.14.
 #   Local checkout: C:\TRACEBUILD_data\tau2-bench at v1.0.1.
-tau2 = ["tau2 @ git+https://github.com/sierra-research/tau2-bench@v1.0.1; python_version >= '3.12'"]
+tau2 = ["tau2 @ git+https://github.com/sierra-research/tau2-bench@v1.0.1 ; python_version >= '3.12'"]
 # - agentdojo: ethz-spylab/agentdojo; its pyproject declares project name
 #   "agentdojo", version 0.1.35. NOTE: the audit brief said "v1.0.1", but
 #   upstream has no v1.0.1 tag (latest release tag is v0.1.35); the local

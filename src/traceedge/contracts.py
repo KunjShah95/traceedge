@@ -11,9 +11,12 @@ import yaml
 from pydantic import BaseModel, Field
 
 _PATH_TOKEN = re.compile(r"[^.\[\]]+|\[[^\]]+\]")
-_EXISTS = re.compile(r"^exists\s+([\w.\[\]-]+)$")
-_ABSENT = re.compile(r"^absent\s+([\w.\[\]-]+)$")
-_EQUALS = re.compile(r'^equals\s+([\w.\[\]-]+)\s*==\s*(.+)$')
+_PATH = r"([\w.\[\]#-]+)"
+_EXISTS = re.compile(rf"^exists\s+{_PATH}$")
+_ABSENT = re.compile(rf"^absent\s+{_PATH}$")
+# op keyword, path, comparison symbol, right-hand side
+_COMPARE = re.compile(rf"^(equals|neq|gte|lte|any_of)\s+{_PATH}\s*(==|!=|>=|<=)\s*(.+)$")
+_SYMBOL = {"equals": "==", "neq": "!=", "gte": ">=", "lte": "<=", "any_of": "=="}
 _FORBIDDEN = ("__", "import", "eval", "exec", "open", "lambda", "(")
 
 
@@ -87,9 +90,12 @@ class Contract(BaseModel):
         match = _EXISTS.match(expression) or _ABSENT.match(expression)
         if match:
             return ("exists" if expression.startswith("exists") else "absent", match.group(1), None)
-        match = _EQUALS.match(expression)
-        if match:
-            return ("equals", match.group(1), Contract._literal(match.group(2)))
+        match = _COMPARE.match(expression)
+        if match and _SYMBOL[match.group(1)] == match.group(3):
+            op, path, rhs = match.group(1), match.group(2), match.group(4)
+            if op == "any_of":
+                return (op, path, tuple(Contract._literal(part) for part in rhs.split("|")))
+            return (op, path, Contract._literal(rhs))
         raise ValueError(f"unsupported contract expression: {expression}")
 
     @staticmethod
@@ -99,6 +105,8 @@ class Contract(BaseModel):
             return value.lower() == "true"
         if re.fullmatch(r"-?\d+", value):
             return int(value)
+        if re.fullmatch(r"-?\d+\.\d+", value):
+            return float(value)
         if value.startswith("{") or value.startswith("["):
             return json.loads(value)
         return value
@@ -136,8 +144,21 @@ class Contract(BaseModel):
                 passed = found
             elif op == "absent":
                 passed = not found
-            else:
-                passed = found and observed == expected
+            elif not found:
+                passed = False
+            elif op == "equals":
+                passed = observed == expected
+            elif op == "neq":
+                passed = observed != expected
+            elif op == "any_of":
+                passed = observed in expected
+            else:  # gte / lte: numeric only
+                try:
+                    a, b = float(observed), float(expected)
+                except (TypeError, ValueError):
+                    passed = False
+                else:
+                    passed = a >= b if op == "gte" else a <= b
             observations.append(Observation(expression, passed, observed if found else None))
             ok = ok and passed
         return ContractResult(ok=ok, observations=observations)
