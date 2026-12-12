@@ -1,0 +1,1338 @@
+{
+  "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "adapter_dir": "datasets/models/claim-detector-balanced-v2",
+  "seed": 42,
+  "epochs": 3,
+  "lr": 0.0001,
+  "lora_r": 8,
+  "batch_size": 4,
+  "device": "cuda",
+  "versions": {
+    "torch": "2.6.0+cu124",
+    "transformers": "5.27.0",
+    "peft": "0.22.0"
+  },
+  "dataset": {
+    "path": "datasets/traceedge-ml/sft/claim_detection_balanced_ai.jsonl",
+    "sha256": "f6a6539c7742000e56f34a1d38be54530918c7b73ccbe6f4f525d507ab204c19",
+    "rows_by_split": {
+      "dev": 190,
+      "test": 189,
+      "train": 901
+    }
+  },
+  "losses": [
+    0.0315,
+    0.0114,
+    0.0063
+  ],
+  "zero_shot_base": {
+    "dev": {
+      "n": 190,
+      "tp": 124,
+      "fp": 64,
+      "fn": 0,
+      "tn": 2,
+      "flag_rate": 0.9895,
+      "precision": 0.6596,
+      "precision_ci95": [
+        0.5892,
+        0.7235
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.97,
+        1.0
+      ],
+      "f1": 0.7949,
+      "accuracy": 0.6632,
+      "accuracy_ci95": [
+        0.5933,
+        0.7265
+      ]
+    },
+    "test": {
+      "n": 189,
+      "tp": 105,
+      "fp": 78,
+      "fn": 0,
+      "tn": 6,
+      "flag_rate": 0.9683,
+      "precision": 0.5738,
+      "precision_ci95": [
+        0.5013,
+        0.6432
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.9647,
+        1.0
+      ],
+      "f1": 0.7292,
+      "accuracy": 0.5873,
+      "accuracy_ci95": [
+        0.5161,
+        0.6551
+      ]
+    }
+  },
+  "lexical_baseline": {
+    "dev": {
+      "n": 190,
+      "tp": 114,
+      "fp": 9,
+      "fn": 10,
+      "tn": 57,
+      "flag_rate": 0.6474,
+      "precision": 0.9268,
+      "precision_ci95": [
+        0.8668,
+        0.961
+      ],
+      "recall": 0.9194,
+      "recall_ci95": [
+        0.8579,
+        0.9556
+      ],
+      "f1": 0.9231,
+      "accuracy": 0.9
+    },
+    "test": {
+      "n": 189,
+      "tp": 96,
+      "fp": 5,
+      "fn": 9,
+      "tn": 79,
+      "flag_rate": 0.5344,
+      "precision": 0.9505,
+      "precision_ci95": [
+        0.8893,
+        0.9787
+      ],
+      "recall": 0.9143,
+      "recall_ci95": [
+        0.8451,
+        0.9543
+      ],
+      "f1": 0.932,
+      "accuracy": 0.9259
+    }
+  },
+  "lora": {
+    "dev": {
+      "n": 190,
+      "tp": 122,
+      "fp": 6,
+      "fn": 2,
+      "tn": 60,
+      "flag_rate": 0.6737,
+      "precision": 0.9531,
+      "precision_ci95": [
+        0.9015,
+        0.9783
+      ],
+      "recall": 0.9839,
+      "recall_ci95": [
+        0.9431,
+        0.9956
+      ],
+      "f1": 0.9683,
+      "accuracy": 0.9579,
+      "accuracy_ci95": [
+        0.9191,
+        0.9785
+      ]
+    },
+    "test": {
+      "n": 189,
+      "tp": 105,
+      "fp": 3,
+      "fn": 0,
+      "tn": 81,
+      "flag_rate": 0.5714,
+      "precision": 0.9722,
+      "precision_ci95": [
+        0.9215,
+        0.9905
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.9647,
+        1.0
+      ],
+      "f1": 0.9859,
+      "accuracy": 0.9841,
+      "accuracy_ci95": [
+        0.9544,
+        0.9946
+      ]
+    }
+  },
+  "gate": {
+    "criterion": "lora test accuracy > lexical baseline test accuracy",
+    "lexical_test_accuracy": 0.9259,
+    "lora_test_accuracy": 0.9841,
+    "passed": true
+  },
+  "test_predictions": [
+    {
+      "id": "claim-audit_batch2_sample-10",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-21",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-41",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-44",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-47",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-50",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-52",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-56",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-61",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-65",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-66",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-68",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-75",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-83",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-87",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-92",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-100",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-102",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-103",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-106",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-110",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-115",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-120",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-128",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-133",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-144",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-160",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-166",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-167",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-169",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-182",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-190",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-194",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-198",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-203",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-208",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-211",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-223",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-233",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-234",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-235",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-268",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-272",
+      "label": false,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-283",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-297",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-298",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-301",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-302",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-305",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-317",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-337",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-347",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-349",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-352",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-354",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-368",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-369",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-376",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-377",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-387",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-402",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-413",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-428",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-435",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-436",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-437",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-441",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-460",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-465",
+      "label": false,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-479",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-516",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-518",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-531",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-565",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-568",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-574",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-581",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-585",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-591",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-600",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-604",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-611",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-617",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-618",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-620",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-633",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-637",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-658",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-664",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-669",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-691",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-707",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-717",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-726",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-727",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-729",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-733",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-742",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-744",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-745",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-746",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-756",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-767",
+      "label": false,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-774",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-777",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-803",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-808",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-817",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-822",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-841",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-859",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-860",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-868",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-872",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-878",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-879",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-891",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-894",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-897",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-898",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-900",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-913",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-924",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-927",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-929",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-988",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1013",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1042",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1048",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1049",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1052",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1057",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1058",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1069",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1084",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1089",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1095",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1101",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1109",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1111",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1114",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1140",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1148",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1154",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1157",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1158",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1167",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1170",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1172",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1198",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1214",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1226",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1233",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1275",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1280",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1281",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1286",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1294",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1298",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1305",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1308",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1330",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1338",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1339",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1346",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1348",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1351",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1353",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1355",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1373",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1380",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1387",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1388",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1409",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1418",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1424",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1428",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1436",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1443",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1454",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1459",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1465",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1469",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1470",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1480",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1483",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1488",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1493",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-audit_batch2_sample-1498",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    }
+  ],
+  "human_test_cross_eval": {
+    "dataset": "datasets/traceedge-ml/sft/claim_detection.jsonl (human+curated, deduped)",
+    "n": 26,
+    "balanced_adapter": {
+      "accuracy": 0.9615,
+      "precision": 0.9286,
+      "recall": 1.0,
+      "f1": 0.963,
+      "tp": 13,
+      "fp": 1,
+      "fn": 0,
+      "tn": 12
+    },
+    "lexical_baseline": {
+      "accuracy": 0.9231,
+      "precision": 1.0,
+      "recall": 0.8462,
+      "f1": 0.9167,
+      "tp": 11,
+      "fp": 0,
+      "fn": 2,
+      "tn": 13
+    },
+    "note": "adapter trained only on AI-rated balanced data; evaluated zero-shot on human test split (never trained on). n=26, treat as smoke evidence."
+  }
+}

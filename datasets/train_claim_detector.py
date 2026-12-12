@@ -130,10 +130,13 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
         }
 
     print(f"loading {args.model} on {device} ...")
+    # bf16 on CUDA halves weight/activation memory (the 152k-vocab logits in
+    # fp32 alone OOM an 8GB card at bs16); fp32 stays for CPU reproducibility.
+    load_dtype = torch.bfloat16 if device == "cuda" else torch.float32
     try:
-        model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.float32)
+        model = AutoModelForCausalLM.from_pretrained(args.model, dtype=load_dtype)
     except TypeError:  # transformers < 5
-        model = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=torch.float32)
+        model = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=load_dtype)
     model.to(device)
 
     def predict_split(split: str) -> tuple[dict[str, Any], list[dict[str, Any]]]:
