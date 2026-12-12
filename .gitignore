@@ -13,6 +13,7 @@ __pycache__/
 htmlcov/
 dist/
 build/
+datasets/models/
 traceedge-report.html
 docs/
 .archify
