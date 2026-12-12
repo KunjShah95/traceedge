@@ -23,6 +23,11 @@ from typing import Any
 
 from benchmark.tau2_contracts import _db_snapshot, _environment_factory, check_contract, flatten
 
+#: Every contract/feedback row in this harness is gold-derived (expected
+#: state from replaying gold actions); runner records stamp this on
+#: every episode so the leakage-by-design is machine-readable, not prose.
+ORACLE_GOLD_DERIVED = "gold-derived"
+
 
 def expected_snapshots(task) -> tuple[dict, dict]:
     """(initial, expected) flattened snapshots for a task (no LLM calls)."""

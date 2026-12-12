@@ -11,7 +11,9 @@ are ever reported by this module -- never values.
 from __future__ import annotations
 
 import os
+import subprocess
 import sys
+from importlib import metadata as importlib_metadata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,6 +22,52 @@ TAU2_DATA_DEFAULT = Path(r"C:\TRACEBUILD_data\tau2-bench\data")
 ENV_PATH = ROOT / ".env"
 
 _bootstrapped = False
+
+# Airline inputs whose sha256 is stamped into run meta (policy + tasks).
+_AIRLINE_FILES = ("policy.md", "tasks.json", "db.json", "split_tasks.json")
+
+
+def tau2_version_info(src: Path | None = None) -> dict:
+    """tau2 version provenances: installed-dist versions + checkout git sha.
+
+    ``importlib.metadata`` covers pip-installed tau2; the git sha covers
+    a bare checkout (the usual case here). Never imports tau2 itself.
+    """
+    versions = {}
+    for name in ("tau2", "tau2-bench", "tau-bench"):
+        try:
+            versions[name] = importlib_metadata.version(name)
+        except importlib_metadata.PackageNotFoundError:
+            continue
+    git_commit = None
+    root = Path(src).parent if src else None
+    if root is not None:
+        try:
+            result = subprocess.run(
+                ["git", "rev-parse", "HEAD"], cwd=str(root),
+                capture_output=True, text=True, timeout=5, check=False,
+            )
+            if result.returncode == 0:
+                git_commit = (result.stdout or "").strip() or None
+        except (OSError, subprocess.SubprocessError):
+            git_commit = None
+    return {"metadata_versions": versions, "git_commit": git_commit,
+            "checkout_root": str(root) if root else None,
+            "src": str(src) if src else None}
+
+
+def _airline_file_sha256s(data_dir: Path | None) -> dict:
+    from benchmark.live_repair.harness import sha256_file
+
+    out = {}
+    if data_dir is None:
+        return out
+    airline_dir = Path(data_dir) / "tau2" / "domains" / "airline"
+    for name in _AIRLINE_FILES:
+        digest = sha256_file(airline_dir / name)
+        if digest is not None:
+            out[name] = digest
+    return out
 
 
 def bootstrap(tau2_src: Path | None = None) -> dict:
@@ -57,6 +105,9 @@ def bootstrap(tau2_src: Path | None = None) -> dict:
         )
         if os.environ.get(name)
     )
+    status["tau2_version"] = tau2_version_info(src)
+    status["airline_file_sha256"] = _airline_file_sha256s(
+        Path(status["tau2_data_dir"]) if status.get("tau2_data_dir") else None)
     _bootstrapped = True
     return status
 

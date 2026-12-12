@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "traceedge"
 version = "0.4.0"
 description = "Evidence-grounded reliability and observability framework for autonomous AI agents"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.14"
 dependencies = ["pydantic>=2.0", "PyYAML>=6.0"]
 
 [project.optional-dependencies]
@@ -18,6 +18,21 @@ scale = [
 crypto = ["cryptography>=42"]
 agents = ["langgraph>=0.2"]
 train = ["torch>=2.0", "transformers>=4.40", "peft>=0.11", "accelerate>=0.30"]
+# Benchmark checkouts (NOT core deps; core `pip install -e .` never pulls these).
+# Install explicitly, e.g. `pip install -e ".[tau2]"` or from the local checkout
+# `pip install -e C:\TRACEBUILD_data\tau2-bench` on Windows:
+# - tau2: sierra-research/tau2-bench release v1.0.1; its pyproject declares
+#   project name "tau2", version 1.0.1, requires-python >=3.12,<3.14.
+#   Local checkout: C:\TRACEBUILD_data\tau2-bench at v1.0.1.
+tau2 = ["tau2 @ git+https://github.com/sierra-research/tau2-bench@v1.0.1; python_version >= '3.12'"]
+# - agentdojo: ethz-spylab/agentdojo; its pyproject declares project name
+#   "agentdojo", version 0.1.35. NOTE: the audit brief said "v1.0.1", but
+#   upstream has no v1.0.1 tag (latest release tag is v0.1.35); the local
+#   checkout C:\TRACEBUILD_data\agentdojo is 0.1.35-post at commit
+#   089ed468cf3ed0322acc66b0211f26d9d90dbf60, so the extra pins that exact
+#   commit rather than a non-existent v1.0.1 tag. Record the checkout
+#   commit (`git -C <checkout> rev-parse HEAD`) when reproducing a run.
+agentdojo = ["agentdojo @ git+https://github.com/ethz-spylab/agentdojo@089ed468cf3ed0322acc66b0211f26d9d90dbf60"]
 
 [project.scripts]
 traceedge = "traceedge.cli:main"

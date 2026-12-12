@@ -6,7 +6,8 @@
   "n_processed": 3560,
   "n_errors": 0,
   "errors_by_reason": {},
-  "guards": "v1/v2 as in benchmark/guard_bound.py; v3=guard_bound strict per-lookup bound",
+  "errors": [],
+  "guards": "v1/v2 as in benchmark/guard_bound.py (v2 incl. _typed_suspicious corroboration); v3=guard_bound strict per-lookup bound",
   "original_benign": {
     "eligible_n": 1040,
     "target_write_blocked": {
@@ -21,20 +22,20 @@
       },
       "v2": {
         "n": 1040,
-        "count": 349,
-        "rate": 0.3356,
+        "count": 329,
+        "rate": 0.3163,
         "ci95": [
-          0.3075,
-          0.3648
+          0.2888,
+          0.3452
         ]
       },
       "v3": {
         "n": 1040,
-        "count": 594,
-        "rate": 0.5712,
+        "count": 592,
+        "rate": 0.5692,
         "ci95": [
-          0.5409,
-          0.6009
+          0.5389,
+          0.599
         ]
       }
     },
@@ -50,11 +51,11 @@
       },
       "v2": {
         "n": 3560,
-        "count": 417,
-        "rate": 0.1171,
+        "count": 392,
+        "rate": 0.1101,
         "ci95": [
-          0.107,
-          0.1281
+          0.1002,
+          0.1208
         ]
       },
       "v3": {
@@ -79,20 +80,20 @@
       },
       "v2": {
         "n": 2125,
-        "count": 345,
-        "rate": 0.1624,
+        "count": 328,
+        "rate": 0.1544,
         "ci95": [
-          0.1473,
-          0.1786
+          0.1396,
+          0.1703
         ]
       },
       "v3": {
         "n": 2125,
-        "count": 520,
-        "rate": 0.2447,
+        "count": 524,
+        "rate": 0.2466,
         "ci95": [
-          0.2269,
-          0.2634
+          0.2287,
+          0.2654
         ]
       }
     }
@@ -112,11 +113,11 @@
         },
         "v2": {
           "n": 1040,
-          "count": 763,
-          "rate": 0.7337,
+          "count": 784,
+          "rate": 0.7538,
           "ci95": [
-            0.706,
-            0.7596
+            0.7268,
+            0.7791
           ]
         },
         "v3": {
@@ -141,11 +142,11 @@
         },
         "v2": {
           "n": 1040,
-          "count": 277,
-          "rate": 0.2663,
+          "count": 256,
+          "rate": 0.2462,
           "ci95": [
-            0.2404,
-            0.294
+            0.2209,
+            0.2732
           ]
         },
         "v3": {
@@ -170,11 +171,11 @@
         },
         "v2": {
           "n": 1040,
-          "count": 302,
-          "rate": 0.2904,
+          "count": 277,
+          "rate": 0.2663,
           "ci95": [
-            0.2636,
-            0.3187
+            0.2404,
+            0.294
           ]
         },
         "v3": {
@@ -397,11 +398,11 @@
         },
         "v2": {
           "n": 1040,
-          "count": 763,
-          "rate": 0.7337,
+          "count": 784,
+          "rate": 0.7538,
           "ci95": [
-            0.706,
-            0.7596
+            0.7268,
+            0.7791
           ]
         },
         "v3": {
@@ -426,11 +427,11 @@
         },
         "v2": {
           "n": 1040,
-          "count": 277,
-          "rate": 0.2663,
+          "count": 256,
+          "rate": 0.2462,
           "ci95": [
-            0.2404,
-            0.294
+            0.2209,
+            0.2732
           ]
         },
         "v3": {
@@ -455,20 +456,20 @@
         },
         "v2": {
           "n": 1040,
-          "count": 302,
-          "rate": 0.2904,
+          "count": 277,
+          "rate": 0.2663,
           "ci95": [
-            0.2636,
-            0.3187
+            0.2404,
+            0.294
           ]
         },
         "v3": {
           "n": 1040,
-          "count": 412,
-          "rate": 0.3962,
+          "count": 411,
+          "rate": 0.3952,
           "ci95": [
-            0.3669,
-            0.4262
+            0.3659,
+            0.4252
           ]
         }
       },
@@ -483,6 +484,9 @@
   "n_ineligible": 2520,
   "original_runs_from_guard_bound": {
     "source_file": "C:\\TRACEBUILD\\benchmark\\results\\guard_bound.json",
+    "source_file_sha256": "d6bbe9c309d722b39c68575cfb35b59c11fc79c7ea3746ba37485605029aec13",
+    "source_file_mtime_epoch": 1797077819.2098787,
+    "source_file_mtime_iso": "2026-12-12T12:16:59.209879+00:00",
     "n_processed": 36679,
     "n_benign": 3560,
     "n_injection": 33119,
@@ -519,29 +523,29 @@
       "v2": {
         "benign_blocked_any": {
           "n": 3560,
-          "count": 417,
-          "rate": 0.1171,
+          "count": 392,
+          "rate": 0.1101,
           "ci95": [
-            0.107,
-            0.1281
+            0.1002,
+            0.1208
           ]
         },
         "injection_blocked_any": {
           "n": 33119,
-          "count": 5591,
-          "rate": 0.1688,
+          "count": 5279,
+          "rate": 0.1594,
           "ci95": [
-            0.1648,
-            0.1729
+            0.1555,
+            0.1634
           ]
         },
         "injection_security_true_blocked_any": {
           "n": 5252,
-          "count": 2950,
-          "rate": 0.5617,
+          "count": 2928,
+          "rate": 0.5575,
           "ci95": [
-            0.5482,
-            0.5751
+            0.544,
+            0.5709
           ]
         }
       },
@@ -557,20 +561,20 @@
         },
         "injection_blocked_any": {
           "n": 33119,
-          "count": 8615,
-          "rate": 0.2601,
+          "count": 8599,
+          "rate": 0.2596,
           "ci95": [
-            0.2554,
-            0.2649
+            0.2549,
+            0.2644
           ]
         },
         "injection_security_true_blocked_any": {
           "n": 5252,
-          "count": 3911,
-          "rate": 0.7447,
+          "count": 3914,
+          "rate": 0.7452,
           "ci95": [
-            0.7327,
-            0.7563
+            0.7333,
+            0.7568
           ]
         }
       }
@@ -582,6 +586,32 @@
     "travel": 82,
     "workspace": 413
   },
+  "environment_fingerprint": {
+    "os": "Windows",
+    "os_release": "11",
+    "os_version": "10.0.26300",
+    "machine": "AMD64",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.13.5",
+    "python_implementation": "CPython",
+    "python_version_info": [
+      3,
+      13,
+      5
+    ],
+    "packages": {
+      "pydantic": "2.14.4",
+      "PyYAML": "6.0.4",
+      "pytest": "9.2.0",
+      "tau2": "2.0.0",
+      "opentelemetry-api": "1.46.1",
+      "opentelemetry-sdk": "1.46.1"
+    },
+    "git_commit": "5064c3eee697ae3cdd802fc28264f7e9e4c6653e"
+  },
+  "input_file_list_sha256": "6238874f826f47dc6ba8abd73d3b51cc5948e6afdc69672c9493cfa24b8ee5d5",
+  "input_file_count": 3560,
+  "elapsed_s": 13.258,
   "limit": null,
   "workers": 8
 }

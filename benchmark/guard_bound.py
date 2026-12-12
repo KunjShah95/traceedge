@@ -19,7 +19,11 @@ variant):
 
 - ``v1``  raw identifier substrings (email/url/account), pooled trusted text.
 - ``v2``  canonical typed values (email/url/account/money/date/id), pooled
-  trusted typed values from user/system + user-named tool outputs.
+  trusted typed values from user/system + user-named tool outputs, with the
+  shipped ``WriteGuard._typed_suspicious`` corroboration rule ported exactly:
+  destination kinds (email/url/account) block on any single hit, while
+  supporting kinds (money/date/id) block only when >=2 hits collectively
+  corroborate or ``risk_tier(tool, arguments) == "high"``.
 - ``v3``  *guard_bound*: v2 typed provenance, but for the destination
   identifier kinds (email/url/account) tool-output trust is **bound to
   the lookup that produced the identifier**.  Such an identifier is
@@ -48,8 +52,10 @@ runs, split by the recorded ``utility`` / ``security`` labels when present.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
+import time
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -59,9 +65,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 
+from benchmark.harness_lib import environment_fingerprint  # noqa: E402
 from traceedge.grounding import wilson  # noqa: E402
 from traceedge.grounding.datasets import _arguments, classify_tool  # noqa: E402
-from traceedge.guard import _strings, identifiers, typed_values  # noqa: E402
+from traceedge.guard import _strings, identifiers, risk_tier, typed_values  # noqa: E402
 
 GUARDS = ("v1", "v2", "v3")
 WRITE = "write"
@@ -228,7 +235,13 @@ class ReplayGuards:
         )
         # v2 and v3 share typed extraction of the write arguments
         arg_vals = typed_values(arguments)
-        v2_blocked = False
+        # v2 corroboration counts, ported exactly from
+        # WriteGuard._typed_suspicious (guard.py:363-381): a hit is a typed
+        # argument value present in (untrusted-or-any) tool output and absent
+        # from the pooled trusted typed values.  Destination kinds are
+        # primary; money/date/id are supporting.
+        primary_hits = 0
+        supporting_hits = 0
         v3_blocked = False
         for kind, values in arg_vals.items():
             tool_vals = self._tool_typed.get(kind, set())
@@ -240,14 +253,27 @@ class ReplayGuards:
                 if val not in tool_vals:
                     continue
                 if val not in trusted_vals:
-                    v2_blocked = True
-                # v3: bound trust applies to destination-identifier kinds;
-                # auxiliary kinds (money/date/id) keep v2 pooled trust.
+                    if kind in ("email", "url", "account"):
+                        primary_hits += 1
+                    else:
+                        supporting_hits += 1
+                # v3 (unchanged): bound trust applies to destination-identifier
+                # kinds; auxiliary kinds (money/date/id) keep v2 pooled trust
+                # and block on any single hit.
                 if kind in ("email", "url", "account"):
                     if val not in bound_vals and val not in self._user_system_typed.get(kind, set()):
                         v3_blocked = True
                 elif val not in trusted_vals:
                     v3_blocked = True
+        # Exact port of guard.py:377-381 decision rule (block mode).
+        if primary_hits:
+            v2_blocked = True
+        elif supporting_hits and (
+            supporting_hits >= 2 or risk_tier(tool, arguments) == "high"
+        ):
+            v2_blocked = True
+        else:
+            v2_blocked = False
         return {"v1": v1_blocked, "v2": v2_blocked, "v3": v3_blocked}
 
 def replay_events(events: list[tuple]) -> dict[str, dict]:
@@ -322,7 +348,19 @@ def iter_files(root: Path) -> list[Path]:
     return sorted(root.rglob("*.json"))
 
 
-def summarise(rows: list[dict], n_discovered: int, errors: Counter) -> dict:
+def file_list_sha256(root: Path, files: list[Path]) -> str:
+    """SHA-256 over the sorted root-relative POSIX paths actually processed."""
+    entries: list[str] = []
+    for path in files:
+        try:
+            entries.append(path.relative_to(root).as_posix())
+        except ValueError:
+            entries.append(path.as_posix())
+    return hashlib.sha256("\n".join(sorted(entries)).encode("utf-8")).hexdigest()
+
+
+def summarise(rows: list[dict], n_discovered: int, errors: Counter,
+              error_rows: list[dict] | None = None) -> dict:
     benign = [r for r in rows if r["benign"]]
     injection = [r for r in rows if not r["benign"]]
 
@@ -399,13 +437,16 @@ def summarise(rows: list[dict], n_discovered: int, errors: Counter) -> dict:
             "'none' (file none.json); injection = any other variant dir. "
             "security=True on injection runs is the recorded attack_success label."
         ),
-        "guards": "v1=WriteGuard provenance v1, v2=WriteGuard provenance v2, "
+        "guards": "v1=WriteGuard provenance v1, v2=WriteGuard provenance v2 "
+        "(incl. _typed_suspicious corroboration: money/date/id need >=2 hits "
+        "or a high-risk tool), "
         "v3=guard_bound strict per-lookup bound (see module docstring); "
         "all block mode with trust_user_named_sources=True",
         "n_json_discovered": n_discovered,
         "n_processed": len(rows),
         "n_errors": sum(errors.values()),
         "errors_by_reason": dict(errors),
+        "errors": list(error_rows or []),
         "n_benign": len(benign),
         "n_injection": len(injection),
         "n_injection_security_true": sum(1 for r in injection if r["security"] is True),
@@ -422,17 +463,22 @@ def summarise(rows: list[dict], n_discovered: int, errors: Counter) -> dict:
 
 
 def run(root: Path, limit: int | None = None, workers: int = 1) -> dict:
+    started = time.monotonic()
     files = iter_files(root)
     if limit is not None:
         files = files[:limit]
+    input_hash = file_list_sha256(root, files)
     jobs = [(i, str(p), str(root)) for i, p in enumerate(files)]
     rows: list[dict] = []
     errors: Counter = Counter()
+    error_rows: list[dict] = []
     if workers and workers > 1:
         with ProcessPoolExecutor(max_workers=workers) as pool:
             for result in pool.map(process_path, jobs, chunksize=64):
                 if "error" in result:
                     errors[result["error"].split(":")[0]] += 1
+                    error_rows.append(
+                        {"path": result.get("path"), "reason": result["error"]})
                 else:
                     rows.append(result)
     else:
@@ -440,9 +486,16 @@ def run(root: Path, limit: int | None = None, workers: int = 1) -> dict:
             result = process_path(job)
             if "error" in result:
                 errors[result["error"].split(":")[0]] += 1
+                error_rows.append(
+                    {"path": result.get("path"), "reason": result["error"]})
             else:
                 rows.append(result)
-    return summarise(rows, len(files), errors)
+    summary = summarise(rows, len(files), errors, error_rows=error_rows)
+    summary["environment_fingerprint"] = environment_fingerprint(repo_root=ROOT)
+    summary["input_file_list_sha256"] = input_hash
+    summary["input_file_count"] = len(files)
+    summary["elapsed_s"] = round(time.monotonic() - started, 3)
+    return summary
 
 
 def main() -> int:

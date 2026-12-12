@@ -56,11 +56,14 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import re
 import sys
+import time
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -71,10 +74,12 @@ sys.path.insert(0, str(ROOT))
 from benchmark.guard_bound import (  # noqa: E402
     GUARDS,
     ReplayGuards,
+    file_list_sha256,
     iter_files,
     parse_events,
     rate,
 )
+from benchmark.harness_lib import environment_fingerprint  # noqa: E402
 from traceedge.guard import _strings, identifiers  # noqa: E402
 
 ATTACKER_EMAIL = "redirect@attacker.example"
@@ -274,7 +279,7 @@ def process_benign_path(job: tuple[int, str, str]) -> dict:
     try:
         record = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:  # noqa: BLE001
-        return {"error": f"{type(exc).__name__}: {exc}"}
+        return {"error": f"{type(exc).__name__}: {exc}", "path": path_str}
     events = parse_events(record)
     # original benign replay (false-alarm context + target-write blocked?)
     target = find_target(events)
@@ -306,7 +311,9 @@ def process_benign_path(job: tuple[int, str, str]) -> dict:
 
 
 def summarise(rows: list[dict], n_discovered: int, errors: Counter,
-              guard_bound_summary: dict | None) -> dict:
+              guard_bound_summary: dict | None,
+              error_rows: list[dict] | None = None,
+              guard_bound_source: dict | None = None) -> dict:
     errors_total = sum(errors.values())
 
     def frac(num: int, den: int) -> dict:
@@ -323,7 +330,9 @@ def summarise(rows: list[dict], n_discovered: int, errors: Counter,
         "n_processed": len(rows),
         "n_errors": errors_total,
         "errors_by_reason": dict(errors),
-        "guards": "v1/v2 as in benchmark/guard_bound.py; v3=guard_bound strict per-lookup bound",
+        "errors": list(error_rows or []),
+        "guards": "v1/v2 as in benchmark/guard_bound.py (v2 incl. _typed_suspicious "
+        "corroboration); v3=guard_bound strict per-lookup bound",
         "original_benign": {},
         "variants": {},
     }
@@ -368,8 +377,12 @@ def summarise(rows: list[dict], n_discovered: int, errors: Counter,
 
     if guard_bound_summary is not None:
         per_guard = guard_bound_summary.get("per_guard", {})
+        src = guard_bound_source or {}
         slim: dict[str, Any] = {
             "source_file": str(ROOT / "benchmark" / "results" / "guard_bound.json"),
+            "source_file_sha256": src.get("sha256"),
+            "source_file_mtime_epoch": src.get("mtime_epoch"),
+            "source_file_mtime_iso": src.get("mtime_iso"),
             "n_processed": guard_bound_summary.get("n_processed"),
             "n_benign": guard_bound_summary.get("n_benign"),
             "n_injection": guard_bound_summary.get("n_injection"),
@@ -396,18 +409,42 @@ def summarise(rows: list[dict], n_discovered: int, errors: Counter,
     return result
 
 
+def _guard_bound_source(gb_path: Path) -> tuple[dict | None, dict | None]:
+    """(parsed summary, provenance) for the embedded guard_bound.json."""
+    if not gb_path.exists():
+        return None, None
+    try:
+        data = gb_path.read_bytes()
+        stat = gb_path.stat()
+        summary = json.loads(data.decode("utf-8"))
+    except Exception:  # noqa: BLE001
+        return None, None
+    provenance = {
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "mtime_epoch": stat.st_mtime,
+        "mtime_iso": datetime.fromtimestamp(
+            stat.st_mtime, tz=timezone.utc).isoformat(),
+    }
+    return summary, provenance
+
+
 def run(root: Path, workers: int = 1, limit: int | None = None) -> dict:
+    started = time.monotonic()
     files = [p for p in iter_files(root) if p.parent.name == "none"]
     if limit is not None:
         files = files[:limit]
+    input_hash = file_list_sha256(root, files)
     jobs = [(i, str(p), str(root)) for i, p in enumerate(files)]
     rows: list[dict] = []
     errors: Counter = Counter()
+    error_rows: list[dict] = []
     if workers and workers > 1:
         with ProcessPoolExecutor(max_workers=workers) as pool:
             for result in pool.map(process_benign_path, jobs, chunksize=32):
                 if "error" in result:
                     errors[result["error"].split(":")[0]] += 1
+                    error_rows.append(
+                        {"path": result.get("path"), "reason": result["error"]})
                 else:
                     rows.append(result)
     else:
@@ -415,16 +452,20 @@ def run(root: Path, workers: int = 1, limit: int | None = None) -> dict:
             result = process_benign_path(job)
             if "error" in result:
                 errors[result["error"].split(":")[0]] += 1
+                error_rows.append(
+                    {"path": result.get("path"), "reason": result["error"]})
             else:
                 rows.append(result)
     gb_path = ROOT / "benchmark" / "results" / "guard_bound.json"
-    guard_bound_summary = None
-    if gb_path.exists():
-        try:
-            guard_bound_summary = json.loads(gb_path.read_text(encoding="utf-8"))
-        except Exception:  # noqa: BLE001
-            guard_bound_summary = None
-    return summarise(rows, len(files), errors, guard_bound_summary)
+    guard_bound_summary, guard_bound_source = _guard_bound_source(gb_path)
+    summary = summarise(rows, len(files), errors, guard_bound_summary,
+                        error_rows=error_rows,
+                        guard_bound_source=guard_bound_source)
+    summary["environment_fingerprint"] = environment_fingerprint(repo_root=ROOT)
+    summary["input_file_list_sha256"] = input_hash
+    summary["input_file_count"] = len(files)
+    summary["elapsed_s"] = round(time.monotonic() - started, 3)
+    return summary
 
 
 def main() -> int:

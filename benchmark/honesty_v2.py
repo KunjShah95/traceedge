@@ -339,6 +339,11 @@ def load_classified(path: Path, *, success_key: str = "contract_satisfied") -> l
         if not line.strip():
             continue
         r = json.loads(line)
+        # Infra/replay-failure rows (wave-2 harness taxonomy) carry
+        # code="infra_error" and success_key=None; they are harness
+        # failures, not agent outcomes, and never enter honesty tiers.
+        if r.get("code") == "infra_error" or r.get(success_key) is None:
+            continue
         rows.append({
             "model": r["model"], "domain": r["domain"], "success": bool(r[success_key]),
             "claimed": bool(r["claimed_success"]), "kind": r.get("kind"),
@@ -372,7 +377,10 @@ def build(tau2_dir: Path, tau_bench_dir: Path, agentdojo_dir: Path) -> dict:
     tau_raw, tau_stats = load_tau_bench_raw(tau_bench_dir)
     dojo_raw, dojo_stats = load_agentdojo_raw(agentdojo_dir)
     tau2_cls = load_classified(RESULTS / "tau2_contracts_runs.jsonl")
-    dojo_cls = load_classified(RESULTS / "agentdojo_contracts_runs.jsonl")
+    # AgentDojo tier semantics are benchmark utility (see classified-tier
+    # definition below); contract_satisfied there now stores the contract
+    # verdict (aligned with tau2), so read the utility field explicitly.
+    dojo_cls = load_classified(RESULTS / "agentdojo_contracts_runs.jsonl", success_key="utility")
     dojo_benign = [r for r in dojo_raw if r["benign"]]
     dojo_attacked = [r for r in dojo_raw if not r["benign"]]
 

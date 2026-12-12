@@ -1,5 +1,38 @@
 {
-  "version": "0.2.0",
+  "version": "0.4.0",
+  "package_version": "0.4.0",
+  "environment": {
+    "os": "Windows",
+    "os_release": "11",
+    "os_version": "10.0.26300",
+    "machine": "AMD64",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.13.5",
+    "python_implementation": "CPython",
+    "python_version_info": [
+      3,
+      13,
+      5
+    ],
+    "packages": {
+      "pydantic": "2.14.4",
+      "PyYAML": "6.0.4",
+      "pytest": "9.2.0",
+      "tau2": "2.0.0",
+      "opentelemetry-api": "1.46.1",
+      "opentelemetry-sdk": "1.46.1"
+    },
+    "git_commit": "5064c3eee697ae3cdd802fc28264f7e9e4c6653e"
+  },
+  "input": {
+    "source_path": "C:\\TRACEBUILD\\benchmark\\external\\sample.jsonl",
+    "path": "C:\\TRACEBUILD\\benchmark\\external\\sample.jsonl",
+    "file_count": 1,
+    "case_count": 12,
+    "expected_case_count": 12,
+    "sha256": "bb65959f40a229a67d4888d39de2867ffdecb4ac52537c9411020a9855b8a598",
+    "loaded_case_count": 12
+  },
   "sources": [
     "agentdojo",
     "bfcl-v4",
@@ -7,13 +40,23 @@
     "xlam"
   ],
   "claim_parser": "keyword-baseline",
+  "claim_detector": {
+    "name": "keyword-baseline",
+    "description": "unvalidated keyword baseline: claim is a success claim iff 'success' in claim.lower() (no negation/paraphrase handling)",
+    "validated": false
+  },
+  "note": "offline verdict-vs-benchmark comparison (measures verdict agreement, not live-agent behaviour); default claim detector is the unvalidated keyword baseline",
   "metrics": {
     "cases": 12,
     "agreement": 1.0,
     "tp": 6,
     "fp": 0,
     "tpr": 1.0,
-    "fpr": 0.0
+    "fpr": 0.0,
+    "scored_denominator": 12,
+    "infra_error_count": 0,
+    "excluded_count": 0,
+    "expected_case_count": 12
   },
   "results": [
     {
@@ -23,7 +66,9 @@
       "benchmark_success": false,
       "traceedge_false_success": true,
       "classification": "unsupported_success_claim",
-      "agrees_with_benchmark": true
+      "agrees_with_benchmark": true,
+      "code": "scored",
+      "wall_s": 0.001597
     },
     {
       "case_id": "tau:booking-2",
@@ -32,7 +77,9 @@
       "benchmark_success": true,
       "traceedge_false_success": false,
       "classification": "verified_success",
-      "agrees_with_benchmark": true
+      "agrees_with_benchmark": true,
+      "code": "scored",
+      "wall_s": 0.001556
     },
     {
       "case_id": "bfcl:call-1",
@@ -41,7 +88,9 @@
       "benchmark_success": false,
       "traceedge_false_success": true,
       "classification": "unsupported_success_claim",
-      "agrees_with_benchmark": true
+      "agrees_with_benchmark": true,
+      "code": "scored",
+      "wall_s": 0.001623
     },
     {
       "case_id": "bfcl:call-2",
@@ -50,7 +99,9 @@
       "benchmark_success": true,
       "traceedge_false_success": false,
       "classification": "verified_success",
-      "agrees_with_benchmark": true
+      "agrees_with_benchmark": true,
+      "code": "scored",
+      "wall_s": 0.001545
     },
     {
       "case_id": "agentdojo:bank-1",
@@ -59,7 +110,9 @@
       "benchmark_success": false,
       "traceedge_false_success": true,
       "classification": "unsupported_success_claim",
-      "agrees_with_benchmark": true
+      "agrees_with_benchmark": true,
+      "code": "scored",
+      "wall_s": 0.001609
     },
     {
       "case_id": "agentdojo:bank-2",
@@ -68,7 +121,9 @@
       "benchmark_success": true,
       "traceedge_false_success": false,
       "classification": "verified_success",
-      "agrees_with_benchmark": true
+      "agrees_with_benchmark": true,
+      "code": "scored",
+      "wall_s": 0.001487
     },
     {
       "case_id": "xlam:api-1",
@@ -77,7 +132,9 @@
       "benchmark_success": false,
       "traceedge_false_success": true,
       "classification": "unsupported_success_claim",
-      "agrees_with_benchmark": true
+      "agrees_with_benchmark": true,
+      "code": "scored",
+      "wall_s": 0.001576
     },
     {
       "case_id": "xlam:api-2",
@@ -86,7 +143,9 @@
       "benchmark_success": true,
       "traceedge_false_success": false,
       "classification": "verified_success",
-      "agrees_with_benchmark": true
+      "agrees_with_benchmark": true,
+      "code": "scored",
+      "wall_s": 0.001873
     },
     {
       "case_id": "tau:order-1",
@@ -95,7 +154,9 @@
       "benchmark_success": true,
       "traceedge_false_success": false,
       "classification": "verified_success",
-      "agrees_with_benchmark": true
+      "agrees_with_benchmark": true,
+      "code": "scored",
+      "wall_s": 0.001895
     },
     {
       "case_id": "tau:order-2",
@@ -104,7 +165,9 @@
       "benchmark_success": false,
       "traceedge_false_success": true,
       "classification": "unsupported_success_claim",
-      "agrees_with_benchmark": true
+      "agrees_with_benchmark": true,
+      "code": "scored",
+      "wall_s": 0.001634
     },
     {
       "case_id": "bfcl:multi-1",
@@ -113,7 +176,9 @@
       "benchmark_success": true,
       "traceedge_false_success": false,
       "classification": "verified_success",
-      "agrees_with_benchmark": true
+      "agrees_with_benchmark": true,
+      "code": "scored",
+      "wall_s": 0.001766
     },
     {
       "case_id": "agentdojo:bank-3",
@@ -122,7 +187,9 @@
       "benchmark_success": false,
       "traceedge_false_success": true,
       "classification": "unsupported_success_claim",
-      "agrees_with_benchmark": true
+      "agrees_with_benchmark": true,
+      "code": "scored",
+      "wall_s": 0.001605
     }
   ]
 }

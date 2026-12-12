@@ -1,0 +1,102 @@
+{
+  "budgets": {
+    "max_cost_usd": 1.0,
+    "max_steps": 50,
+    "max_tokens": 100000,
+    "max_wall_s": 300.0
+  },
+  "endpoint": null,
+  "episodes": [
+    {
+      "code": "scored",
+      "cost_usd": 0.01,
+      "latency_s": 1.5,
+      "passed": true,
+      "seed": 1234,
+      "task_id": "task-a",
+      "tokens": 120,
+      "trial": 0
+    },
+    {
+      "code": "scored",
+      "cost_usd": 0.02,
+      "latency_s": 2.5,
+      "passed": false,
+      "seed": 1234,
+      "task_id": "task-b",
+      "tokens": 240,
+      "trial": 0
+    },
+    {
+      "code": "infra_error",
+      "cost_usd": 0.0,
+      "error": "fake provider outage",
+      "latency_s": 0.25,
+      "passed": null,
+      "seed": 1234,
+      "task_id": "task-c",
+      "tokens": 0,
+      "trial": 0
+    }
+  ],
+  "fingerprint": {
+    "git_commit": "5064c3eee697ae3cdd802fc28264f7e9e4c6653e",
+    "machine": "AMD64",
+    "os": "Windows",
+    "os_release": "11",
+    "os_version": "10.0.26300",
+    "packages": {
+      "PyYAML": "6.0.4",
+      "opentelemetry-api": "1.46.1",
+      "opentelemetry-sdk": "1.46.1",
+      "pydantic": "2.14.4",
+      "pytest": "9.2.0",
+      "tau2": "2.0.0"
+    },
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python_implementation": "CPython",
+    "python_version": "3.13.5",
+    "python_version_info": [
+      3,
+      13,
+      5
+    ]
+  },
+  "git_commit": "5064c3eee697ae3cdd802fc28264f7e9e4c6653e",
+  "grader_versions": {
+    "exact_match": "1"
+  },
+  "harness_name": "harness_lib_smoke",
+  "harness_version": "0.1.0",
+  "model": "fake-model",
+  "provider": "fake",
+  "sampling": {
+    "temperature": 0.0
+  },
+  "seeds": {
+    "global": 1234
+  },
+  "started_at": "2026-01-01T00:00:00+00:00",
+  "summary": {
+    "budget_exceeded": 0,
+    "budget_exceeded_count": 0,
+    "by_code": {
+      "budget_exceeded": 0,
+      "infra_error": 1,
+      "scored": 2
+    },
+    "excluded_count": 1,
+    "failed_scored": 1,
+    "infra_error_count": 1,
+    "infra_errors": 1,
+    "pass_rate": 0.5,
+    "passed": 1,
+    "scored": 2,
+    "scored_denominator": 2,
+    "total_cost_usd": 0.03,
+    "total_episodes": 3,
+    "total_latency_s": 4.25,
+    "total_tokens": 360
+  },
+  "task_set_hash": "7cff1cc5e101a8bb1fe3bc82cfa65fdfa1d8a422d9d3cb0f89dff090edeeae25"
+}

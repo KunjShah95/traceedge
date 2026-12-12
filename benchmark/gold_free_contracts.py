@@ -17,6 +17,24 @@ Modes:
 Outputs (merged per mode, so an llm run never clobbers heuristic results):
   benchmark/results/gold_free_specs.json       synthesised specs (sample + counts)
   benchmark/results/gold_free_contracts.json   agreement / precision / recall
+  benchmark/results/gold_free_llm_cache.jsonl  per-task LLM cache (appended + flushed
+                                               after every call; resume skips tasks
+                                               already cached for the same prompt hash)
+
+LLM reproducibility pinning (audit sections 13/17): every OpenRouter request body
+carries a provider routing pin (``provider: {"order": [<provider>],
+"allow_fallbacks": false}``) and the full request body (minus the API key, which
+lives only in the Authorization header) is recorded in the spec and the cache.
+The prior run's cache (``gold_free_specs.json`` -> ``llm_cache``) recorded only
+the requested model (``google/gemini-2.5-flash-lite``) and usage -- no served
+model and no provider -- so there is no recorded serving provider to pin to.
+Instead the pin is derived deterministically from the model id prefix
+(``google/...`` -> provider ``Google``) with ``allow_fallbacks: false``, so a
+different provider can never silently serve a rerun; the served model/provider
+returned in the response are recorded alongside the requested model. A pre-call
+budget reserve (estimated prompt tokens + ``max_tokens``, both at catalog
+prices) is checked before every call and stops the run with a
+``BUDGET_EXCEEDED`` reason instead of overshooting the cap after the fact.
 
 Postcondition syntax mirrors ``traceedge.contracts`` operators
 (exists/absent/equals/any_of/neq/gte/lte) but paths are resolved over the
@@ -49,6 +67,8 @@ SPECS_OUT = RESULTS_DIR / "gold_free_specs.json"
 METRICS_OUT = RESULTS_DIR / "gold_free_contracts.json"
 GOLD_RUNS = RESULTS_DIR / "tau2_contracts_runs.jsonl"
 DEFAULT_TAU2_RESULTS = Path(r"C:\TRACEBUILD_data\tau2-bench\data\tau2\results\final")
+LLM_CACHE_JSONL = RESULTS_DIR / "gold_free_llm_cache.jsonl"
+BUDGET_EXCEEDED = "BUDGET_EXCEEDED"
 
 FORBIDDEN_INPUTS = [
     "evaluation_criteria.actions (gold solution actions)",
@@ -459,6 +479,19 @@ def _domain_of(filename: str) -> str | None:
     return None
 
 
+def reconciliation_counts(*, runs_total: int, covered: int, with_gold: int,
+                          scored_vs_gold: int, scored_vs_db_match: int) -> dict:
+    """Funnel counts: attempted runs -> covered by a non-abstain spec ->
+    with a gold-contract verdict -> actually scored (vs gold / vs db_match)."""
+    return {
+        "runs_total_attempted": runs_total,
+        "runs_covered_by_nonabstain_spec": covered,
+        "runs_with_gold_verdict_among_covered": with_gold,
+        "runs_scored_vs_gold_contract": scored_vs_gold,
+        "runs_scored_vs_tau2_db_match": scored_vs_db_match,
+    }
+
+
 def evaluate_specs(results_dir: Path, domains: list[str], specs: dict[tuple[str, str], dict],
                    *, limit_runs: int | None = None) -> tuple[dict, Counter]:
     """Replay covered runs in the real tau2 envs and score verdicts.
@@ -480,6 +513,7 @@ def evaluate_specs(results_dir: Path, domains: list[str], specs: dict[tuple[str,
         adapter = TypeAdapter(list[Message])
         gold_pred, db_pred, gold_db, db_gold = [], [], [], []
         seen_tasks: set[str] = set()
+        dcount: Counter = Counter()
         for path in sorted(results_dir.glob(f"*_{domain}_*.json")):
             if "_default_" not in path.name and "_base_" not in path.name:
                 continue
@@ -492,6 +526,7 @@ def evaluate_specs(results_dir: Path, domains: list[str], specs: dict[tuple[str,
                 if limit_runs is not None and counters["runs_total"] >= limit_runs:
                     break
                 counters["runs_total"] += 1
+                dcount["runs_total"] += 1
                 task_id = str(sim["task_id"])
                 seen_tasks.add(task_id)
                 spec = specs.get((domain, task_id))
@@ -499,8 +534,17 @@ def evaluate_specs(results_dir: Path, domains: list[str], specs: dict[tuple[str,
                 db_match = ((sim.get("reward_info") or {}).get("db_check") or {}).get("db_match")
                 if spec is None or spec.get("abstain"):
                     counters["abstain"] += 1
+                    dcount["abstain"] += 1
                     continue
                 counters["covered"] += 1
+                dcount["covered"] += 1
+                _gold_usable = (
+                    gold_rec is not None
+                    and gold_rec.get("code") != "infra_error"
+                    and gold_rec.get("contract_satisfied") is not None
+                )
+                if _gold_usable:
+                    dcount["with_gold"] += 1
                 task = tasks[task_id]
                 # init state is used ONLY to replay the agent's own trajectory;
                 # it is never an input to synthesis.
@@ -512,7 +556,7 @@ def evaluate_specs(results_dir: Path, domains: list[str], specs: dict[tuple[str,
                     adapter.validate_python(sim["messages"]),
                 )
                 ok, _obs = evaluate_postconditions(spec["postconditions"], _db_snapshot(agent))
-                if gold_rec is not None:
+                if _gold_usable:
                     gold_pred.append(bool(gold_rec["contract_satisfied"]))
                     db_pred.append(bool(ok))
                 if db_match is not None:
@@ -522,6 +566,10 @@ def evaluate_specs(results_dir: Path, domains: list[str], specs: dict[tuple[str,
                 break
         per_domain[domain] = {
             "tasks_seen": len(seen_tasks),
+            "reconciliation": reconciliation_counts(
+                runs_total=dcount["runs_total"], covered=dcount["covered"],
+                with_gold=dcount["with_gold"], scored_vs_gold=len(gold_pred),
+                scored_vs_db_match=len(gold_db)),
             "vs_gold_contract_verdict": confusion(gold_pred, db_pred) if gold_pred else None,
             "vs_tau2_db_match": {
                 "n_checked": len(gold_db),
@@ -541,6 +589,12 @@ def evaluate_specs(results_dir: Path, domains: list[str], specs: dict[tuple[str,
         [True] * pooled["tp"] + [True] * pooled["fp"] + [False] * pooled["fn"] + [False] * pooled["tn"],
     )
     summary = {
+        "reconciliation": reconciliation_counts(
+            runs_total=counters["runs_total"], covered=counters["covered"],
+            with_gold=sum(d["reconciliation"]["runs_with_gold_verdict_among_covered"]
+                          for d in per_domain.values()),
+            scored_vs_gold=pooled["tp"] + pooled["fp"] + pooled["fn"] + pooled["tn"],
+            scored_vs_db_match=sum(d["vs_tau2_db_match"]["n_checked"] for d in per_domain.values())),
         "runs_total_attempted": counters["runs_total"],
         "runs_covered_by_nonabstain_spec": counters["covered"],
         "runs_abstained": counters["abstain"],
@@ -557,23 +611,43 @@ def evaluate_specs(results_dir: Path, domains: list[str], specs: dict[tuple[str,
 
 def build_specs(results_dir: Path, domains: list[str], mode_specs: dict | None = None) -> tuple[dict, dict]:
     """Collect unique tasks from result files; synthesis sees only
-    whitelisted instruction text + the file's agent-visible policy."""
+    whitelisted instruction text + the file's agent-visible policy.
+
+    Fail loud on task-set drift: every model file for a domain must carry
+    exactly the same task ids as the first file. Previously only the first
+    file was read (``break``) on the assumption that tasks are identical
+    across model files; that assumption is now asserted instead of silently
+    trusting whichever file sorts first."""
     specs: dict[tuple[str, str], dict] = {}
     policies: dict[str, str] = {}
     for domain in domains:
+        reference_ids: set[str] | None = None
+        reference_name: str | None = None
         for path in sorted(results_dir.glob(f"*_{domain}_*.json")):
             if "_default_" not in path.name and "_base_" not in path.name:
                 continue
             if domain == "telecom" and "telecom-workflow" in path.name:
                 continue
             data = json.loads(path.read_text(encoding="utf-8"))
-            policies.setdefault(domain, data["info"]["environment_info"].get("policy", ""))
+            task_ids = {str(t["id"]) for t in data["tasks"]}
+            if reference_ids is None:
+                reference_ids, reference_name = task_ids, path.name
+                policies.setdefault(domain, data["info"]["environment_info"].get("policy", ""))
+            elif task_ids != reference_ids:
+                missing = sorted(reference_ids - task_ids)
+                extra = sorted(task_ids - reference_ids)
+                raise ValueError(
+                    f"task-set mismatch for domain {domain!r}: {path.name} "
+                    f"differs from {reference_name} "
+                    f"({len(reference_ids)} tasks): "
+                    f"missing={missing[:10]}{'...' if len(missing) > 10 else ''} "
+                    f"extra={extra[:10]}{'...' if len(extra) > 10 else ''}; "
+                    f"refusing to silently use only the first model file")
             for task in data["tasks"]:
                 key = (domain, str(task["id"]))
                 if key not in specs:
                     text = extract_instruction_text(task)
                     specs[key] = synthesize_heuristic(domain, text, policies[domain])
-            break  # tasks/policy identical across model files for a domain
     return specs, policies
 
 
@@ -586,6 +660,21 @@ LLM_MODEL_CANDIDATES = [
 ]
 LLM_BUDGET_USD = 4.50
 LLM_MAX_TASKS = 60
+LLM_MAX_TOKENS = 400
+# OpenRouter provider display names keyed by model-id prefix. The prior run
+# recorded no serving provider (its cache entries carry only the requested
+# model + usage), so the pin is derived from the prefix instead (see module
+# docstring); unknown prefixes fall back to the prefix itself.
+PROVIDER_NAME_BY_MODEL_PREFIX = {
+    "google": "Google",
+    "openai": "OpenAI",
+    "anthropic": "Anthropic",
+    "deepseek": "DeepSeek",
+    "meta": "Meta",
+    "microsoft": "Microsoft",
+    "mistralai": "Mistral",
+    "cohere": "Cohere",
+}
 
 
 def _load_dotenv_key(name: str) -> str:
@@ -636,9 +725,25 @@ def _normalize_llm_postcondition(expression: str, instruction_text: str) -> str 
     return None
 
 
-def synthesize_llm(domain: str, instruction_text: str, policy_text: str, *, api_key: str, model: str,
-                   pricing: dict[str, float] | None = None) -> tuple[dict, dict]:
-    prompt = (
+def provider_pin_for_model(model: str, override: dict | None = None) -> dict:
+    """OpenRouter provider routing pin for ``model``.
+
+    ``order`` names the single allowed provider first and
+    ``allow_fallbacks: false`` forbids silently falling through to any
+    other provider, so a rerun cannot be served by a different provider
+    than the one intended. The prior run recorded no provider (see module
+    docstring), so the provider is derived from the model-id prefix."""
+    if override is not None:
+        return dict(override)
+    prefix = model.split("/")[0] if "/" in model else model
+    name = PROVIDER_NAME_BY_MODEL_PREFIX.get(prefix.lower(), prefix)
+    return {"order": [name], "allow_fallbacks": False}
+
+
+def build_llm_prompt(domain: str, instruction_text: str, policy_text: str) -> str:
+    """The exact prompt sent to the LLM. Inputs are ONLY the whitelisted
+    user instruction text and the agent-visible policy text."""
+    return (
         "You write outcome contracts for a simulated service agent. From ONLY the user "
         "instruction and the agent policy below, list postconditions over the FINAL flattened "
         "database state that must hold if the request was correctly handled. Paths are dotted, "
@@ -656,13 +761,91 @@ def synthesize_llm(domain: str, instruction_text: str, policy_text: str, *, api_
         '{"postconditions": ["..."], "abstain_reasons": ["..."]}.\n\n'
         f"DOMAIN: {domain}\nUSER INSTRUCTION:\n{instruction_text[:4000]}\n\nPOLICY:\n{policy_text[:7000]}\n"
     )
-    body = json.dumps({
+
+
+def prompt_sha256(prompt: str) -> str:
+    return __import__("hashlib").sha256(prompt.encode()).hexdigest()[:16]
+
+
+def extract_served_model_provider(payload: dict) -> tuple[str | None, Any]:
+    """Served model/provider from an OpenRouter chat-completion payload.
+    ``payload["model"]`` is the served model id (may differ in detail from
+    the requested id); a provider label is recorded when the payload
+    carries one, at top level or on the first choice."""
+    served_model = payload.get("model")
+    provider = payload.get("provider")
+    if provider is None:
+        choices = payload.get("choices") or []
+        if choices:
+            provider = choices[0].get("provider")
+    return served_model, provider
+
+
+def precall_reserve_usd(prompt: str, max_tokens: int,
+                        pricing: dict[str, float] | None) -> float:
+    """Worst-case cost estimate BEFORE a call: estimated prompt tokens
+    (~4 chars/token) at the prompt price plus the full ``max_tokens``
+    completion allowance at the completion price. Prices are per-token
+    USD from the OpenRouter catalog (see ``_openrouter_catalog``)."""
+    prices = pricing or {}
+    est_prompt_tokens = max(1, -(-len(prompt) // 4))  # ceil(len/4)
+    return (est_prompt_tokens * float(prices.get("prompt") or 0)
+            + max_tokens * float(prices.get("completion") or 0))
+
+
+def budget_stop_reason(spent_usd: float, reserve_usd: float,
+                       budget_usd: float = LLM_BUDGET_USD) -> str | None:
+    """Stop reason to stamp (and halt) when the pre-call reserve would push
+    spend over budget; None when the next call is affordable."""
+    if spent_usd + reserve_usd > budget_usd:
+        return (f"{BUDGET_EXCEEDED}: pre-call reserve ${reserve_usd:.6f} + "
+                f"spent ${spent_usd:.6f} exceeds budget ${budget_usd:.6f}")
+    return None
+
+
+def llm_cache_key(domain: str, task_id: str, prompt_hash: str) -> tuple[str, str, str]:
+    return (domain, str(task_id), prompt_hash)
+
+
+def load_llm_cache(path: Path) -> dict[tuple[str, str, str], dict]:
+    """Load the per-task JSONL cache keyed by (domain, task_id, prompt_sha256)."""
+    cache: dict[tuple[str, str, str], dict] = {}
+    if not path.exists():
+        return cache
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        entry = json.loads(line)
+        cache[llm_cache_key(entry["domain"], entry["task_id"], entry["prompt_sha256"])] = entry
+    return cache
+
+
+def append_llm_cache(path: Path, entry: dict) -> None:
+    """Append one LLM result to the JSONL cache and flush immediately, so a
+    crash/interruption after any call loses at most the in-flight call."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(entry, default=str) + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+
+
+def synthesize_llm(domain: str, instruction_text: str, policy_text: str, *, api_key: str, model: str,
+                   pricing: dict[str, float] | None = None, provider_pin: dict | None = None,
+                   max_tokens: int = LLM_MAX_TOKENS) -> tuple[dict, dict]:
+    prompt = build_llm_prompt(domain, instruction_text, policy_text)
+    pin = provider_pin_for_model(model, provider_pin)
+    # Full request body (the API key travels only in the Authorization
+    # header, never in this dict) -- recorded verbatim in spec/cache.
+    request_body = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0,
-        "max_tokens": 400,
+        "max_tokens": max_tokens,
         "response_format": {"type": "json_object"},
-    }).encode()
+        "provider": pin,
+    }
+    body = json.dumps(request_body).encode()
     req = urllib.request.Request(
         "https://openrouter.ai/api/v1/chat/completions",
         data=body,
@@ -686,10 +869,24 @@ def synthesize_llm(domain: str, instruction_text: str, policy_text: str, *, api_
         norm = _normalize_llm_postcondition(expr, instruction_text)
         if norm is not None:
             post.append(norm)
+    served_model, served_provider = extract_served_model_provider(payload)
+    cost_usd = float(cost or 0.0)
+    pricing_snapshot = {
+        "requested_model": model,
+        "served_model": served_model,
+        "provider": served_provider,
+        "provider_pin": pin,
+        "pricing_per_token_usd": pricing or {},
+        "cost_usd": cost_usd,
+        "currency": "USD",
+    }
     spec = {
         "domain": domain, "source": "llm", "model": model,
+        "requested_model": model, "served_model": served_model,
+        "provider": served_provider, "provider_pin": pin,
+        "request_body": request_body, "pricing_snapshot": pricing_snapshot,
         "instruction_sha256": __import__("hashlib").sha256(instruction_text.encode()).hexdigest()[:16],
-        "prompt_sha256": __import__("hashlib").sha256(prompt.encode()).hexdigest()[:16],
+        "prompt_sha256": prompt_sha256(prompt),
         "entities": {},
         "intents": [],
         "postconditions": post,
@@ -698,7 +895,95 @@ def synthesize_llm(domain: str, instruction_text: str, policy_text: str, *, api_
         "raw_response": content[:2000],
         "usage": usage,
     }
-    return spec, {"model": model, "cost_usd": float(cost or 0.0), "usage": usage}
+    return spec, {"model": model, "requested_model": model, "served_model": served_model,
+                 "provider": served_provider, "provider_pin": pin,
+                 "request_body": request_body, "pricing_snapshot": pricing_snapshot,
+                 "prompt_sha256": spec["prompt_sha256"],
+                 "cost_usd": cost_usd, "usage": usage}
+
+
+def run_llm_synthesis(picked: list[tuple[str, str]], texts: dict[tuple[str, str], str],
+                      policies: dict[str, str], *, api_key: str, model: str,
+                      pricing: dict[str, float] | None = None,
+                      cache_path: Path | None = None,
+                      budget_usd: float = LLM_BUDGET_USD,
+                      provider_pin: dict | None = None,
+                      synthesize_fn=None) -> tuple[dict, list[dict], dict, dict]:
+    """Run LLM synthesis for ``picked`` tasks with resume + budget guard.
+
+    Per task, in order: (1) skip if (domain, task_id, prompt_sha256) is
+    already in the JSONL cache (resume -- no API call, no new cost);
+    (2) check the pre-call reserve (estimated prompt tokens +
+    ``LLM_MAX_TOKENS`` at catalog prices) against the remaining budget and
+    stop with a ``BUDGET_EXCEEDED`` reason *before* calling;
+    (3) call, then append the result to the cache JSONL immediately
+    (flush+fsync) before moving on. Returns
+    (llm_specs, cache_entries_written_this_run, meta, failures)."""
+    fn = synthesize_fn or synthesize_llm
+    cache = load_llm_cache(cache_path) if cache_path is not None else {}
+    llm_specs: dict[tuple[str, str], dict] = {}
+    entries: list[dict] = []
+    failures: dict[str, str] = {}
+    total_cost, resumed = 0.0, 0
+    stopped = None
+    for key in picked:
+        domain, task_id = key
+        prompt = build_llm_prompt(domain, texts[key], policies[domain])
+        psha = prompt_sha256(prompt)
+        ckey = llm_cache_key(domain, task_id, psha)
+        cached = cache.get(ckey)
+        if cached is not None and isinstance(cached.get("spec"), dict):
+            llm_specs[key] = cached["spec"]
+            resumed += 1
+            continue
+        reserve = precall_reserve_usd(prompt, LLM_MAX_TOKENS, pricing)
+        stop = budget_stop_reason(total_cost, reserve, budget_usd)
+        if stop is not None:
+            stopped = stop
+            break
+        try:
+            spec, meta = fn(domain, texts[key], policies[domain], api_key=api_key,
+                            model=model, pricing=pricing, provider_pin=provider_pin)
+        except Exception as exc:  # API failure: skip task, ship heuristic for it
+            failures[f"{domain}:{task_id}"] = f"{type(exc).__name__}: {exc}"
+            continue
+        total_cost += float(meta.get("cost_usd") or 0.0)
+        spec.setdefault("pricing_snapshot", meta.get("pricing_snapshot") or {
+            "requested_model": model,
+            "served_model": meta.get("served_model") or spec.get("served_model"),
+            "provider": meta.get("provider") or spec.get("provider"),
+            "provider_pin": meta.get("provider_pin") or spec.get("provider_pin"),
+            "pricing_per_token_usd": pricing or {},
+            "cost_usd": float(meta.get("cost_usd") or 0.0),
+            "currency": "USD",
+        })
+        llm_specs[key] = spec
+        entry = {
+            "domain": domain, "task_id": task_id, "prompt_sha256": psha,
+            "model": model, "requested_model": model,
+            "served_model": spec.get("served_model") or meta.get("served_model"),
+            "provider": spec.get("provider") or meta.get("provider"),
+            "provider_pin": spec.get("provider_pin") or meta.get("provider_pin"),
+            "request_body": spec.get("request_body") or meta.get("request_body"),
+            "pricing_snapshot": spec["pricing_snapshot"],
+            "response": spec.get("raw_response"), "usage": spec.get("usage"),
+            "spec": spec,
+        }
+        entries.append(entry)
+        if cache_path is not None:
+            append_llm_cache(cache_path, entry)  # incremental flush per task
+            cache[ckey] = entry
+        time.sleep(0.2)
+    meta_out: dict[str, Any] = {
+        "estimated_cost_usd": round(total_cost, 4),
+        "resumed_from_cache": resumed,
+        "tasks_resumed_or_succeeded": resumed + len(entries),
+    }
+    if stopped is not None:
+        meta_out["stopped"] = stopped
+    if cache_path is not None:
+        meta_out["cache_path"] = str(cache_path)
+    return llm_specs, entries, meta_out, failures
 
 
 # ---------------------------------------------------------------------- main --
@@ -718,6 +1003,8 @@ def main() -> int:
     parser.add_argument("--limit-runs", type=int, default=None, help="smoke-test cap on runs processed")
     parser.add_argument("--max-tasks", type=int, default=LLM_MAX_TASKS, help="llm mode hard cap (<=60)")
     parser.add_argument("--model", default=None, help="llm mode OpenRouter model id (default: cheapest candidate in catalog)")
+    parser.add_argument("--llm-cache", type=Path, default=LLM_CACHE_JSONL,
+                        help="per-task LLM cache JSONL (appended per call; resume skips cached tasks)")
     args = parser.parse_args()
 
     specs, policies = build_specs(args.results, args.domains)
@@ -750,10 +1037,8 @@ def main() -> int:
         if model in catalog:
             raw = catalog[model].get("pricing") or {}
             pricing = {"prompt": float(raw.get("prompt") or 0), "completion": float(raw.get("completion") or 0)}
-        total_cost, failures = 0.0, {}
-        instruction_by_key = {}
-        # rebuild instruction text per picked task from result files is avoided:
-        # reuse heuristic specs' hash only -- instead reload texts cheaply:
+        # reload instruction texts cheaply (first file per domain; build_specs
+        # has just asserted the task sets are identical across model files):
         texts = {}
         for domain in args.domains:
             for path in sorted(args.results.glob(f"*_{domain}_*.json")):
@@ -765,28 +1050,20 @@ def main() -> int:
                 for t in data["tasks"]:
                     texts[(domain, str(t["id"]))] = extract_instruction_text(t)
                 break
-        llm_specs: dict[tuple[str, str], dict] = {}
-        for key in picked:
-            if total_cost > LLM_BUDGET_USD:
-                llm_meta["stopped"] = f"budget guard: estimated ${total_cost:.3f} > ${LLM_BUDGET_USD}"
-                break
-            domain, task_id = key
-            try:
-                spec, meta = synthesize_llm(domain, texts[key], policies[domain],
-                                            api_key=api_key, model=model, pricing=pricing)
-            except Exception as exc:  # API failure: ship heuristic, say so
-                failures[f"{domain}:{task_id}"] = f"{type(exc).__name__}: {exc}"
-                continue
-            total_cost += meta["cost_usd"]
-            llm_specs[key] = spec
-            llm_cache.append({"domain": domain, "task_id": task_id, "model": model,
-                              "prompt_sha256": spec["prompt_sha256"],
-                              "response": spec["raw_response"], "usage": spec["usage"]})
-            time.sleep(0.2)
-        llm_meta = {"model": model, "tasks_attempted": len(picked), "tasks_succeeded": len(llm_specs),
-                    "failures": failures, "estimated_cost_usd": round(total_cost, 4),
+        # Pre-call budget reserve + per-task incremental cache flush + resume
+        # (see run_llm_synthesis); a BUDGET_EXCEEDED stop is stamped in meta.
+        llm_specs, llm_cache, run_meta, failures = run_llm_synthesis(
+            picked, texts, policies, api_key=api_key, model=model, pricing=pricing,
+            cache_path=args.llm_cache)
+        llm_meta = {"model": model, "requested_model": model,
+                    "provider_pin": provider_pin_for_model(model),
+                    "pricing_snapshot": {"requested_model": model,
+                                         "pricing_per_token_usd": pricing or {},
+                                         "currency": "USD"},
+                    "tasks_attempted": len(picked), "tasks_succeeded": len(llm_specs),
+                    "failures": failures,
                     "budget_cap_usd": LLM_BUDGET_USD, "max_tasks_cap": LLM_MAX_TASKS,
-                    **llm_meta}
+                    **run_meta}
         if not llm_specs:
             print(f"LLM mode failed for all tasks ({len(failures)} failures); shipped heuristic results unchanged.")
             _merge_json(METRICS_OUT, {"llm": {**llm_meta, "status": "failed_all_tasks_untested"}})
