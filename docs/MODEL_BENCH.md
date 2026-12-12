@@ -66,6 +66,17 @@ python -m benchmark.model_bench --predictor openai   # adapter implemented, not 
 
 ## Limitations
 
-- Only 8 test examples for `claim_detection`, so every metric has a wide CI. Treat this as a harness check, not a model ranking.
+- The records-based `claim_detection` test slice has 30 examples (8 curated + 22 human-labelled from batch A at last regeneration); treat baseline rows as a harness check, not a model ranking. The ML3 balanced test has 189 AI-labelled examples plus a 26-example human cross-eval (below).
 - Local models are invoked with temperature 0 but are not guaranteed deterministic across Ollama versions.
 - Hosted adapters are tested with an injected transport; no API key is committed or required for the test suite.
+
+## ML3 tuned model (2026-12-12)
+
+LoRA fine-tune of Qwen2.5-0.5B-Instruct on the balanced AI-rated set (1,280 rows at 60/40; `datasets/build_balanced_sft.py`), evaluated with the same harness metrics (`benchmark/results/ml3_balanced_claim_detector.json`):
+
+| Split (n) | Lexical | Zero-shot base | LoRA tuned |
+|---|---|---|---|
+| Balanced test (189) | 0.9259 acc | 0.5873 acc | **0.9841 acc** · F1 0.986 |
+| Human test cross-eval (26) | 0.9231 acc | — | **0.9615 acc** |
+
+Caveats: balanced-test labels are AI-rater marks (the adapter partly learns the rater's conventions); the human cross-eval (n=26) is the transfer check and is small. The zero-shot base predicts "true" ~97% of the time. Reproduce: `python -m datasets.train_claim_detector --sft datasets/traceedge-ml/sft/claim_detection_balanced_ai.jsonl --eval-base` (GPU, bf16, `--gradient-checkpointing`).

@@ -1,7 +1,7 @@
 # TraceEdge Model Lab Plan
 
-**Status:** plan · **Owner:** Kunj · **Updated:** 2026-12-11
-**Progress:** ML1.0 inventory, ML1.1 manifest, ML1.2 splits, ML1.3 dataset card and ML1.5 dataset export done; ML1.4 audit labelled (trace-level P 1.00 / R 0.94, fresh sample; single-rater, spot-check pending). ML2 harness done for `claim_detection` (baseline + local + OpenAI-compatible adapters, leaderboard JSON); other tasks need labels or trace content. ML3 prep: human labels back-ported into the corpus sample; SFT export deduplicated to 171 unique inputs (120 train / 25 dev / 26 test, zero cross-split duplicates, trusted origins only — see `quality` in `datasets/traceedge-ml/manifest.json`); training run done (ML3 smoke): LoRA Qwen2.5-0.5B test accuracy 1.0 [0.87, 1.0] vs lexical 0.9231 and zero-shot base 0.6923 on the 26-example SFT test split (`benchmark/results/ml3_claim_detector.json`); tiny-n, pipeline verification rather than evidence of superiority.
+**Status:** plan · **Owner:** Kunj · **Updated:** 2026-12-12
+**Progress:** ML1.0 inventory, ML1.1 manifest, ML1.2 splits, ML1.3 dataset card and ML1.5 dataset export done; ML1.4 audit labelled (trace-level P 1.00 / R 0.94, fresh sample; single-rater, spot-check pending). ML2 harness done for `claim_detection` (baseline + local + OpenAI-compatible adapters, leaderboard JSON); other tasks need labels or trace content. ML3 prep: human labels back-ported into the corpus sample; SFT export deduplicated to 171 unique inputs (120 train / 25 dev / 26 test, zero cross-split duplicates, trusted origins only — see `quality` in `datasets/traceedge-ml/manifest.json`); training runs done: CPU smoke on the 171-example human/curated SFT (test 1.0, n=26) and a GPU run on the 1,280-row balanced AI-rated set (test 0.9841, n=189, vs lexical 0.9259 and zero-shot 0.5873; human-test cross-eval 0.9615, n=26 — `benchmark/results/ml3_balanced_claim_detector.json`). Batch-2 AI marking complete (1,500 rows, 973 true); balanced 60/40 export at `datasets/traceedge-ml/sft/claim_detection_balanced_ai.jsonl`. Tiny-n caveats apply throughout; see ML3 results below.
 **Parent:** [ROADMAP §6](ROADMAP.md#6-model-lab-own-framework-datasets-benchmarks-fine-tunes)
 
 The goal is a self-owned loop: traces → versioned datasets → benchmarks of current models → small fine-tuned models → assurance gate. This document is the executable plan for that loop. Each phase is a shippable artifact with an exit check, not a prose milestone.
@@ -174,6 +174,18 @@ Rules:
 ### ML3.4 Model card
 
 - `docs/MODEL_CARD.md`: base model, data mix, intended use, limits, eval table, licence.
+
+### Results so far (2026-12-12)
+
+Balanced AI-rated run (`datasets/build_balanced_sft.py` → `claim_detection_balanced_ai.jsonl`, 1,280 rows at 60/40; LoRA r=8 on Qwen2.5-0.5B-Instruct, 3 epochs, GPU/bf16):
+
+| Split (n) | Lexical | Zero-shot base | LoRA tuned |
+|---|---|---|---|
+| Dev (190) | 0.72 acc | — | 0.9579 acc |
+| Test (189) | 0.9259 acc · F1 0.932 | 0.5873 acc | **0.9841 acc [0.954, 0.995] · F1 0.986** |
+| Human test cross-eval (26) | 0.9231 acc | — | 0.9615 acc |
+
+Caveats: the balanced test labels are AI-rater marks (the adapter partly learns the rater's conventions); the human cross-eval is the transfer check and is only n=26. The zero-shot base predicts "true" ~97% of the time — most of the fine-tune gain is unlearning that bias. Results: `benchmark/results/ml3_balanced_claim_detector.json`; reproduce with the command in `datasets/train_claim_detector.py`. A model card (ML3.4) is still owed before any adapter is shipped.
 
 **Dependencies:** ML1 + ML2; GPU or rented compute. **Blocks:** ML4.
 

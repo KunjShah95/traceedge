@@ -50,7 +50,7 @@ Market context is unchanged: tracing, eval and guardrail vendors (Langfuse, Lang
 | **M6 Dashboard + release** | Dec 2026 | Read-only investigation UI, SDK releases | Design-partner feedback | ✅ SDK 0.4.0; feedback pending |
 | **M8 Prevention** | Jan 2027 | WriteGuard risk tiers, policy-aware checks for forbidden effects, one live agent run in `confirm` mode | Hijack stop rate and benign interruption rate measured live | 🟡 tiers + policy + live confirm demo done; RQ8 replay: domain policy 47.3% → 54.6% hijacks stopped, benign interruptions 4.1% → 8.6% |
 | **M9 Coding agents** | Feb 2027 | SWE-bench trajectories (claims "fixed" vs. tests) | Same pipeline on a second agent class | 🟡 loader + fixture tests done (`grounding/swe_bench.py`); needs data download outside the sandbox |
-| **M7 Learned verifier** | after M5b | Fine-tune a small checker on human labels + RAGTruth + LLM-AggreFact, split by task and fault type (full plan in §6) | Beats lexical baseline; near LLM judge at lower cost | 💤 |
+| **M7 Learned verifier** | after M5b | Fine-tune a small checker on human labels + RAGTruth + LLM-AggreFact, split by task and fault type (full plan in §6) | Beats lexical baseline; near LLM judge at lower cost | 🟡 claim-detector LoRA done (balanced AI-rated run: test 0.984 vs lexical 0.926; human cross-eval 0.962, n=26); verifier/attribution heads pending |
 
 ---
 
@@ -124,7 +124,7 @@ We already own the hard part: a trace schema, evidence hashes, environment-groun
 |---|---|---|
 | **ML1 Data collection + curation** | Harvest real runs (τ-bench, τ²-bench, AgentDojo, SWE-bench when reachable, our own deployments), the synthetic effect/fault corpus, and human labels; redact, dedupe, track licences, split by task × fault × model | Versioned dataset card + manifests with hashes; zero train/test overlap |
 | **ML2 Benchmark the current models** | One harness scoring claim detection, failure attribution, contract inference and guard decisions across frontier APIs and local models; report cost, latency and calibration | Leaderboard JSON + per-model report, rerunnable from one command |
-| **ML3 Fine-tune small models** | SFT / LoRA / QLoRA on the labelled mix; claim parser and verifier first, attribution next; distilled teacher labels where human labels are thin | Beats the lexical baseline and matches a larger judge at lower cost on held-out data |
+| **ML3 Fine-tune small models** | SFT / LoRA / QLoRA on the labelled mix; claim parser and verifier first, attribution next; distilled teacher labels where human labels are thin. Claim-detector LoRA done 2026-12-12 on the balanced AI-rated set (test 0.984 vs lexical 0.926; human cross-eval 0.962) | Beats the lexical baseline and matches a larger judge at lower cost on held-out data |
 | **ML4 Flywheel** | Production trace → label → benchmark → retrain → regression gate; a new model ships only if it passes the assurance certificate | Automated retrain + gate, no regression on prior suites |
 
 **Rules**
@@ -134,7 +134,7 @@ We already own the hard part: a trace schema, evidence hashes, environment-groun
 - Every result is reproducible: seed, commit, dataset hash, tokenizer, hyperparameters.
 - Synthetic data is for coverage and regression, real data for calibration; report them separately.
 
-**Near term (before March 2027):** ML1 dataset card and ML2 harness over the existing 29,477 real runs. Fine-tuning stays post-submission unless the M5b human labels land early.
+**Near term (before March 2027):** ML1 dataset card and ML2 harness over the existing 29,477 real runs. Fine-tuning started early: claim-detector LoRA trained on the balanced AI-rated set (2026-12-12); full human labelling of batch 2 and a human-labelled test of useful size remain the gating items for stronger claims.
 
 ---
 

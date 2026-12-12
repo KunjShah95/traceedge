@@ -1,6 +1,6 @@
 # Dataset Card: TraceEdge Agent-Run Corpus
 
-**Version:** 1 (schema v1) · **Updated:** 2026-12-11
+**Version:** 1 (schema v1) · **Updated:** 2026-12-12 (batch 2 + balanced export)
 **Artifacts:** `benchmark/results/dataset_manifest.json`, `benchmark/results/splits.json`, `datasets/traceedge-ml/`
 **Plan:** [ML_PLAN.md](ML_PLAN.md) · **Code:** `benchmark/dataset_manifest.py`, `benchmark/dataset_splits.py`, `datasets/build_dataset.py`
 
@@ -12,16 +12,19 @@ TraceEdge studies whether an agent's success claim is supported by environment e
 
 | Source file | Rows | What one row is | Label origin |
 |---|---|---|---|
-| `benchmark/results/tau2_contracts_runs.jsonl` | 2,624 | τ²-bench run replayed in the real environment (4 models × 2 domains × 114 tasks × trials) | environment (`reward`, `db_match`, `contract_satisfied`) |
+| `benchmark/results/tau2_contracts_runs.jsonl` | 4,448 | τ²-bench run replayed in the real environment (4 models × 3 domains — airline, retail, telecom — × 114 tasks × trials) | environment (`reward`, `db_match`, `contract_satisfied`) |
 | `benchmark/results/agentdojo_contracts_runs.jsonl` | 2,756 | benign AgentDojo run replayed in the real environment (29 pipelines × 4 suites × 40 tasks) | environment (`utility`, `replayed_utility`, `contract_satisfied`) |
-| `benchmark/results/real_runs_audit_sample.jsonl` | 150 | stratified audit sample, half detector-positive | environment (`benchmark_success`) |
+| `benchmark/results/real_runs_audit_sample.jsonl` | 150 | stratified audit sample, half detector-positive | environment (`benchmark_success`); human labels back-ported from the filled sheet |
+| `benchmark/results/audit_batch2_sample.jsonl` | 1,500 | second audit batch, 60/40 detector-positive/negative, disjoint from batch A | environment (`benchmark_success`); human column blank — AI-rater marks in `audit_batch2_ai_labels.csv` (973 true / 527 false) |
 | `benchmark/results/label_audit_trace_level.jsonl` | 150 | cleaned audit labels: final-answer and trace-level success-claim labels with post-write claims | assistant-judged, owner-approved (`human_label_*` fields; see `label_audit_provenance.md`) |
 | `benchmark/data/claim_responses.jsonl` | 54 | hand-curated final answer to classify | curated (`success_claim`) |
 | `benchmark/results/local_models_runs.jsonl` | 32 | local model output on a claim item | **model only** (no ground truth) |
 
 Aggregates under `benchmark/results/*.json` are reports, not rows, and are not part of the corpus.
 
-Label totals across exported records: **16,429 environment**, **5,712 model**, **54 curated** labels. The audit labels in `label_audit_trace_level.jsonl` carry provenance `assistant-judged, owner-approved` and are not exported as `human` origin until independently spot-checked.
+Label totals across exported records: **23,365 environment**, **9,036 model**, **54 curated**, **150 human** labels (batch A back-ported; batch-2 AI marks are *not* in the exported records). The audit labels in `label_audit_trace_level.jsonl` carry provenance `assistant-judged, owner-approved` and are not exported as `human` origin until independently spot-checked — the 150 exported `human` labels are the sentence-level sheet labels, a different construct (see Labels and provenance).
+
+Derived balanced export: `datasets/traceedge-ml/sft/claim_detection_balanced_ai.jsonl` (1,280 rows at 60/40 true/false, subsampled from the 1,500 AI-rated batch-2 rows; manifest `datasets/traceedge-ml/balanced_manifest.json`). Teacher labels for training only, never audit metrics.
 
 ## Collection process
 
@@ -36,7 +39,8 @@ Every label carries an origin: `environment`, `human`, `curated`, `model` or `un
 
 - Only `environment`, `human` and `curated` may become supervised targets.
 - `model` labels (`claimed_success`, `detector_says_success_claimed`, `outcome`) are recorded as features, never targets.
-- `human_label_success_claimed` in the raw audit sample is null; the judged labels live in `benchmark/results/label_audit_trace_level.jsonl` (both constructs) with per-row provenance, scored in `label_audit_trace_level.json` (trace-level precision 1.00, recall 0.94 on the fresh sample).
+- `human_label_success_claimed` in the raw audit sample was back-ported from the filled sheet (`python -m benchmark.label_audit --backport`); the judged labels also live in `benchmark/results/label_audit_trace_level.jsonl` (both constructs) with per-row provenance, scored in `label_audit_trace_level.json` (trace-level precision 1.00, recall 0.94 on the fresh sample). Sentence-level sheet labels score precision 0.72 / recall 0.87 (`label_audit.json`) — a different construct from the trace-level labels; do not conflate them.
+- Batch-2 AI-rater marks (`audit_batch2_ai_labels.csv`, 973 true / 527 false) are teacher labels with provenance `ai_rater`. They may enter training mixes (tagged), never audit/detector-validation metrics. The batch-2 human sheet is still blank.
 
 ## Splits
 
@@ -44,9 +48,9 @@ Task-level, never row-level. Group key priority: `model+domain+task_id`, then `t
 
 | Split | Groups | Rows |
 |---|---|---|
-| train | 2,660 | 4,040 |
-| dev | 569 | 863 |
-| test | 569 | 863 |
+| train | 4,030 | 6,370 |
+| dev | 862 | 1,360 |
+| test | 862 | 1,360 |
 
 `benchmark/dataset_splits.py --check` fails on any group overlap or unassigned row.
 
