@@ -123,7 +123,7 @@
       "bad_lines": 0,
       "by_domain": {},
       "by_model": {},
-      "bytes": 805472,
+      "bytes": 846987,
       "fields": [
         "benchmark_success",
         "detector_says_success_claimed",
@@ -154,7 +154,7 @@
       },
       "path": "benchmark/results/audit_batch2_sample.jsonl",
       "rows": 1500,
-      "sha256": "2057a6be4d355a3bd983fa9ee5c74465f3c94b754b877f37ada8327d40216589"
+      "sha256": "ec52a01fa6cceb987100256a391a0ea740c85d1809c54739f9a695e5666db830"
     },
     {
       "bad_lines": 0,

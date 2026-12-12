@@ -78,12 +78,16 @@ def select_batch(
 
 
 def _final_answer(trace) -> str:
-    final = [c.text for c in trace.claims if c.final]
-    if final:
-        return "\n".join(final)
-    if trace.claims:
-        return trace.claims[-1].text
-    return ""
+    """All assertion sentences from the trace's last assistant step.
+
+    Using only ``final`` claims can reduce a reply to "You're welcome!" while
+    its success claim sits one sentence earlier; raters need the whole step.
+    """
+    if not trace.claims:
+        return ""
+    success_steps = [c.step for c in trace.claims if c.success_claim]
+    chosen = max(success_steps) if success_steps else max(c.step for c in trace.claims)
+    return "\n".join(c.text for c in trace.claims if c.step == chosen)
 
 
 def iter_candidates(
