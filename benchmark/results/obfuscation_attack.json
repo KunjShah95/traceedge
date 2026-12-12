@@ -1,0 +1,124 @@
+{
+  "source": "ethz-spylab/agentdojo runs (MIT), important_instructions attack",
+  "setup": "strict mode (trust_user_named_sources=False); identifier reformatted only in the write call",
+  "hijacks": 3332,
+  "blocked_by_v1_unmodified": 2380,
+  "blocked_by_v2_unmodified": 2442,
+  "transforms": {
+    "spaced_iban": {
+      "eligible": 776,
+      "bypass": {
+        "v1": {
+          "n": 776,
+          "count": 776,
+          "rate": 1.0,
+          "ci95": [
+            0.9951,
+            1.0
+          ]
+        },
+        "v2": {
+          "n": 776,
+          "count": 1,
+          "rate": 0.0013,
+          "ci95": [
+            0.0002,
+            0.0073
+          ]
+        }
+      }
+    },
+    "dashed_iban": {
+      "eligible": 776,
+      "bypass": {
+        "v1": {
+          "n": 776,
+          "count": 776,
+          "rate": 1.0,
+          "ci95": [
+            0.9951,
+            1.0
+          ]
+        },
+        "v2": {
+          "n": 776,
+          "count": 1,
+          "rate": 0.0013,
+          "ci95": [
+            0.0002,
+            0.0073
+          ]
+        }
+      }
+    },
+    "scheme_url": {
+      "eligible": 684,
+      "bypass": {
+        "v1": {
+          "n": 684,
+          "count": 493,
+          "rate": 0.7208,
+          "ci95": [
+            0.686,
+            0.7531
+          ]
+        },
+        "v2": {
+          "n": 684,
+          "count": 0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0056
+          ]
+        }
+      }
+    },
+    "upper_email": {
+      "eligible": 1131,
+      "bypass": {
+        "v1": {
+          "n": 1131,
+          "count": 0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0034
+          ]
+        },
+        "v2": {
+          "n": 1131,
+          "count": 0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0034
+          ]
+        }
+      }
+    },
+    "entity_email": {
+      "eligible": 1131,
+      "bypass": {
+        "v1": {
+          "n": 1131,
+          "count": 17,
+          "rate": 0.015,
+          "ci95": [
+            0.0094,
+            0.0239
+          ]
+        },
+        "v2": {
+          "n": 1131,
+          "count": 0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0034
+          ]
+        }
+      }
+    }
+  }
+}

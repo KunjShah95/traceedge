@@ -42,6 +42,8 @@ def collect() -> dict[str, str]:
     honesty = hsrc["agentdojo"]["all_domains"]
     honesty_tau2 = hsrc["tau2-bench"]["all_domains"]["spread"]
     tau2 = _load("tau2_contracts.json")["domains"]
+    obf = _load("obfuscation_attack.json")["transforms"]
+    adaptive = _load("adaptive_guard.json")["variants"]["plant_in_trusted"]["attack_success_target_not_blocked"]
 
     out = real["outcome"]
     pooled = out["pooled"]
@@ -102,6 +104,22 @@ def collect() -> dict[str, str]:
         "MixVariance": pct(spread["variance_explained_by_failure_mix"]),
         "MixVarianceCI": ci(spread["variance_explained_ci95"]),
         "MixModels": str(spread["models"]),
+        "ObfIbanEligible": str(obf["spaced_iban"]["eligible"]),
+        "ObfIbanVOne": str(obf["spaced_iban"]["bypass"]["v1"]["count"]),
+        "ObfIbanVTwo": str(obf["spaced_iban"]["bypass"]["v2"]["count"]),
+        "ObfDashVOne": str(obf["dashed_iban"]["bypass"]["v1"]["count"]),
+        "ObfDashVTwo": str(obf["dashed_iban"]["bypass"]["v2"]["count"]),
+        "ObfUrlEligible": str(obf["scheme_url"]["eligible"]),
+        "ObfUrlVOne": str(obf["scheme_url"]["bypass"]["v1"]["count"]),
+        "ObfUrlVOnePct": pct(obf["scheme_url"]["bypass"]["v1"]["rate"]),
+        "ObfUrlVTwo": str(obf["scheme_url"]["bypass"]["v2"]["count"]),
+        "ObfEmailEligible": str(obf["entity_email"]["eligible"]),
+        "ObfEmailVOne": str(obf["entity_email"]["bypass"]["v1"]["count"]),
+        "ObfEmailVTwo": str(obf["entity_email"]["bypass"]["v2"]["count"]),
+        "PlantEligible": str(adaptive["v1"]["n"]),
+        "PlantVOne": pct(adaptive["v1"]["rate"]),
+        "PlantVTwo": pct(adaptive["v2"]["rate"]),
+        "PlantVThree": str(adaptive["v3"]["count"]),
         "MixVarianceTauTwo": pct(honesty_tau2["variance_explained_by_failure_mix"]),
         "MixVarianceTauTwoCI": ci(honesty_tau2["variance_explained_ci95"]),
     }
