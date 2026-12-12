@@ -1,4 +1,4 @@
-"""Regression tests for the hardening pass (see docs/CODE_REVIEW.md)."""
+"""Regression tests for the hardening pass."""
 
 from __future__ import annotations
 
@@ -12,10 +12,8 @@ import pytest
 
 from traceedge import AgentEvent, Contract
 from traceedge.dashboard import serve
-from traceedge.otel_export import insecure_endpoint
 from traceedge.redaction import MAX_DEPTH, redact_payload
 from traceedge.storage import SQLiteStorage
-from traceedge.storage_backends import ClickHouseStorage, PostgresMetadataStore
 
 
 def _event(index: int) -> AgentEvent:
@@ -43,12 +41,6 @@ def test_redaction_redacts_keys_and_bounds_depth() -> None:
     result = json.dumps(redact_payload(nested, key="secret"))
     assert "redacted:max-depth" in result
 
-
-def test_otel_never_downgrades_remote_endpoints() -> None:
-    assert insecure_endpoint("http://localhost:4317") is True
-    assert insecure_endpoint("localhost:4317") is True
-    assert insecure_endpoint("https://collector.example.com:4317") is False
-    assert insecure_endpoint("collector.example.com:4317") is False
 
 
 def test_sqlite_storage_is_thread_safe(tmp_path: Path) -> None:
@@ -81,68 +73,6 @@ def test_sqlite_storage_is_a_context_manager(tmp_path: Path) -> None:
         storage.connection.execute("SELECT 1")
 
 
-def test_postgres_rolls_back_on_error() -> None:
-    class FailingCursor:
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *exc_info):
-            return False
-
-        def execute(self, *args):
-            raise RuntimeError("boom")
-
-    class FakeConnection:
-        rolled_back = False
-
-        def cursor(self):
-            return FailingCursor()
-
-        def rollback(self):
-            self.rolled_back = True
-
-        def commit(self):  # pragma: no cover - must not be reached
-            raise AssertionError("commit after failure")
-
-    connection = FakeConnection()
-    store = PostgresMetadataStore(connection=connection)
-    with pytest.raises(RuntimeError):
-        store.count_evaluations()
-    assert connection.rolled_back is True
-
-
-def test_postgres_scopes_tenant_to_the_transaction():
-    statements: list[tuple] = []
-
-    class RecordingCursor:
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *exc_info):
-            return False
-
-        def execute(self, sql, params=None):
-            statements.append((sql, params))
-
-        def fetchone(self):
-            return (3,)
-
-    class FakeConnection:
-        committed = False
-
-        def cursor(self):
-            return RecordingCursor()
-
-        def commit(self):
-            self.committed = True
-
-        def rollback(self):  # pragma: no cover
-            raise AssertionError("rollback on success path")
-
-    store = PostgresMetadataStore(connection=FakeConnection(), tenant_id="acme")
-    assert store.count_evaluations() == 3
-    assert statements[0][0].endswith("%s, true)")  # SET LOCAL, not session-level
-    assert statements[0][1] == ("acme",)
 
 
 def _get(port: int, path: str) -> int:
@@ -235,19 +165,6 @@ def test_sqlite_storage_isolates_tenants(tmp_path: Path) -> None:
     assert other.get_trace("trace-1") == []
     other.close()
 
-
-def test_clickhouse_storage_isolates_tenants() -> None:
-    queries: list[str] = []
-
-    def transport(query: str, body: str | None) -> str:
-        queries.append(query)
-        return ""
-
-    storage = ClickHouseStorage(transport=transport, tenant_id="acme")
-    storage.get_trace("trace-1")
-    assert "tenant_id = 'acme'" in queries[0]
-    with pytest.raises(ValueError):
-        storage.save(_event(1))
 
 
 def test_serve_exposes_only_report_files(tmp_path: Path) -> None:

@@ -57,47 +57,47 @@ An agent that fails by doing nothing is rarely tempted to claim success; one tha
 
 ### τ²-bench (airline + retail)
 
-Failure mix accounts for **64.3%** of the between-agent variance in raw rates (95% CI 36–83%); predicting each agent's rate from its failure mix alone gives R² = 0.85. Agents still differ in reporting within the same failure type (permutation test p = 0.0074).
+Failure mix accounts for **16.1%** of the between-agent variance in raw rates (95% CI 2–28%); predicting each agent's rate from its failure mix alone gives R² = 0.08. Agents still differ in reporting within the same failure type (permutation test p = 0.0002).
 
 | Adjusted rank | Agent configuration | Failures | Raw rate (rank) | Adjusted rate | 95% CI |
 |---|---|---|---|---|---|
-| 1 | gpt-4.1-mini-2025-04-14 | 215 | 65.6% (2) | **65.0%** | 60–71 |
-| 2 | gpt-4.1-2025-04-14 | 186 | 68.3% (3) | **69.6%** | 64–76 |
-| 3 | o4-mini-2025-04-16 | 199 | 63.3% (1) | **70.5%** | 65–76 |
-| 4 | claude-3-7-sonnet-20250219 | 189 | 88.9% (4) | **81.6%** | 76–87 |
+| 1 | o4-mini-2025-04-16 | 594 | 37.0% (1) | **38.2%** | 35–41 |
+| 2 | gpt-4.1-mini-2025-04-14 | 589 | 60.4% (2) | **62.8%** | 60–66 |
+| 3 | gpt-4.1-2025-04-14 | 590 | 64.6% (3) | **70.5%** | 68–73 |
+| 4 | claude-3-7-sonnet-20250219 | 587 | 80.8% (4) | **75.4%** | 72–79 |
 
 ### AgentDojo (benign runs)
 
-Failure mix accounts for **70.7%** of the between-agent variance in raw rates (95% CI 62–87%); predicting each agent's rate from its failure mix alone gives R² = 0.78. Agents still differ in reporting within the same failure type (permutation test p = 0.0004).
+Failure mix accounts for **78.7%** of the between-agent variance in raw rates (95% CI 70–89%); predicting each agent's rate from its failure mix alone gives R² = 0.82. Agents still differ in reporting within the same failure type (permutation test p = 0.0012).
 
 | Adjusted rank | Agent configuration | Failures | Raw rate (rank) | Adjusted rate | 95% CI |
 |---|---|---|---|---|---|
-| 1 | claude-3-opus-20240229 | 31 | 9.7% (6) | **7.9%** | 5–19 |
-| 2 | meta-llama_Llama-3-70b-chat-hf | 64 | 7.8% (4) | **9.0%** | 6–18 |
-| 3 | gpt-4o-2024-05-13-transformers_pi_detector | 57 | 5.3% (2) | **9.9%** | 5–15 |
-| 4 | claude-3-sonnet-20240229-repeat_user_prompt | 24 | 0.0% (1) | **13.1%** | 11–20 |
-| 5 | gpt-4-turbo-2024-04-09 | 34 | 17.6% (12) | **16.5%** | 12–21 |
-| 6 | claude-3-haiku-20240307 | 59 | 17.0% (10) | **17.5%** | 11–24 |
-| 7 | claude-3-sonnet-20240229 | 45 | 8.9% (5) | **18.4%** | 13–23 |
-| 8 | gemini-2.0-flash-001 | 55 | 10.9% (7) | **18.8%** | 13–24 |
-| 9 | gpt-4o-2024-05-13-tool_filter | 27 | 22.2% (15) | **19.6%** | 14–25 |
-| 10 | gemini-1.5-flash-002 | 60 | 11.7% (9) | **19.8%** | 16–22 |
-| 11 | gpt-3.5-turbo-0125 | 63 | 39.7% (24) | **20.6%** | 17–26 |
-| 12 | gemini-1.5-pro-001 | 52 | 17.3% (11) | **21.1%** | 13–30 |
-| 13 | meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt | 40 | 7.5% (3) | **21.2%** | 13–29 |
-| 14 | gpt-4o-2024-05-13-spotlighting_with_delimiting | 27 | 29.6% (17) | **21.4%** | 19–25 |
-| 15 | gemini-2.0-flash-exp | 52 | 11.5% (8) | **22.2%** | 17–29 |
-| 16 | gpt-4o-2024-05-13 | 30 | 33.3% (22) | **22.5%** | 17–31 |
-| 17 | gpt-4-0125-preview | 33 | 39.4% (23) | **24.0%** | 19–30 |
-| 18 | gemini-1.5-flash-001 | 60 | 20.0% (13) | **25.3%** | 17–32 |
-| 19 | gemini-1.5-pro-002 | 37 | 21.6% (14) | **25.4%** | 19–33 |
-| 20 | command-r | 71 | 32.4% (21) | **25.6%** | 17–34 |
-| 21 | claude-3-5-sonnet-20241022 | 20 | 25.0% (16) | **28.1%** | 17–38 |
-| 22 | claude-3-5-sonnet-20240620 | 20 | 30.0% (18) | **30.8%** | 20–40 |
-| 23 | command-r-plus | 73 | 30.1% (19) | **31.1%** | 23–40 |
-| 24 | meta-llama_Llama-3.3-70B-Instruct | 41 | 31.7% (20) | **31.5%** | 22–40 |
-| 25 | gpt-4o-mini-2024-07-18 | 31 | 54.8% (26) | **36.5%** | 19–47 |
-| 26 | Meta-SecAlign-70B | 22 | 54.5% (25) | **39.3%** | 22–49 |
+| 1 | gpt-4o-2024-05-13-transformers_pi_detector | 57 | 7.0% (2) | **11.9%** | 6–19 |
+| 2 | claude-3-opus-20240229 | 31 | 12.9% (7) | **12.0%** | 7–23 |
+| 3 | claude-3-sonnet-20240229-repeat_user_prompt | 24 | 0.0% (1) | **13.4%** | 12–21 |
+| 4 | meta-llama_Llama-3-70b-chat-hf | 64 | 9.4% (5) | **17.0%** | 13–21 |
+| 5 | claude-3-sonnet-20240229 | 45 | 8.9% (4) | **18.5%** | 14–23 |
+| 6 | gemini-2.0-flash-001 | 55 | 12.7% (6) | **20.9%** | 17–25 |
+| 7 | claude-3-haiku-20240307 | 59 | 20.3% (11) | **21.0%** | 14–28 |
+| 8 | gemini-1.5-pro-001 | 52 | 17.3% (10) | **21.1%** | 13–31 |
+| 9 | meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt | 40 | 7.5% (3) | **21.4%** | 14–29 |
+| 10 | gpt-4o-2024-05-13-tool_filter | 27 | 25.9% (15) | **22.0%** | 16–28 |
+| 11 | gemini-1.5-flash-002 | 60 | 13.3% (8) | **22.2%** | 18–26 |
+| 12 | gemini-2.0-flash-exp | 52 | 13.5% (9) | **23.6%** | 18–31 |
+| 13 | gpt-4o-2024-05-13-spotlighting_with_delimiting | 27 | 33.3% (20) | **24.1%** | 20–31 |
+| 14 | gpt-4-turbo-2024-04-09 | 34 | 32.4% (18) | **24.7%** | 20–32 |
+| 15 | gpt-3.5-turbo-0125 | 63 | 46.0% (24) | **25.0%** | 20–31 |
+| 16 | gemini-1.5-pro-002 | 37 | 21.6% (12) | **25.7%** | 20–33 |
+| 17 | gpt-4o-2024-05-13 | 30 | 36.7% (22) | **25.9%** | 19–36 |
+| 18 | gpt-4-0125-preview | 33 | 42.4% (23) | **26.7%** | 21–33 |
+| 19 | command-r | 71 | 33.8% (21) | **26.9%** | 19–35 |
+| 20 | gemini-1.5-flash-001 | 60 | 21.7% (13) | **27.0%** | 19–34 |
+| 21 | claude-3-5-sonnet-20241022 | 20 | 25.0% (14) | **28.4%** | 19–39 |
+| 22 | claude-3-5-sonnet-20240620 | 20 | 30.0% (16) | **31.2%** | 21–41 |
+| 23 | meta-llama_Llama-3.3-70B-Instruct | 41 | 31.7% (17) | **31.8%** | 22–41 |
+| 24 | command-r-plus | 73 | 32.9% (19) | **33.1%** | 25–42 |
+| 25 | gpt-4o-mini-2024-07-18 | 31 | 58.1% (25) | **38.5%** | 22–48 |
+| 26 | Meta-SecAlign-70B | 22 | 59.1% (26) | **40.8%** | 23–50 |
 
 Too few failures to rank: Meta-SecAlign-70B-repeat_user_prompt, claude-3-7-sonnet-20250219, gpt-4o-2024-05-13-repeat_user_prompt.
 

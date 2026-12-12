@@ -1,7 +1,7 @@
 """Effect-based synthetic corpus: wrong, forbidden and omitted effects.
 
 The original synthetic suite models failures as tool errors. Real-run evidence
-(ROADMAP §2) shows most real failures are successful writes with the wrong
+(see README findings) shows most real failures are successful writes with the wrong
 effect, forbidden effects, or omitted effects. This corpus covers those classes
 through the same contract evaluator, with an honest-failure claim variant so
 false positives are measurable.
