@@ -17,6 +17,7 @@ scale = [
 ]
 crypto = ["cryptography>=42"]
 agents = ["langgraph>=0.2"]
+train = ["torch>=2.0", "transformers>=4.40", "peft>=0.11", "accelerate>=0.30"]
 
 [project.scripts]
 traceedge = "traceedge.cli:main"

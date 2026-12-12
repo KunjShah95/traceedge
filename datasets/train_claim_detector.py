@@ -178,10 +178,12 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
         return metrics, rows
 
     base_metrics: dict[str, Any] = {}
-    base_rows: dict[str, Any] = {}
-    for split in ("dev", "test"):
-        base_metrics[split], base_rows[split] = predict_split(split)
-    print(f"zero-shot base test accuracy: {base_metrics['test']['accuracy']}")
+    if args.eval_base:
+        for split in ("dev", "test"):
+            base_metrics[split], _rows = predict_split(split)
+        print(f"zero-shot base test accuracy: {base_metrics['test']['accuracy']}")
+    else:
+        print("skipping zero-shot base eval (--eval-base to include)")
 
     lora = LoraConfig(
         r=args.lora_r,
@@ -192,11 +194,12 @@ def train(args: argparse.Namespace) -> dict[str, Any]:
     )
     model = get_peft_model(model, lora)
     model.print_trainable_parameters()
-    # CPU training of a 0.5B model is memory-tight; checkpointing trades speed
-    # for activation memory so bs=4 fits comfortably.
-    model.gradient_checkpointing_enable()
-    model.enable_input_require_grads()
-    model.config.use_cache = False
+    # CPU training of a 0.5B model is memory-tight at bs=8 (observed OOM);
+    # checkpointing trades speed for activation memory when requested.
+    if args.gradient_checkpointing:
+        model.gradient_checkpointing_enable()
+        model.enable_input_require_grads()
+        model.config.use_cache = False
 
     train_encoded = [
         item
@@ -293,15 +296,18 @@ def main(argv: Iterable[str] | None = None) -> int:
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--max-len", type=int, default=512)
     parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument("--eval-base", action="store_true", help="also eval the zero-shot base model (slow on CPU)")
+    parser.add_argument("--gradient-checkpointing", action="store_true", help="trade speed for activation memory")
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     report = train(args)
     out = REPO_ROOT / args.results_out
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2, default=str) + "\n", encoding="utf-8")
+    base_accuracy = (report["zero_shot_base"].get("test") or {}).get("accuracy")
     print(
         f"test accuracy: lexical={report['lexical_baseline']['test']['accuracy']} "
-        f"zero-shot={report['zero_shot_base']['test']['accuracy']} "
+        f"zero-shot={base_accuracy} "
         f"lora={report['lora']['test']['accuracy']} gate_passed={report['gate']['passed']}"
     )
     print(f"wrote {out}; adapter at {args.out_dir}")

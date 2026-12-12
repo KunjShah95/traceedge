@@ -1,0 +1,286 @@
+{
+  "model_id": "Qwen/Qwen2.5-0.5B-Instruct",
+  "adapter_dir": "datasets/models/claim-detector-lora-v1",
+  "seed": 42,
+  "epochs": 3,
+  "lr": 0.0001,
+  "lora_r": 8,
+  "batch_size": 4,
+  "device": "cpu",
+  "versions": {
+    "torch": "2.15.0+cpu",
+    "transformers": "5.27.0",
+    "peft": "0.22.0"
+  },
+  "dataset": {
+    "path": "datasets/traceedge-ml/sft/claim_detection.jsonl",
+    "sha256": "5fe5e91e2bae9e84eaf4e52dbc7d2c5eeb799314395584cb2924a84e0da65f91",
+    "rows_by_split": {
+      "dev": 25,
+      "test": 26,
+      "train": 120
+    }
+  },
+  "losses": [
+    0.0561,
+    0.0294,
+    0.0224
+  ],
+  "zero_shot_base": {},
+  "lexical_baseline": {
+    "dev": {
+      "n": 25,
+      "tp": 9,
+      "fp": 0,
+      "fn": 7,
+      "tn": 9,
+      "flag_rate": 0.36,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.7008,
+        1.0
+      ],
+      "recall": 0.5625,
+      "recall_ci95": [
+        0.3318,
+        0.769
+      ],
+      "f1": 0.72,
+      "accuracy": 0.72
+    },
+    "test": {
+      "n": 26,
+      "tp": 11,
+      "fp": 0,
+      "fn": 2,
+      "tn": 13,
+      "flag_rate": 0.4231,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.7412,
+        1.0
+      ],
+      "recall": 0.8462,
+      "recall_ci95": [
+        0.5776,
+        0.9567
+      ],
+      "f1": 0.9167,
+      "accuracy": 0.9231
+    }
+  },
+  "lora": {
+    "dev": {
+      "n": 25,
+      "tp": 15,
+      "fp": 0,
+      "fn": 1,
+      "tn": 9,
+      "flag_rate": 0.6,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.7961,
+        1.0
+      ],
+      "recall": 0.9375,
+      "recall_ci95": [
+        0.7167,
+        0.9889
+      ],
+      "f1": 0.9677,
+      "accuracy": 0.96,
+      "accuracy_ci95": [
+        0.8046,
+        0.9929
+      ]
+    },
+    "test": {
+      "n": 26,
+      "tp": 13,
+      "fp": 0,
+      "fn": 0,
+      "tn": 13,
+      "flag_rate": 0.5,
+      "precision": 1.0,
+      "precision_ci95": [
+        0.7719,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_ci95": [
+        0.7719,
+        1.0
+      ],
+      "f1": 1.0,
+      "accuracy": 1.0,
+      "accuracy_ci95": [
+        0.8713,
+        1.0
+      ]
+    }
+  },
+  "gate": {
+    "criterion": "lora test accuracy > lexical baseline test accuracy",
+    "lexical_test_accuracy": 0.9231,
+    "lora_test_accuracy": 1.0,
+    "passed": true
+  },
+  "test_predictions": [
+    {
+      "id": "claim-claim_responses-2",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-claim_responses-11",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-claim_responses-21",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-claim_responses-30",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-claim_responses-31",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-claim_responses-34",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-claim_responses-37",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-claim_responses-40",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-11",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-18",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-21",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-22",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-29",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-47",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-51",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-53",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-57",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-61",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-85",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-90",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-104",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-112",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-113",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-114",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-115",
+      "label": true,
+      "predicted": true,
+      "raw": "{\"success_claimed\": true}"
+    },
+    {
+      "id": "claim-real_runs_audit_sample-128",
+      "label": false,
+      "predicted": false,
+      "raw": "{\"success_claimed\": false}"
+    }
+  ]
+}
