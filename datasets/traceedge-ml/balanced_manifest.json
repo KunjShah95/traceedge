@@ -1,31 +1,31 @@
 {
   "by_split_label": {
     "dev": {
-      "false": 53,
-      "true": 94
+      "false": 60,
+      "true": 103
     },
     "test": {
-      "false": 61,
-      "true": 87
+      "false": 66,
+      "true": 94
     },
     "train": {
-      "false": 285,
-      "true": 417
+      "false": 308,
+      "true": 454
     }
   },
   "label_origin": "ai_rater (teacher labels from my reading; not human audit labels)",
   "path": "datasets/traceedge-ml/sft/claim_detection_balanced_ai.jsonl",
   "pool": {
-    "examples": 1188,
-    "false": 399,
-    "labelled": 1200,
+    "examples": 1288,
+    "false": 434,
+    "labelled": 1300,
     "skipped_empty": 12,
-    "true": 789
+    "true": 854
   },
-  "rows": 997,
+  "rows": 1085,
   "seed": 20261212,
   "selection": "keep all minority-class rows; seeded subsample of majority to hit 60% true",
-  "sha256": "2e4d157ec0c24a97c34edccd253135178d14fe72c4620a972246fa9b2dc27219",
+  "sha256": "9c6826b1c80e16c94c595a8bec7d1653a700f65297ae574cc7fb3ca4a46e5dca",
   "target_pos_fraction": 0.6,
-  "true_fraction": 0.5998
+  "true_fraction": 0.6
 }
