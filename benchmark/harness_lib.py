@@ -19,6 +19,9 @@ import os
 import platform
 import subprocess
 import sys
+import tempfile
+import threading
+import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
@@ -89,6 +92,13 @@ _CODE_ALIASES = {
 
 
 def _coerce_failure_code(code: Union[FailureCode, str]) -> FailureCode:
+    """Coerce ``code`` to a ``FailureCode``; raise ``ValueError`` if unknown.
+
+    This strict helper is the single coercion point.  Callers that must not
+    raise on foreign/legacy records (``episode_counts_in_denominator``,
+    ``summary``) catch the ``ValueError`` themselves -- see their docstrings
+    for the differing unknown-code policies.
+    """
     if isinstance(code, FailureCode):
         return code
     if isinstance(code, str):
@@ -115,6 +125,11 @@ def denominator_eligible(code: Union[FailureCode, str]) -> bool:
     does (tau2 convention). For episode-level decisions prefer
     episode_counts_in_denominator(), which also excludes ungraded
     BUDGET_EXCEEDED stop rows (no reward/pass verdict produced).
+
+    Unknown-code policy (deliberately strict, code-level): raises
+    ``ValueError`` via ``_coerce_failure_code``.  Episode-level helpers do
+    not raise instead -- they exclude/bucket unknown codes; see
+    ``episode_counts_in_denominator`` and ``RunManifest.summary``.
     """
     return _coerce_failure_code(code) in (FailureCode.SCORED, FailureCode.BUDGET_EXCEEDED)
 
@@ -126,6 +141,14 @@ def episode_counts_in_denominator(episode: Mapping[str, Any]) -> bool:
     when the episode was graded (a ``passed`` or ``reward`` verdict is
     present); ungraded budget-stop rows are counted separately, not as
     agent failures or passes.
+
+    Unknown-code policy (episode-level, never raises): an *unknown* code
+    returns ``False`` (excluded) -- unlike the strict code-level
+    ``denominator_eligible``, which raises, and unlike ``record_episode``,
+    which raises at record time.  A *missing* code defaults to SCORED
+    (legacy rows predate the taxonomy); ``summary()`` applies the same
+    default and buckets unknown codes as INFRA_ERROR, so both agree on
+    excluding unknown-code episodes from the denominator.
     """
     try:
         code = _coerce_failure_code(episode.get("code", FailureCode.SCORED.value))
@@ -263,7 +286,16 @@ class Budget:
         if data is None:
             return cls()
         allowed = {"max_steps", "max_tokens", "max_wall_s", "max_cost_usd"}
-        return cls(**{k: v for k, v in dict(data).items() if k in allowed})
+        payload = dict(data)
+        unknown = sorted(set(payload) - allowed)
+        if unknown:
+            # Fail closed instead of silently dropping a typo'd cap key
+            # (which would yield an unbounded Budget -- REVIEW m2).
+            raise ValueError(
+                f"unknown Budget field(s): {unknown!r} "
+                f"(allowed: {sorted(allowed)!r})"
+            )
+        return cls(**payload)
 
 
 def _git_commit(repo_root: Optional[Union[str, Path]] = None) -> Optional[str]:
@@ -382,6 +414,23 @@ class RunManifest:
     # Output file for incremental flushing. Excluded from to_dict/to_json:
     # it is a local path, not part of the reproducible run identity.
     output_path: Optional[str] = field(default=None, repr=False, compare=False)
+    # Unknown/foreign top-level keys preserved across a from_dict/to_dict
+    # round-trip (e.g. future schema fields). Known keys in to_dict win
+    # over any colliding extra key. Excluded from equality/repr to keep
+    # dataclass semantics focused on the typed fields.
+    extra: dict = field(default_factory=dict, repr=False, compare=False)
+
+    def _get_flush_lock(self) -> threading.RLock:
+        """Per-manifest lock serializing append+flush (lazily created).
+
+        Stored outside the dataclass fields so old pickles / objects built
+        without __init__ still work, and field ordering/equality is
+        unaffected.
+        """
+        lock = self.__dict__.get("_flush_lock")
+        if lock is None:
+            lock = self.__dict__.setdefault("_flush_lock", threading.RLock())
+        return lock
 
     def __post_init__(self) -> None:
         if self.fingerprint is None:
@@ -400,6 +449,9 @@ class RunManifest:
         self.episodes = list(self.episodes or [])
         if self.output_path is not None:
             self.output_path = str(self.output_path)
+        extra_value = getattr(self, "extra", None)
+        self.extra = dict(extra_value) if isinstance(extra_value, Mapping) else {}
+        self.__dict__.setdefault("_flush_lock", threading.RLock())
 
     @classmethod
     def create(
@@ -440,59 +492,133 @@ class RunManifest:
     ) -> dict:
         """Append one episode and, if an output path is known, flush atomically.
 
+        Both ``latency_s`` and ``wall_s`` are always stored (REVIEW M5 /
+        wall_s dropped): when only one is given, the other mirrors it;
+        when both are given, each is stored as given; when neither is
+        given, both are ``0.0``.
+
+        Unknown ``code`` raises ``ValueError`` here (record time, strict)
+        via ``_coerce_failure_code`` -- contrast the non-raising
+        episode-level/summary policies.
+
         Extra keyword arguments are merged into the record (they may not
-        overwrite the core fields set from the explicit parameters).
+        overwrite the core fields set from the explicit parameters) and
+        are preserved verbatim by ``to_dict``/``from_dict``.
         Returns the stored record dict.
         """
-        if latency_s is None:
-            latency_s = wall_s if wall_s is not None else 0.0
+        coerced_code = _coerce_failure_code(code).value
+        if latency_s is None and wall_s is None:
+            latency_value = wall_value = 0.0
+        elif latency_s is None:
+            latency_value = wall_value = float(wall_s)  # type: ignore[arg-type]
+        elif wall_s is None:
+            latency_value = wall_value = float(latency_s)
+        else:
+            latency_value = float(latency_s)
+            wall_value = float(wall_s)
         record: dict = {
             "task_id": str(task_id),
             "trial": trial,
-            "code": _coerce_failure_code(code).value,
+            "code": coerced_code,
             "passed": passed,
             "cost_usd": float(cost_usd),
             "tokens": int(tokens),
-            "latency_s": float(latency_s),
+            "latency_s": latency_value,
+            "wall_s": wall_value,
             "seed": seed,
         }
         for key, value in extra.items():
             record.setdefault(key, value)
-        self.episodes.append(record)
-        target = output_path if output_path is not None else self.output_path
-        if target is not None:
-            self.output_path = str(target)
-            self.flush(target)
+        # Append+flush are atomic w.r.t. other threads on this manifest:
+        # without the lock a slower earlier snapshot could os.replace over
+        # a later flush and silently drop the newest episodes (B4).
+        with self._get_flush_lock():
+            self.episodes.append(record)
+            target = output_path if output_path is not None else self.output_path
+            if target is not None:
+                self.output_path = str(target)
+                self.flush(target)
         return record
 
     def flush(self, output_path: Optional[Union[str, Path]] = None) -> Path:
         """Atomically write the manifest JSON to ``output_path``.
 
-        Writes to a temp file in the same directory, fsyncs, then
-        ``os.replace``s it over the destination. A crash mid-write leaves
-        the previous destination file intact (at worst a stale temp file,
-        which is cleaned up on failure here).
+        Writes to a uniquely-named temp file in the same directory
+        (``tempfile.NamedTemporaryFile`` -- a pid-only name collides
+        across threads in one process, WinError 32 / lost episodes, B4),
+        fsyncs the file, then ``os.replace``s it over the destination and
+        best-effort fsyncs the parent directory. A crash mid-write leaves
+        the previous destination file intact; the temp file is cleaned up
+        on failure here. Directory fsync is tolerated to fail (Windows
+        may refuse to open a directory), so durability there is
+        best-effort on such platforms.
+
+        Serialized per-manifest by ``_flush_lock`` so concurrent
+        ``record_episode``/``flush`` calls from threads cannot interleave
+        a stale snapshot over a newer one. (Cross-process writers to the
+        same target still last-writer-wins via ``os.replace``; the unique
+        temp names at least prevent collisions between processes.)
         """
+        with self._get_flush_lock():
+            return self._flush_locked(output_path)
+
+    def _flush_locked(self, output_path: Optional[Union[str, Path]] = None) -> Path:
         target = Path(output_path) if output_path is not None else (
             Path(self.output_path) if self.output_path is not None else None
         )
         if target is None:
             raise ValueError("flush() requires an output_path (none set on manifest)")
         target.parent.mkdir(parents=True, exist_ok=True)
-        tmp = target.with_name(f".{target.name}.tmp{os.getpid()}")
+        tmp_path: Optional[Path] = None
         try:
-            with open(tmp, "w", encoding="utf-8") as fh:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                delete=False,
+                dir=target.parent,
+                prefix=f".{target.name}.",
+                suffix=".tmp",
+            ) as fh:
+                tmp_path = Path(fh.name)
                 fh.write(self.to_json())
                 fh.write("\n")
                 fh.flush()
                 os.fsync(fh.fileno())
-            os.replace(tmp, target)
+            # Windows: a scanner/indexer briefly holding the destination
+            # makes os.replace fail with PermissionError (WinError 5/32);
+            # retry briefly instead of losing the flush. Other OSError
+            # subclasses (and the crash test's simulated failure) are not
+            # retried.
+            for attempt in range(10):
+                try:
+                    os.replace(tmp_path, target)
+                    break
+                except PermissionError:
+                    if attempt == 9:
+                        raise
+                    time.sleep(0.02 * (attempt + 1))
         except BaseException:
+            if tmp_path is not None:
+                try:
+                    tmp_path.unlink(missing_ok=True)  # type: ignore[call-arg]
+                except (OSError, TypeError):
+                    pass
+            raise
+        # Best-effort directory fsync so the rename itself is durable.
+        try:
+            dir_fd = os.open(str(target.parent), os.O_RDONLY)
+        except OSError:
+            dir_fd = None
+        if dir_fd is not None:
             try:
-                tmp.unlink()
+                os.fsync(dir_fd)
             except OSError:
                 pass
-            raise
+            finally:
+                try:
+                    os.close(dir_fd)
+                except OSError:
+                    pass
         return target
 
     # -- summary ----------------------------------------------------------
@@ -504,6 +630,18 @@ class RunManifest:
         (episode_counts_in_denominator); INFRA_ERROR and ungraded budget
         stops are excluded and counted separately. Pass rate is over that
         denominator only.
+
+        Unknown-code policy (summary time, never raises): an unknown code
+        is bucketed under INFRA_ERROR in ``by_code`` and excluded from
+        the denominator -- consistent with
+        ``episode_counts_in_denominator`` returning ``False`` for unknown
+        codes. (Contrast ``denominator_eligible``/``record_episode``,
+        which raise.) A missing code defaults to SCORED in both places.
+
+        Alias keys are kept for compatibility and always agree:
+        ``scored`` == ``scored_denominator``, ``infra_errors`` ==
+        ``infra_error_count``, ``budget_exceeded`` ==
+        ``budget_exceeded_count``.
         """
         by_code = {c.value: 0 for c in FailureCode}
         total_cost = 0.0
@@ -519,7 +657,11 @@ class RunManifest:
             by_code[code.value] += 1
             total_cost += float(ep.get("cost_usd") or 0.0)
             total_tokens += int(ep.get("tokens") or 0)
-            total_latency += float(ep.get("latency_s") or 0.0)
+            # wall_s-only legacy/runner rows still contribute latency.
+            latency_value = ep.get("latency_s")
+            if latency_value is None:
+                latency_value = ep.get("wall_s")
+            total_latency += float(latency_value or 0.0)
             if episode_counts_in_denominator(ep):
                 denom += 1
                 if ep.get("passed") is True:
@@ -548,7 +690,11 @@ class RunManifest:
 
     def to_dict(self) -> dict:
         budgets = self.budgets.to_dict() if isinstance(self.budgets, Budget) else dict(self.budgets or {})
-        return {
+        # Preserved unknown keys (``extra``) round-trip through from_dict;
+        # known keys below always win on collision.
+        extra_value = getattr(self, "extra", None)
+        result: dict = dict(extra_value) if isinstance(extra_value, Mapping) else {}
+        result.update({
             "harness_name": self.harness_name,
             "harness_version": self.harness_version,
             "model": self.model,
@@ -564,7 +710,8 @@ class RunManifest:
             "started_at": self.started_at,
             "episodes": list(self.episodes),
             "summary": self.summary(),
-        }
+        })
+        return result
 
     def to_json(self) -> str:
         """Stable, sorted-key JSON rendering of the manifest."""
@@ -572,26 +719,64 @@ class RunManifest:
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any], *, output_path: Optional[Union[str, Path]] = None) -> "RunManifest":
+        """Rebuild a manifest from ``to_dict()`` output (or a compatible dict).
+
+        Round-trip preservation (audited field by field):
+        * ``budgets``: ``Budget`` object or mapping -> ``Budget`` (unknown
+          budget keys raise in ``Budget.from_dict`` -- never silently
+          dropped); ``None``/absent -> unbounded ``Budget``.
+        * ``seeds``: passed through key-presence (not truthiness) to the
+          constructor's coercion, so scalar/list/dict seeds types keep
+          their coerced forms (``{"global": ...}``/``{"values": [...]}``).
+        * ``sampling``: passed through as-is when the key is present --
+          falsy non-mapping values (``[]``, ``0``, ``""``, ``None``) are
+          no longer collapsed to ``{}``. Absent -> ``{}``.
+        * ``grader_versions``: passed through when present; constructor
+          normalizes ``None``/falsy to ``{}`` exactly as on construction.
+        * ``fingerprint``: a present (non-``None``) value is preserved
+          verbatim, including any ``git_commit`` inside it, alongside the
+          top-level ``git_commit``. Absent/``None`` -> ``{}`` (an explicit
+          empty fingerprint; loading never captures a fresh environment).
+        * ``episodes``: copied per-record, so extra episode keys
+          (``wall_s``, ``reward``, custom fields) survive verbatim.
+        * Unknown top-level keys are preserved in ``extra`` and re-emitted
+          by ``to_dict``. ``summary`` is derived/recomputed from episodes;
+          ``output_path`` is a local path, not identity, and is dropped.
+        """
         payload = dict(data)
-        payload.pop("summary", None)  # derived from episodes; recomputed
-        payload.pop("output_path", None)
+        known_keys = {
+            "harness_name", "harness_version", "model", "provider", "endpoint",
+            "sampling", "seeds", "grader_versions", "budgets", "task_set_hash",
+            "git_commit", "fingerprint", "started_at", "episodes",
+            "summary", "output_path", "extra",
+        }
+        extra = {k: v for k, v in payload.items() if k not in known_keys}
+        # Tolerate an explicit ``extra`` mapping in the payload too.
+        payload_extra = payload.get("extra")
+        if isinstance(payload_extra, Mapping):
+            extra = {**dict(payload_extra), **extra}
         budgets = payload.get("budgets")
+        episodes_value = payload.get("episodes") or []
         return cls(
             harness_name=payload.get("harness_name", "unknown"),
             harness_version=payload.get("harness_version", "unknown"),
             model=payload.get("model"),
             provider=payload.get("provider"),
             endpoint=payload.get("endpoint"),
-            sampling=payload.get("sampling") or {},
-            seeds=payload.get("seeds") if payload.get("seeds") is not None else {},
-            grader_versions=payload.get("grader_versions") or {},
+            sampling=payload["sampling"] if "sampling" in payload else {},
+            seeds=payload["seeds"] if "seeds" in payload else {},
+            grader_versions=payload["grader_versions"] if "grader_versions" in payload else {},
             budgets=Budget.from_dict(budgets) if isinstance(budgets, Mapping) else budgets,
             task_set_hash=payload.get("task_set_hash"),
             git_commit=payload.get("git_commit"),
             fingerprint=payload.get("fingerprint") if payload.get("fingerprint") is not None else {},
             started_at=payload.get("started_at"),
-            episodes=list(payload.get("episodes") or []),
+            episodes=[
+                dict(ep) if isinstance(ep, Mapping) else ep
+                for ep in episodes_value
+            ],
             output_path=str(output_path) if output_path is not None else None,
+            extra=extra,
         )
 
     @classmethod

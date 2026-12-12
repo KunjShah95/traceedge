@@ -9,8 +9,9 @@ benchmark/guard_bound.py previously blocked on any single typed hit.
 Synthetic traces only.  Equivalence is checked two ways per case:
 direct guard objects fed identical observations, and full-record replay
 (``replay_record`` vs the stock guard via ``guard_replay.replay``).
-v1/v3 semantics are asserted untouched where they differ (v3 still blocks
-on a single supporting hit).
+v3 supporting-hit semantics now match the shipped guard too (see
+tests/test_guard_v3_parity.py): a single supporting hit does not block
+under v3 on a low-risk tool either.
 """
 
 import sys
@@ -86,10 +87,10 @@ def test_money_only_single_hit_matches_real_guard():
     fast = _assert_equivalent(
         "Invoice total $98.70 due soon", "update_record",
         {"amount": "98.70"}, expected_blocked=False)
-    # v1 untouched (no identifier shapes) and v3 untouched (single
-    # supporting hit still blocks under pooled auxiliary trust).
+    # v1 untouched (no identifier shapes); v3 now ports the shipped
+    # corroboration gate, so a single supporting hit does not block.
     assert fast["v1"]["blocked_any"] is False
-    assert fast["v3"]["blocked_any"] is True
+    assert fast["v3"]["blocked_any"] is False
 
 
 def test_date_only_single_hit_matches_real_guard():

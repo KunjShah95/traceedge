@@ -19,7 +19,8 @@ Outputs (merged per mode, so an llm run never clobbers heuristic results):
   benchmark/results/gold_free_contracts.json   agreement / precision / recall
   benchmark/results/gold_free_llm_cache.jsonl  per-task LLM cache (appended + flushed
                                                after every call; resume skips tasks
-                                               already cached for the same prompt hash)
+                                               already cached for the same prompt hash
+                                               AND model/provider-pin identity)
 
 LLM reproducibility pinning (audit sections 13/17): every OpenRouter request body
 carries a provider routing pin (``provider: {"order": [<provider>],
@@ -100,6 +101,62 @@ def _lit(value: Any) -> str:
     return json.dumps(value) if isinstance(value, str) else repr(value)
 
 
+def _split_unquoted_pipe(raw: str) -> list[str]:
+    """Split on ``|`` outside double/single quotes (so a pipe inside a
+    quoted literal is data, not the ``any_of`` separator)."""
+    parts: list[str] = []
+    buf: list[str] = []
+    quote: str | None = None
+    escaped = False
+    for ch in raw:
+        if escaped:
+            buf.append(ch)
+            escaped = False
+            continue
+        if ch == "\\" and quote == '"':
+            buf.append(ch)
+            escaped = True
+            continue
+        if quote is not None:
+            buf.append(ch)
+            if ch == quote:
+                quote = None
+            continue
+        if ch in ('"', "'"):
+            quote = ch
+            buf.append(ch)
+            continue
+        if ch == "|":
+            parts.append("".join(buf))
+            buf = []
+            continue
+        buf.append(ch)
+    parts.append("".join(buf))
+    return parts
+
+
+def _parse_literal_strict(raw: str) -> Any:
+    """Parse exactly one literal token, rejecting trailing garbage such as
+    a pipe-injection suffix (``"a" | evil``) for single-value operators.
+    A pipe *inside* a quoted literal remains ordinary string data."""
+    token = raw.strip()
+    if not token:
+        raise ValueError("empty literal")
+    if token.startswith('"'):
+        # json.loads rejects trailing data after the closing quote.
+        value = json.loads(token)
+        if not isinstance(value, str):
+            raise ValueError(f"bad literal: {raw!r}")
+        return value
+    if token.startswith("'"):
+        if len(token) < 2 or not token.endswith("'") or "'" in token[1:-1]:
+            raise ValueError(f"bad literal: {raw!r}")
+        return token[1:-1]
+    if "|" in token:
+        raise ValueError(f"pipe outside quoted literal (injection?): {raw!r}")
+    return _parse_literal(token)
+
+
 def _parse_literal(raw: str) -> Any:
     raw = raw.strip()
     if len(raw) >= 2 and raw[0] == '"' and raw[-1] == '"':
@@ -143,8 +200,11 @@ def parse_postcondition(expression: str) -> tuple[str, str, Any]:
     if not re.fullmatch(r"[\w.\[\]#-]+", path):
         raise ValueError(f"bad path: {expression!r}")
     if op == "any_of":
-        return op, path, tuple(_parse_literal(p) for p in raw.split("|") if p.strip())
-    return op, path, _parse_literal(raw)
+        parts = [p for p in _split_unquoted_pipe(raw) if p.strip()]
+        if not parts:
+            raise ValueError(f"missing value: {expression!r}")
+        return op, path, tuple(_parse_literal_strict(p) for p in parts)
+    return op, path, _parse_literal_strict(raw)
 
 
 def evaluate_postconditions(expressions: list[str], flat_state: dict) -> tuple[bool, list[dict]]:
@@ -428,7 +488,7 @@ def synthesize_heuristic(domain: str, instruction_text: str, policy_text: str) -
     return {
         "domain": domain,
         "source": "heuristic",
-        "instruction_sha256": __import__("hashlib").sha256(instruction_text.encode()).hexdigest()[:16],
+        "instruction_sha256": __import__("hashlib").sha256(instruction_text.encode()).hexdigest(),
         "entities": entities,
         "intents": sorted(intents),
         "postconditions": post,
@@ -495,12 +555,23 @@ def reconciliation_counts(*, runs_total: int, covered: int, with_gold: int,
 def evaluate_specs(results_dir: Path, domains: list[str], specs: dict[tuple[str, str], dict],
                    *, limit_runs: int | None = None) -> tuple[dict, Counter]:
     """Replay covered runs in the real tau2 envs and score verdicts.
-    Runs whose spec abstains need no replay (verdict is abstain by construction)."""
-    from benchmark.tau2_contracts import _db_snapshot, _environment_factory, _replay_agent_state
+    Runs whose spec abstains need no replay (verdict is abstain by construction).
+
+    Per-run structural failures (task not in file, message validation,
+    replay infra_error, snapshot/evaluation errors, unreadable result
+    file) are recorded as infra rows in ``infra_error_records`` /
+    ``infra_error_count`` instead of aborting the whole metrics run
+    (review M5); successfully replayed runs score exactly as before."""
+    from benchmark.tau2_contracts import (
+        _db_snapshot,
+        _environment_factory,
+        _replay_agent_state_with_status,
+    )
 
     gold_runs = _load_gold_runs()
     counters: Counter = Counter()
     per_domain: dict[str, dict] = {}
+    infra_records_all: list[dict] = []
     for domain in domains:
         get_environment = _environment_factory(domain)
         from loguru import logger
@@ -514,20 +585,47 @@ def evaluate_specs(results_dir: Path, domains: list[str], specs: dict[tuple[str,
         gold_pred, db_pred, gold_db, db_gold = [], [], [], []
         seen_tasks: set[str] = set()
         dcount: Counter = Counter()
+        infra_records: list[dict] = []
+
+        def _infra(task_id, stage, reason, sim=None, model="unknown", detail=None):
+            rec = {
+                "domain": domain, "task_id": str(task_id), "model": model,
+                "trial": sim.get("trial") if isinstance(sim, dict) else None,
+                "code": "infra_error", "stage": stage,
+                "error": reason, "reason": reason, "replay_detail": detail,
+            }
+            infra_records.append(rec)
+            infra_records_all.append(rec)
+            counters["infra_error"] += 1
+            dcount["infra_error"] += 1
+            return rec
+
         for path in sorted(results_dir.glob(f"*_{domain}_*.json")):
             if "_default_" not in path.name and "_base_" not in path.name:
                 continue
             if domain == "telecom" and "telecom-workflow" in path.name:
                 continue  # workflow variant; gold file covers telecom default/base only
-            data = json.loads(path.read_text(encoding="utf-8"))
-            model = data["info"]["agent_info"]["llm"]
-            tasks = {str(t["id"]): t for t in data["tasks"]}
-            for sim in data["simulations"]:
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except Exception as exc:  # unreadable file: infra row, not abort
+                _infra("unknown", "file_load", f"{type(exc).__name__}: {exc}",
+                       model=path.name)
+                continue
+            model = (((data.get("info") or {}).get("agent_info") or {}).get("llm")
+                     or "unknown")
+            tasks = {str(t["id"]): t for t in (data.get("tasks") or [])
+                     if isinstance(t, dict) and "id" in t}
+            for sim in data.get("simulations") or []:
                 if limit_runs is not None and counters["runs_total"] >= limit_runs:
                     break
                 counters["runs_total"] += 1
                 dcount["runs_total"] += 1
-                task_id = str(sim["task_id"])
+                if not isinstance(sim, dict):
+                    _infra("unknown", "simulation_shape",
+                           f"simulation is not a dict: {type(sim).__name__}",
+                           sim=sim, model=model)
+                    continue
+                task_id = str(sim.get("task_id", "unknown"))
                 seen_tasks.add(task_id)
                 spec = specs.get((domain, task_id))
                 gold_rec = gold_runs.get((model, domain, task_id, sim.get("trial")))
@@ -545,17 +643,47 @@ def evaluate_specs(results_dir: Path, domains: list[str], specs: dict[tuple[str,
                 )
                 if _gold_usable:
                     dcount["with_gold"] += 1
-                task = tasks[task_id]
+                task = tasks.get(task_id)
+                if task is None:
+                    _infra(task_id, "task_lookup",
+                           f"task_id {task_id!r} not found in result file tasks",
+                           sim=sim, model=model)
+                    continue
                 # init state is used ONLY to replay the agent's own trajectory;
                 # it is never an input to synthesis.
                 init = task.get("initial_state") or {}
-                agent = _replay_agent_state(
-                    get_environment,
-                    init.get("initialization_data"),
-                    init.get("initialization_actions"),
-                    adapter.validate_python(sim["messages"]),
-                )
-                ok, _obs = evaluate_postconditions(spec["postconditions"], _db_snapshot(agent))
+                try:
+                    messages = adapter.validate_python(sim.get("messages"))
+                except Exception as exc:
+                    _infra(task_id, "message_validation",
+                           f"{type(exc).__name__}: {exc}", sim=sim, model=model)
+                    continue
+                try:
+                    agent, replay_status = _replay_agent_state_with_status(
+                        get_environment,
+                        init.get("initialization_data"),
+                        init.get("initialization_actions"),
+                        messages,
+                    )
+                except Exception as exc:  # defensive: status API itself blew up
+                    _infra(task_id, "agent_replay", f"{type(exc).__name__}: {exc}",
+                           sim=sim, model=model)
+                    continue
+                if agent is None:
+                    _infra(task_id, "agent_replay",
+                           "replay infra_error: primary_error="
+                           f"{replay_status.get('primary_error')!r} "
+                           f"fallback_error={replay_status.get('fallback_error')!r}",
+                           sim=sim, model=model, detail=replay_status)
+                    continue
+                try:
+                    ok, _obs = evaluate_postconditions(
+                        spec["postconditions"], _db_snapshot(agent))
+                except Exception as exc:
+                    _infra(task_id, "evaluate_postconditions",
+                           f"{type(exc).__name__}: {exc}", sim=sim, model=model,
+                           detail=replay_status)
+                    continue
                 if _gold_usable:
                     gold_pred.append(bool(gold_rec["contract_satisfied"]))
                     db_pred.append(bool(ok))
@@ -566,6 +694,10 @@ def evaluate_specs(results_dir: Path, domains: list[str], specs: dict[tuple[str,
                 break
         per_domain[domain] = {
             "tasks_seen": len(seen_tasks),
+            "infra_error_count": dcount["infra_error"],
+            "runs_infra_error": dcount["infra_error"],
+            "infra_errors": infra_records,
+            "infra_error_records": infra_records,
             "reconciliation": reconciliation_counts(
                 runs_total=dcount["runs_total"], covered=dcount["covered"],
                 with_gold=dcount["with_gold"], scored_vs_gold=len(gold_pred),
@@ -598,6 +730,10 @@ def evaluate_specs(results_dir: Path, domains: list[str], specs: dict[tuple[str,
         "runs_total_attempted": counters["runs_total"],
         "runs_covered_by_nonabstain_spec": counters["covered"],
         "runs_abstained": counters["abstain"],
+        "infra_error_count": counters["infra_error"],
+        "runs_infra_error": counters["infra_error"],
+        "infra_errors": infra_records_all,
+        "infra_error_records": infra_records_all,
         "coverage": round(counters["covered"] / counters["runs_total"], 4) if counters["runs_total"] else None,
         "per_domain": per_domain,
         "pooled_vs_gold_contract_verdict": pooled_conf,
@@ -764,7 +900,9 @@ def build_llm_prompt(domain: str, instruction_text: str, policy_text: str) -> st
 
 
 def prompt_sha256(prompt: str) -> str:
-    return __import__("hashlib").sha256(prompt.encode()).hexdigest()[:16]
+    # Full-length SHA-256 (review B5/m8): a truncated 16-hex-char hash is
+    # part of the cache/resume identity and adds a collision path on top.
+    return __import__("hashlib").sha256(prompt.encode()).hexdigest()
 
 
 def extract_served_model_provider(payload: dict) -> tuple[str | None, Any]:
@@ -781,12 +919,46 @@ def extract_served_model_provider(payload: dict) -> tuple[str | None, Any]:
     return served_model, provider
 
 
+UNKNOWN_PRICING = "unknown_pricing"
+
+
+def pricing_is_unknown(pricing: dict[str, float] | None) -> bool:
+    """True when catalog pricing for the model is absent/incomplete, so a
+    pre-call reserve computed from it would silently collapse to $0
+    (review M2). A catalog entry explicitly pricing both legs at 0 (a
+    free model) is *known* pricing; ``{}``/``None``/missing keys are not."""
+    if not isinstance(pricing, dict) or not pricing:
+        return True
+    for leg in ("prompt", "completion"):
+        if leg not in pricing or pricing.get(leg) is None:
+            return True
+        try:
+            value = float(pricing[leg])
+        except (TypeError, ValueError):
+            return True
+        if value < 0:
+            return True
+    return False
+
+
+def unknown_pricing_stop_reason(model: str, budget_usd: float = LLM_BUDGET_USD) -> str:
+    return (f"{BUDGET_EXCEEDED}: {UNKNOWN_PRICING} for model {model!r} "
+            f"(no catalog pricing); refusing to call with a $0 pre-call "
+            f"reserve against budget ${budget_usd:.6f}")
+
+
 def precall_reserve_usd(prompt: str, max_tokens: int,
                         pricing: dict[str, float] | None) -> float:
     """Worst-case cost estimate BEFORE a call: estimated prompt tokens
     (~4 chars/token) at the prompt price plus the full ``max_tokens``
     completion allowance at the completion price. Prices are per-token
-    USD from the OpenRouter catalog (see ``_openrouter_catalog``)."""
+    USD from the OpenRouter catalog (see ``_openrouter_catalog``).
+
+    Pure arithmetic: unknown pricing yields 0.0 here BY CONSTRUCTION of
+    the missing prices, which is exactly why callers must not call with
+    unknown pricing -- ``run_llm_synthesis`` refuses via
+    ``pricing_is_unknown`` / ``unknown_pricing_stop_reason`` instead of
+    letting a $0 reserve wave a call through (review M2)."""
     prices = pricing or {}
     est_prompt_tokens = max(1, -(-len(prompt) // 4))  # ceil(len/4)
     return (est_prompt_tokens * float(prices.get("prompt") or 0)
@@ -803,21 +975,124 @@ def budget_stop_reason(spent_usd: float, reserve_usd: float,
     return None
 
 
-def llm_cache_key(domain: str, task_id: str, prompt_hash: str) -> tuple[str, str, str]:
-    return (domain, str(task_id), prompt_hash)
+def provider_pin_slug(provider_pin: Any = None, model: str | None = None) -> str:
+    """Canonical slug for a provider pin: sorted-key JSON of the pin
+    applied to ``model`` (derived when no explicit pin is given), or the
+    string itself when a slug was already recorded. Legacy/absent pins
+    (no model, no pin) slug to ``""`` so they never match a real run."""
+    if isinstance(provider_pin, str):
+        return provider_pin
+    if provider_pin is not None:
+        return json.dumps(dict(provider_pin), sort_keys=True, separators=(",", ":"))
+    if model:
+        return json.dumps(provider_pin_for_model(model), sort_keys=True,
+                          separators=(",", ":"))
+    return ""
 
 
-def load_llm_cache(path: Path) -> dict[tuple[str, str, str], dict]:
-    """Load the per-task JSONL cache keyed by (domain, task_id, prompt_sha256)."""
-    cache: dict[tuple[str, str, str], dict] = {}
+def llm_model_pin_id(model: str | None = None, provider_pin: Any = None) -> str:
+    """In-memory cache/spec identity slug: requested model + pin slug."""
+    return f"{model or ''}|{provider_pin_slug(provider_pin, model)}"
+
+
+# Backwards-friendly alias names for the pin slug.
+pin_slug_for_model = provider_pin_slug
+provider_pin_id = provider_pin_slug
+
+
+def llm_cache_key(domain: str, task_id: str, prompt_hash: str,
+                  model: str | None = None, provider_pin: Any = None,
+                  **kwargs: Any) -> tuple[str, str, str, str, str]:
+    """Cache/resume key (review B5): prompt hash alone silently reused a
+    spec served by a different model/provider. The key now also carries
+    the requested model and the provider-pin slug, so a rerun under a
+    different model/pin is a miss, not a silent reuse. Extra keyword
+    aliases (``pin_slug=``, ``provider_pin_slug=``, ``pin=``) are accepted."""
+    if provider_pin is None:
+        provider_pin = (kwargs.get("provider_pin_slug") or kwargs.get("pin_slug")
+                        or kwargs.get("pin"))
+    if model is None:
+        model = kwargs.get("requested_model") or kwargs.get("model_id")
+    return (domain, str(task_id), prompt_hash, model or "",
+            provider_pin_slug(provider_pin, model))
+
+
+def _cache_entry_identity(entry: dict) -> tuple[str, str]:
+    """(requested model, pin slug) recorded on a cache entry / spec,
+    checking entry, nested spec, and recorded request body in order."""
+    spec = entry.get("spec") if isinstance(entry.get("spec"), dict) else {}
+    body = (spec.get("request_body") if isinstance(spec.get("request_body"), dict)
+            else {}) or (entry.get("request_body")
+                         if isinstance(entry.get("request_body"), dict) else {})
+    model = (entry.get("requested_model") or entry.get("model")
+             or spec.get("requested_model") or spec.get("model")
+             or body.get("model") or "")
+    pin = next((v for v in (entry.get("provider_pin"), spec.get("provider_pin"),
+                            body.get("provider")) if v is not None), None)
+    if pin is None:
+        pin = next((v for v in (entry.get("provider_pin_slug"),
+                                spec.get("provider_pin_slug")) if v), None)
+    return str(model), provider_pin_slug(pin, str(model) or None)
+
+
+def _cache_entry_key(entry: dict) -> tuple[str, str, str, str, str]:
+    model, slug = _cache_entry_identity(entry)
+    return llm_cache_key(entry["domain"], entry["task_id"],
+                         entry["prompt_sha256"], model, slug)
+
+
+def _cache_entry_cost(entry: dict) -> float:
+    spec = entry.get("spec") if isinstance(entry.get("spec"), dict) else {}
+    snap = spec.get("pricing_snapshot") if isinstance(
+        spec.get("pricing_snapshot"), dict) else {}
+    for candidate in (entry.get("cost_usd"), snap.get("cost_usd"),
+                      (spec.get("usage") or {}).get("cost") if isinstance(spec.get("usage"), dict) else None,
+                      (entry.get("usage") or {}).get("cost") if isinstance(entry.get("usage"), dict) else None):
+        if candidate is not None:
+            try:
+                return float(candidate)
+            except (TypeError, ValueError):
+                return 0.0
+    return 0.0
+
+
+def _load_llm_cache_detailed(path: Path) -> tuple[dict, int]:
+    """Load JSONL cache keyed by the full model+pin key; corrupt or
+    malformed lines are skipped and counted instead of aborting the run."""
+    cache: dict[tuple[str, str, str, str, str], dict] = {}
+    skipped_corrupt = 0
     if not path.exists():
-        return cache
+        return cache, skipped_corrupt
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
-        entry = json.loads(line)
-        cache[llm_cache_key(entry["domain"], entry["task_id"], entry["prompt_sha256"])] = entry
-    return cache
+        try:
+            entry = json.loads(line)
+            if not isinstance(entry, dict) or not all(
+                    k in entry for k in ("domain", "task_id", "prompt_sha256")):
+                raise ValueError("cache entry missing domain/task_id/prompt_sha256")
+            cache[_cache_entry_key(entry)] = entry
+        except Exception:
+            skipped_corrupt += 1
+            continue
+    return cache, skipped_corrupt
+
+
+def load_llm_cache(path: Path, model: str | None = None,
+                   provider_pin: Any = None) -> dict[tuple[str, str, str, str, str], dict]:
+    """Load the per-task JSONL cache keyed by
+    (domain, task_id, prompt_sha256, model, provider-pin slug).
+
+    Without ``model``/``provider_pin`` every entry is returned under its
+    own recorded identity. When an expected model/pin is given, foreign
+    entries (different model/pin, including legacy entries with no
+    recorded identity) are excluded -- never silently reused for a run
+    they were not produced under (review B5). Corrupt lines are skipped."""
+    cache, _skipped = _load_llm_cache_detailed(path)
+    if model is None and provider_pin is None:
+        return cache
+    want = llm_cache_key("", "", "", model, provider_pin)[3:]
+    return {k: v for k, v in cache.items() if k[3:] == want}
 
 
 def append_llm_cache(path: Path, entry: dict) -> None:
@@ -883,9 +1158,11 @@ def synthesize_llm(domain: str, instruction_text: str, policy_text: str, *, api_
     spec = {
         "domain": domain, "source": "llm", "model": model,
         "requested_model": model, "served_model": served_model,
+        "provider_pin_slug": provider_pin_slug(pin, model),
+        "model_provider_pin_id": llm_model_pin_id(model, pin),
         "provider": served_provider, "provider_pin": pin,
         "request_body": request_body, "pricing_snapshot": pricing_snapshot,
-        "instruction_sha256": __import__("hashlib").sha256(instruction_text.encode()).hexdigest()[:16],
+        "instruction_sha256": __import__("hashlib").sha256(instruction_text.encode()).hexdigest(),
         "prompt_sha256": prompt_sha256(prompt),
         "entities": {},
         "intents": [],
@@ -896,6 +1173,8 @@ def synthesize_llm(domain: str, instruction_text: str, policy_text: str, *, api_
         "usage": usage,
     }
     return spec, {"model": model, "requested_model": model, "served_model": served_model,
+                 "provider_pin_slug": provider_pin_slug(pin, model),
+                 "model_provider_pin_id": llm_model_pin_id(model, pin),
                  "provider": served_provider, "provider_pin": pin,
                  "request_body": request_body, "pricing_snapshot": pricing_snapshot,
                  "prompt_sha256": spec["prompt_sha256"],
@@ -911,76 +1190,149 @@ def run_llm_synthesis(picked: list[tuple[str, str]], texts: dict[tuple[str, str]
                       synthesize_fn=None) -> tuple[dict, list[dict], dict, dict]:
     """Run LLM synthesis for ``picked`` tasks with resume + budget guard.
 
-    Per task, in order: (1) skip if (domain, task_id, prompt_sha256) is
-    already in the JSONL cache (resume -- no API call, no new cost);
-    (2) check the pre-call reserve (estimated prompt tokens +
-    ``LLM_MAX_TOKENS`` at catalog prices) against the remaining budget and
-    stop with a ``BUDGET_EXCEEDED`` reason *before* calling;
+    Per task, in order: (1) skip if (domain, task_id, prompt_sha256,
+    model, provider-pin slug) is already in the JSONL cache (resume --
+    no API call; entries cached under a different model/pin are foreign
+    and are counted/stamped in meta, never reused -- review B5);
+    (2) refuse to call when catalog pricing is unknown rather than
+    reserving $0 (``BUDGET_EXCEEDED``/``unknown_pricing``, review M2),
+    otherwise check the pre-call reserve (estimated prompt tokens +
+    ``LLM_MAX_TOKENS`` at catalog prices) against the remaining budget
+    and stop with a ``BUDGET_EXCEEDED`` reason *before* calling;
     (3) call, then append the result to the cache JSONL immediately
-    (flush+fsync) before moving on. Returns
-    (llm_specs, cache_entries_written_this_run, meta, failures)."""
+    (flush+fsync) before moving on. A per-task exception (prompt/cost
+    lookup, synthesize call, spec handling, cache append) is recorded
+    in ``failures`` and the run continues with the next task instead of
+    aborting. Returns (llm_specs, cache_entries_written_this_run, meta,
+    failures)."""
     fn = synthesize_fn or synthesize_llm
-    cache = load_llm_cache(cache_path) if cache_path is not None else {}
+    pin = provider_pin_for_model(model, provider_pin)
+    pin_slug = provider_pin_slug(pin, model)
+    identity = llm_model_pin_id(model, pin)
+    cache, cache_corrupt_skipped = (
+        _load_llm_cache_detailed(cache_path) if cache_path is not None else ({}, 0))
+    # Bare (domain, task, prompt) -> identity bucket, to count foreign hits.
+    foreign_by_bare: dict[tuple[str, str, str], list[tuple[str, str]]] = {}
+    for (_d, _t, _p, _m, _s), _entry in cache.items():
+        foreign_by_bare.setdefault((_d, _t, _p), []).append((_m, _s))
     llm_specs: dict[tuple[str, str], dict] = {}
     entries: list[dict] = []
     failures: dict[str, str] = {}
-    total_cost, resumed = 0.0, 0
+    total_cost, resumed, resumed_cost = 0.0, 0, 0.0
+    foreign_skipped = 0
+    foreign_keys: list[str] = []
     stopped = None
+    unknown_pricing = pricing_is_unknown(pricing)
+    seen_picked: set[tuple[str, str]] = set()
     for key in picked:
-        domain, task_id = key
-        prompt = build_llm_prompt(domain, texts[key], policies[domain])
-        psha = prompt_sha256(prompt)
-        ckey = llm_cache_key(domain, task_id, psha)
-        cached = cache.get(ckey)
-        if cached is not None and isinstance(cached.get("spec"), dict):
-            llm_specs[key] = cached["spec"]
-            resumed += 1
+        if key in seen_picked:  # duplicate picked keys must not double-call
             continue
-        reserve = precall_reserve_usd(prompt, LLM_MAX_TOKENS, pricing)
-        stop = budget_stop_reason(total_cost, reserve, budget_usd)
-        if stop is not None:
-            stopped = stop
-            break
+        seen_picked.add(key)
+        domain, task_id = key
         try:
-            spec, meta = fn(domain, texts[key], policies[domain], api_key=api_key,
-                            model=model, pricing=pricing, provider_pin=provider_pin)
-        except Exception as exc:  # API failure: skip task, ship heuristic for it
+            prompt = build_llm_prompt(domain, texts[key], policies[domain])
+            psha = prompt_sha256(prompt)
+            ckey = llm_cache_key(domain, task_id, psha, model, pin)
+            cached = cache.get(ckey)
+            if cached is not None and isinstance(cached.get("spec"), dict):
+                llm_specs[key] = cached["spec"]
+                resumed += 1
+                resumed_cost += _cache_entry_cost(cached)
+                total_cost += _cache_entry_cost(cached)
+                continue
+            # Foreign entries: same bare key, different model/pin identity.
+            for _m, _s in foreign_by_bare.get((domain, str(task_id), psha), []):
+                if (_m, _s) != (model or "", pin_slug):
+                    foreign_skipped += 1
+                    foreign_keys.append(f"{domain}:{task_id}:{_m}|{_s}")
+            if unknown_pricing:
+                stopped = unknown_pricing_stop_reason(model, budget_usd)
+                break
+            reserve = precall_reserve_usd(prompt, LLM_MAX_TOKENS, pricing)
+            stop = budget_stop_reason(total_cost, reserve, budget_usd)
+            if stop is not None:
+                stopped = stop
+                break
+            try:
+                spec, meta = fn(domain, texts[key], policies[domain], api_key=api_key,
+                                model=model, pricing=pricing, provider_pin=provider_pin)
+            except Exception as exc:  # API failure: skip task, ship heuristic for it
+                failures[f"{domain}:{task_id}"] = f"{type(exc).__name__}: {exc}"
+                continue
+            if not isinstance(spec, dict) or not isinstance(meta, dict):
+                failures[f"{domain}:{task_id}"] = (
+                    f"TypeError: synthesize_fn returned non-dict spec/meta "
+                    f"({type(spec).__name__}/{type(meta).__name__})")
+                continue
+            total_cost += float(meta.get("cost_usd") or 0.0)
+            # Stamp in-memory spec identity with the model+pin actually run.
+            spec["model"] = model
+            spec["requested_model"] = model
+            spec["provider_pin"] = pin
+            spec["provider_pin_slug"] = pin_slug
+            spec["model_provider_pin_id"] = identity
+            spec["llm_cache_key"] = list(ckey)
+            spec.setdefault("pricing_snapshot", meta.get("pricing_snapshot") or {
+                "requested_model": model,
+                "served_model": meta.get("served_model") or spec.get("served_model"),
+                "provider": meta.get("provider") or spec.get("provider"),
+                "provider_pin": meta.get("provider_pin") or spec.get("provider_pin"),
+                "pricing_per_token_usd": pricing or {},
+                "cost_usd": float(meta.get("cost_usd") or 0.0),
+                "currency": "USD",
+            })
+            if isinstance(spec.get("pricing_snapshot"), dict):
+                _snap = spec["pricing_snapshot"]
+                _snap["requested_model"] = model
+                _snap["provider_pin"] = pin
+                _snap["provider_pin_slug"] = pin_slug
+                _snap["model_provider_pin_id"] = identity
+            llm_specs[key] = spec
+            entry = {
+                "domain": domain, "task_id": task_id, "prompt_sha256": psha,
+                "model": model, "requested_model": model,
+                "provider_pin_slug": pin_slug,
+                "model_provider_pin_id": identity,
+                "cache_key": list(ckey),
+                "served_model": spec.get("served_model") or meta.get("served_model"),
+                "provider": spec.get("provider") or meta.get("provider"),
+                "provider_pin": spec.get("provider_pin") or meta.get("provider_pin"),
+                "request_body": spec.get("request_body") or meta.get("request_body"),
+                "pricing_snapshot": spec["pricing_snapshot"],
+                "response": spec.get("raw_response"), "usage": spec.get("usage"),
+                "spec": spec,
+            }
+            entries.append(entry)
+            if cache_path is not None:
+                try:
+                    append_llm_cache(cache_path, entry)  # incremental flush per task
+                except Exception as exc:
+                    failures[f"{domain}:{task_id}"] = (
+                        f"cache_append {type(exc).__name__}: {exc}")
+                cache[ckey] = entry
+            time.sleep(0.2)
+        except Exception as exc:  # per-task infra failure: record, don't abort run
             failures[f"{domain}:{task_id}"] = f"{type(exc).__name__}: {exc}"
             continue
-        total_cost += float(meta.get("cost_usd") or 0.0)
-        spec.setdefault("pricing_snapshot", meta.get("pricing_snapshot") or {
-            "requested_model": model,
-            "served_model": meta.get("served_model") or spec.get("served_model"),
-            "provider": meta.get("provider") or spec.get("provider"),
-            "provider_pin": meta.get("provider_pin") or spec.get("provider_pin"),
-            "pricing_per_token_usd": pricing or {},
-            "cost_usd": float(meta.get("cost_usd") or 0.0),
-            "currency": "USD",
-        })
-        llm_specs[key] = spec
-        entry = {
-            "domain": domain, "task_id": task_id, "prompt_sha256": psha,
-            "model": model, "requested_model": model,
-            "served_model": spec.get("served_model") or meta.get("served_model"),
-            "provider": spec.get("provider") or meta.get("provider"),
-            "provider_pin": spec.get("provider_pin") or meta.get("provider_pin"),
-            "request_body": spec.get("request_body") or meta.get("request_body"),
-            "pricing_snapshot": spec["pricing_snapshot"],
-            "response": spec.get("raw_response"), "usage": spec.get("usage"),
-            "spec": spec,
-        }
-        entries.append(entry)
-        if cache_path is not None:
-            append_llm_cache(cache_path, entry)  # incremental flush per task
-            cache[ckey] = entry
-        time.sleep(0.2)
     meta_out: dict[str, Any] = {
         "estimated_cost_usd": round(total_cost, 4),
+        "new_call_cost_usd": round(total_cost - resumed_cost, 4),
+        "resumed_cost_usd": round(resumed_cost, 4),
         "resumed_from_cache": resumed,
         "tasks_resumed_or_succeeded": resumed + len(entries),
+        "cache_skipped_foreign_entries": foreign_skipped,
+        "skipped_foreign_cache_entries": foreign_skipped,
+        "cache_skipped_foreign_entry_keys": foreign_keys,
+        "cache_corrupt_lines_skipped": cache_corrupt_skipped,
+        "model": model,
+        "provider_pin": pin,
+        "provider_pin_slug": pin_slug,
+        "model_provider_pin_id": identity,
+        "unknown_pricing": unknown_pricing,
     }
     if stopped is not None:
         meta_out["stopped"] = stopped
+        meta_out["stop_reason"] = stopped
     if cache_path is not None:
         meta_out["cache_path"] = str(cache_path)
     return llm_specs, entries, meta_out, failures
@@ -1033,10 +1385,14 @@ def main() -> int:
         if model is None:
             print("No candidate cheap model in OpenRouter catalog; LLM mode untested.")
             return 2
-        pricing = {}
+        # Unknown unless the catalog entry carries both price legs:
+        # pricing=None makes run_llm_synthesis refuse (unknown_pricing)
+        # instead of reserving $0 for an uncatalogued --model (review M2).
+        pricing = None
         if model in catalog:
             raw = catalog[model].get("pricing") or {}
-            pricing = {"prompt": float(raw.get("prompt") or 0), "completion": float(raw.get("completion") or 0)}
+            if raw.get("prompt") is not None and raw.get("completion") is not None:
+                pricing = {"prompt": float(raw["prompt"]), "completion": float(raw["completion"])}
         # reload instruction texts cheaply (first file per domain; build_specs
         # has just asserted the task sets are identical across model files):
         texts = {}

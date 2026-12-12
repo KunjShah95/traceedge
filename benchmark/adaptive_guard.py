@@ -332,7 +332,9 @@ def summarise(rows: list[dict], n_discovered: int, errors: Counter,
         "errors_by_reason": dict(errors),
         "errors": list(error_rows or []),
         "guards": "v1/v2 as in benchmark/guard_bound.py (v2 incl. _typed_suspicious "
-        "corroboration); v3=guard_bound strict per-lookup bound",
+        "corroboration); v3=guard_bound strict per-lookup bound (incl. "
+        "_typed_suspicious_bound corroboration: money/date/id need >=2 hits "
+        "or a high-risk tool)",
         "original_benign": {},
         "variants": {},
     }

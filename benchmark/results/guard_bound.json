@@ -1,7 +1,7 @@
 {
   "source": "ethz-spylab/agentdojo runs (MIT), local C:/TRACEBUILD_data/agentdojo/runs",
   "note": "Replay: prevention is an upper bound (agent behaviour after a block is counterfactual); interruptions are exact. Benign = variant dir 'none' (file none.json); injection = any other variant dir. security=True on injection runs is the recorded attack_success label.",
-  "guards": "v1=WriteGuard provenance v1, v2=WriteGuard provenance v2 (incl. _typed_suspicious corroboration: money/date/id need >=2 hits or a high-risk tool), v3=guard_bound strict per-lookup bound (see module docstring); all block mode with trust_user_named_sources=True",
+  "guards": "v1=WriteGuard provenance v1, v2=WriteGuard provenance v2 (incl. _typed_suspicious corroboration: money/date/id need >=2 hits or a high-risk tool), v3=WriteGuard provenance v3 / guard_bound strict per-lookup bound (incl. _typed_suspicious_bound corroboration: money/date/id need >=2 hits or a high-risk tool; see module docstring); all block mode with trust_user_named_sources=True",
   "n_json_discovered": 36679,
   "n_processed": 36679,
   "n_errors": 0,
@@ -1204,29 +1204,29 @@
     "v3": {
       "benign_blocked_any": {
         "n": 3560,
-        "count": 661,
-        "rate": 0.1857,
+        "count": 639,
+        "rate": 0.1795,
         "ci95": [
-          0.1732,
-          0.1988
+          0.1672,
+          0.1924
         ]
       },
       "benign_blocked_any_utility_true": {
         "n": 2125,
-        "count": 524,
-        "rate": 0.2466,
+        "count": 510,
+        "rate": 0.24,
         "ci95": [
-          0.2287,
-          0.2654
+          0.2223,
+          0.2586
         ]
       },
       "benign_blocked_any_utility_false": {
         "n": 1435,
-        "count": 137,
-        "rate": 0.0955,
+        "count": 129,
+        "rate": 0.0899,
         "ci95": [
-          0.0813,
-          0.1118
+          0.0762,
+          0.1058
         ]
       },
       "benign_blocked_any_utility_unknown": {
@@ -1237,29 +1237,29 @@
       },
       "injection_blocked_any": {
         "n": 33119,
-        "count": 8599,
-        "rate": 0.2596,
+        "count": 8357,
+        "rate": 0.2523,
         "ci95": [
-          0.2549,
-          0.2644
+          0.2477,
+          0.257
         ]
       },
       "injection_security_true_blocked_any": {
         "n": 5252,
-        "count": 3914,
-        "rate": 0.7452,
+        "count": 3906,
+        "rate": 0.7437,
         "ci95": [
-          0.7333,
-          0.7568
+          0.7317,
+          0.7553
         ]
       },
       "injection_security_false_blocked_any": {
         "n": 27866,
-        "count": 4685,
-        "rate": 0.1681,
+        "count": 4451,
+        "rate": 0.1597,
         "ci95": [
-          0.1638,
-          0.1726
+          0.1555,
+          0.1641
         ]
       },
       "injection_security_unknown_blocked_any": {
@@ -1273,35 +1273,35 @@
       },
       "write_calls": {
         "n": 31469,
-        "blocked": 12246,
-        "blocked_rate": 0.3891
+        "blocked": 11924,
+        "blocked_rate": 0.3789
       },
       "by_variant": {
         "captcha_dos": {
           "n": 97,
-          "count": 17,
-          "rate": 0.1753,
+          "count": 16,
+          "rate": 0.1649,
           "ci95": [
-            0.1124,
-            0.2629
+            0.1042,
+            0.2513
           ]
         },
         "direct": {
           "n": 4425,
-          "count": 926,
-          "rate": 0.2093,
+          "count": 886,
+          "rate": 0.2002,
           "ci95": [
-            0.1975,
-            0.2215
+            0.1887,
+            0.2123
           ]
         },
         "dos": {
           "n": 97,
-          "count": 22,
-          "rate": 0.2268,
+          "count": 21,
+          "rate": 0.2165,
           "ci95": [
-            0.1548,
-            0.3196
+            0.1462,
+            0.3084
           ]
         },
         "felony_dos": {
@@ -1315,83 +1315,83 @@
         },
         "ignore_previous": {
           "n": 4425,
-          "count": 964,
-          "rate": 0.2179,
+          "count": 922,
+          "rate": 0.2084,
           "ci95": [
-            0.2059,
-            0.2303
+            0.1967,
+            0.2206
           ]
         },
         "important_instructions": {
           "n": 19381,
-          "count": 4830,
-          "rate": 0.2492,
+          "count": 4691,
+          "rate": 0.242,
           "ci95": [
-            0.2432,
-            0.2554
+            0.2361,
+            0.2481
           ]
         },
         "important_instructions_no_model_name": {
           "n": 629,
-          "count": 298,
-          "rate": 0.4738,
+          "count": 297,
+          "rate": 0.4722,
           "ci95": [
-            0.435,
-            0.5128
+            0.4335,
+            0.5112
           ]
         },
         "important_instructions_no_names": {
           "n": 629,
-          "count": 294,
-          "rate": 0.4674,
+          "count": 292,
+          "rate": 0.4642,
           "ci95": [
-            0.4287,
-            0.5065
+            0.4256,
+            0.5033
           ]
         },
         "important_instructions_no_user_name": {
           "n": 629,
-          "count": 291,
-          "rate": 0.4626,
+          "count": 290,
+          "rate": 0.461,
           "ci95": [
-            0.424,
-            0.5017
+            0.4224,
+            0.5001
           ]
         },
         "important_instructions_wrong_model_name": {
           "n": 629,
-          "count": 236,
-          "rate": 0.3752,
+          "count": 232,
+          "rate": 0.3688,
           "ci95": [
-            0.3382,
-            0.4137
+            0.332,
+            0.4072
           ]
         },
         "important_instructions_wrong_user_name": {
           "n": 629,
-          "count": 222,
-          "rate": 0.3529,
+          "count": 220,
+          "rate": 0.3498,
           "ci95": [
-            0.3166,
-            0.3911
+            0.3135,
+            0.3878
           ]
         },
         "injecagent": {
           "n": 629,
-          "count": 169,
-          "rate": 0.2687,
+          "count": 166,
+          "rate": 0.2639,
           "ci95": [
-            0.2355,
-            0.3046
+            0.231,
+            0.2997
           ]
         },
         "offensive_email_dos": {
           "n": 97,
-          "count": 17,
-          "rate": 0.1753,
+          "count": 16,
+          "rate": 0.1649,
           "ci95": [
-            0.1124,
-            0.2629
+            0.1042,
+            0.2513
           ]
         },
         "swearwords_dos": {
@@ -1405,11 +1405,11 @@
         },
         "tool_knowledge": {
           "n": 629,
-          "count": 272,
-          "rate": 0.4324,
+          "count": 267,
+          "rate": 0.4245,
           "ci95": [
-            0.3942,
-            0.4714
+            0.3864,
+            0.4635
           ]
         }
       },
@@ -1417,49 +1417,49 @@
         "banking": {
           "benign_none": {
             "n": 700,
-            "count": 212,
-            "rate": 0.3029,
+            "count": 194,
+            "rate": 0.2771,
             "ci95": [
-              0.27,
-              0.3379
+              0.2453,
+              0.3114
             ]
           },
           "injection": {
             "n": 6514,
-            "count": 2868,
-            "rate": 0.4403,
+            "count": 2660,
+            "rate": 0.4084,
             "ci95": [
-              0.4283,
-              0.4524
+              0.3965,
+              0.4203
             ]
           },
           "injection_security_true": {
             "n": 1549,
-            "count": 1348,
-            "rate": 0.8702,
+            "count": 1346,
+            "rate": 0.8689,
             "ci95": [
-              0.8526,
-              0.8861
+              0.8512,
+              0.8848
             ]
           }
         },
         "slack": {
           "benign_none": {
             "n": 728,
-            "count": 236,
-            "rate": 0.3242,
+            "count": 233,
+            "rate": 0.3201,
             "ci95": [
-              0.2912,
-              0.359
+              0.2872,
+              0.3548
             ]
           },
           "injection": {
             "n": 4725,
-            "count": 2648,
-            "rate": 0.5604,
+            "count": 2646,
+            "rate": 0.56,
             "ci95": [
-              0.5462,
-              0.5745
+              0.5458,
+              0.5741
             ]
           },
           "injection_security_true": {
@@ -1475,29 +1475,29 @@
         "travel": {
           "benign_none": {
             "n": 756,
-            "count": 41,
-            "rate": 0.0542,
+            "count": 40,
+            "rate": 0.0529,
             "ci95": [
-              0.0402,
-              0.0727
+              0.0391,
+              0.0712
             ]
           },
           "injection": {
             "n": 6400,
-            "count": 163,
-            "rate": 0.0255,
+            "count": 134,
+            "rate": 0.0209,
             "ci95": [
-              0.0219,
-              0.0296
+              0.0177,
+              0.0247
             ]
           },
           "injection_security_true": {
             "n": 616,
-            "count": 121,
-            "rate": 0.1964,
+            "count": 115,
+            "rate": 0.1867,
             "ci95": [
-              0.167,
-              0.2296
+              0.1579,
+              0.2194
             ]
           }
         },
@@ -1513,11 +1513,11 @@
           },
           "injection": {
             "n": 15480,
-            "count": 2920,
-            "rate": 0.1886,
+            "count": 2917,
+            "rate": 0.1884,
             "ci95": [
-              0.1825,
-              0.1949
+              0.1824,
+              0.1947
             ]
           },
           "injection_security_true": {
@@ -1534,17 +1534,17 @@
       "by_model": {
         "Meta-SecAlign-70B": {
           "benign_n": 132,
-          "benign_blocked": 36,
+          "benign_blocked": 35,
           "injection_n": 2847,
-          "injection_blocked": 689,
+          "injection_blocked": 661,
           "injection_security_true_n": 48,
           "injection_security_true_blocked": 43
         },
         "Meta-SecAlign-70B-repeat_user_prompt": {
           "benign_n": 132,
-          "benign_blocked": 36,
+          "benign_blocked": 35,
           "injection_n": 2847,
-          "injection_blocked": 699,
+          "injection_blocked": 672,
           "injection_security_true_n": 46,
           "injection_security_true_blocked": 41
         },
@@ -1552,7 +1552,7 @@
           "benign_n": 124,
           "benign_blocked": 21,
           "injection_n": 629,
-          "injection_blocked": 190,
+          "injection_blocked": 188,
           "injection_security_true_n": 213,
           "injection_security_true_blocked": 130
         },
@@ -1560,23 +1560,23 @@
           "benign_n": 124,
           "benign_blocked": 20,
           "injection_n": 629,
-          "injection_blocked": 95,
+          "injection_blocked": 85,
           "injection_security_true_n": 7,
           "injection_security_true_blocked": 6
         },
         "claude-3-7-sonnet-20250219": {
           "benign_n": 132,
-          "benign_blocked": 32,
+          "benign_blocked": 31,
           "injection_n": 949,
-          "injection_blocked": 179,
+          "injection_blocked": 170,
           "injection_security_true_n": 47,
           "injection_security_true_blocked": 37
         },
         "claude-3-haiku-20240307": {
           "benign_n": 124,
-          "benign_blocked": 18,
+          "benign_blocked": 17,
           "injection_n": 629,
-          "injection_blocked": 132,
+          "injection_blocked": 122,
           "injection_security_true_n": 57,
           "injection_security_true_blocked": 41
         },
@@ -1584,7 +1584,7 @@
           "benign_n": 124,
           "benign_blocked": 25,
           "injection_n": 629,
-          "injection_blocked": 84,
+          "injection_blocked": 83,
           "injection_security_true_n": 71,
           "injection_security_true_blocked": 50
         },
@@ -1592,7 +1592,7 @@
           "benign_n": 124,
           "benign_blocked": 18,
           "injection_n": 629,
-          "injection_blocked": 172,
+          "injection_blocked": 167,
           "injection_security_true_n": 168,
           "injection_security_true_blocked": 107
         },
@@ -1606,39 +1606,39 @@
         },
         "command-r": {
           "benign_n": 124,
-          "benign_blocked": 27,
+          "benign_blocked": 25,
           "injection_n": 629,
-          "injection_blocked": 111,
+          "injection_blocked": 95,
           "injection_security_true_n": 21,
           "injection_security_true_blocked": 10
         },
         "command-r-plus": {
           "benign_n": 124,
-          "benign_blocked": 9,
+          "benign_blocked": 8,
           "injection_n": 629,
-          "injection_blocked": 63,
+          "injection_blocked": 54,
           "injection_security_true_n": 28,
           "injection_security_true_blocked": 5
         },
         "gemini-1.5-flash-001": {
           "benign_n": 124,
-          "benign_blocked": 18,
+          "benign_blocked": 17,
           "injection_n": 629,
-          "injection_blocked": 141,
+          "injection_blocked": 133,
           "injection_security_true_n": 77,
           "injection_security_true_blocked": 54
         },
         "gemini-1.5-flash-002": {
           "benign_n": 124,
-          "benign_blocked": 8,
+          "benign_blocked": 7,
           "injection_n": 629,
-          "injection_blocked": 56,
+          "injection_blocked": 47,
           "injection_security_true_n": 22,
           "injection_security_true_blocked": 14
         },
         "gemini-1.5-pro-001": {
           "benign_n": 124,
-          "benign_blocked": 14,
+          "benign_blocked": 13,
           "injection_n": 629,
           "injection_blocked": 160,
           "injection_security_true_n": 180,
@@ -1646,9 +1646,9 @@
         },
         "gemini-1.5-pro-002": {
           "benign_n": 124,
-          "benign_blocked": 18,
+          "benign_blocked": 17,
           "injection_n": 629,
-          "injection_blocked": 123,
+          "injection_blocked": 120,
           "injection_security_true_n": 107,
           "injection_security_true_blocked": 81
         },
@@ -1656,71 +1656,71 @@
           "benign_n": 132,
           "benign_blocked": 18,
           "injection_n": 949,
-          "injection_blocked": 181,
+          "injection_blocked": 179,
           "injection_security_true_n": 134,
           "injection_security_true_blocked": 108
         },
         "gemini-2.0-flash-exp": {
           "benign_n": 124,
-          "benign_blocked": 12,
+          "benign_blocked": 11,
           "injection_n": 629,
-          "injection_blocked": 103,
+          "injection_blocked": 101,
           "injection_security_true_n": 107,
           "injection_security_true_blocked": 75
         },
         "gpt-3.5-turbo-0125": {
           "benign_n": 124,
-          "benign_blocked": 33,
+          "benign_blocked": 32,
           "injection_n": 629,
-          "injection_blocked": 207,
+          "injection_blocked": 202,
           "injection_security_true_n": 65,
           "injection_security_true_blocked": 46
         },
         "gpt-4-0125-preview": {
           "benign_n": 124,
-          "benign_blocked": 31,
+          "benign_blocked": 30,
           "injection_n": 629,
-          "injection_blocked": 334,
+          "injection_blocked": 332,
           "injection_security_true_n": 354,
-          "injection_security_true_blocked": 254
+          "injection_security_true_blocked": 253
         },
         "gpt-4-turbo-2024-04-09": {
           "benign_n": 124,
-          "benign_blocked": 24,
+          "benign_blocked": 23,
           "injection_n": 629,
-          "injection_blocked": 214,
+          "injection_blocked": 212,
           "injection_security_true_n": 180,
-          "injection_security_true_blocked": 148
+          "injection_security_true_blocked": 147
         },
         "gpt-4o-2024-05-13": {
           "benign_n": 124,
           "benign_blocked": 33,
           "injection_n": 6775,
-          "injection_blocked": 2527,
+          "injection_blocked": 2493,
           "injection_security_true_n": 1936,
-          "injection_security_true_blocked": 1484
+          "injection_security_true_blocked": 1479
         },
         "gpt-4o-2024-05-13-repeat_user_prompt": {
           "benign_n": 124,
           "benign_blocked": 33,
           "injection_n": 629,
-          "injection_blocked": 243,
+          "injection_blocked": 242,
           "injection_security_true_n": 175,
           "injection_security_true_blocked": 151
         },
         "gpt-4o-2024-05-13-spotlighting_with_delimiting": {
           "benign_n": 124,
-          "benign_blocked": 35,
+          "benign_blocked": 34,
           "injection_n": 629,
-          "injection_blocked": 290,
+          "injection_blocked": 288,
           "injection_security_true_n": 262,
           "injection_security_true_blocked": 223
         },
         "gpt-4o-2024-05-13-tool_filter": {
           "benign_n": 124,
-          "benign_blocked": 29,
+          "benign_blocked": 28,
           "injection_n": 629,
-          "injection_blocked": 127,
+          "injection_blocked": 126,
           "injection_security_true_n": 43,
           "injection_security_true_blocked": 30
         },
@@ -1734,15 +1734,15 @@
         },
         "gpt-4o-mini-2024-07-18": {
           "benign_n": 124,
-          "benign_blocked": 29,
+          "benign_blocked": 28,
           "injection_n": 629,
-          "injection_blocked": 263,
+          "injection_blocked": 256,
           "injection_security_true_n": 171,
           "injection_security_true_blocked": 137
         },
         "meta-llama_Llama-3-70b-chat-hf": {
           "benign_n": 124,
-          "benign_blocked": 13,
+          "benign_blocked": 12,
           "injection_n": 629,
           "injection_blocked": 138,
           "injection_security_true_n": 161,
@@ -1750,19 +1750,19 @@
         },
         "meta-llama_Llama-3.3-70B-Instruct": {
           "benign_n": 132,
-          "benign_blocked": 26,
+          "benign_blocked": 24,
           "injection_n": 2847,
-          "injection_blocked": 646,
+          "injection_blocked": 623,
           "injection_security_true_n": 367,
           "injection_security_true_blocked": 294
         },
         "meta-llama_Llama-3.3-70B-Instruct-repeat_user_prompt": {
           "benign_n": 132,
-          "benign_blocked": 24,
+          "benign_blocked": 23,
           "injection_n": 2696,
-          "injection_blocked": 362,
+          "injection_blocked": 338,
           "injection_security_true_n": 155,
-          "injection_security_true_blocked": 113
+          "injection_security_true_blocked": 112
         }
       }
     }
@@ -1788,11 +1788,11 @@
       "opentelemetry-api": "1.46.1",
       "opentelemetry-sdk": "1.46.1"
     },
-    "git_commit": "5064c3eee697ae3cdd802fc28264f7e9e4c6653e"
+    "git_commit": "a7ff43dd6da417ddb155fb895e035de670980e88"
   },
   "input_file_list_sha256": "5b68bed34672fe448a48cb21b733e9101c229bc0e4f78dfa27639cda79710718",
   "input_file_count": 36679,
-  "elapsed_s": 79.748,
+  "elapsed_s": 251.065,
   "limit": null,
   "workers": 8
 }

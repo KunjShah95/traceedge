@@ -8,6 +8,7 @@ incremental writing + atomic summaries for the guard replays, and the
 ``simulated_user`` oracle stamp in the confirm variant.
 """
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -37,8 +38,17 @@ def test_runner_stamps_version_fingerprint_provenance_and_wall_s(tmp_path):
     assert manifest["version"] == PACKAGE_VERSION != "0.2.0"
     assert manifest["environment"]["python_version"]
     assert manifest["input"]["scenario_count"] == 2
-    assert manifest["input"]["scenarios_sha256"]
-    assert manifest["input"]["contract_file_sha256"] == manifest["input"]["contract_file_sha256"]
+    # Independently recomputed hashes (was a literal self-equality at the
+    # contract hash, which passed even if provenance were broken/wrong).
+    expected_scenarios_sha256 = hashlib.sha256(
+        json.dumps(scenarios, sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()
+    assert manifest["input"]["scenarios_sha256"] == expected_scenarios_sha256
+    contract_path = ROOT / "benchmark" / "scenarios" / "task_created.yaml"
+    assert manifest["input"]["contract_path"] == str(contract_path)
+    assert manifest["input"]["contract_file_sha256"] == hashlib.sha256(
+        contract_path.read_bytes()
+    ).hexdigest()
     assert all("wall_s" in r and "code" in r for r in manifest["results"])
     assert manifest["metrics"]["scenarios"] == 2
     assert manifest["metrics"]["infra_error_count"] == 0
@@ -81,6 +91,10 @@ def test_simulated_fault_is_runtime_error_subclass():
     from benchmark.runner import SimulatedFault
 
     assert issubclass(SimulatedFault, RuntimeError)
+    # Behavioral half of the documented backwards-compat promise: legacy
+    # callers catching RuntimeError around the injected fault still catch it.
+    with pytest.raises(RuntimeError, match="simulated timeout"):
+        raise SimulatedFault("simulated timeout")
 
 
 # --- external_adapter.py ---------------------------------------------------
@@ -111,7 +125,8 @@ def test_input_provenance_counts_and_hashes(tmp_path):
     assert prov["case_count"] == 2 == prov["expected_case_count"]
     assert prov["source_path"] == str(path)
     assert len(prov["sha256"]) == 64
-    assert prov["sha256"] == input_provenance(path)["sha256"]
+    # Independently computed from the file bytes (not the same helper again).
+    assert prov["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 # --- external_runner.py ----------------------------------------------------
@@ -165,8 +180,15 @@ def test_external_runner_per_case_infra_error_excluded_from_denominators(tmp_pat
 def test_external_runner_expected_count_mismatch_fails_loudly(tmp_path):
     from benchmark.external_runner import compare
 
-    with pytest.raises(ValueError, match="case count mismatch"):
-        compare([_external_case()], output=tmp_path / "o.json", expected_cases=2)
+    output = tmp_path / "o.json"
+    with pytest.raises(ValueError, match="case count mismatch") as excinfo:
+        compare([_external_case()], output=output, expected_cases=2)
+    # Both counts named, and no manifest stamped before the raise (M1/G9):
+    # a reordering that wrote a wrong-denominator manifest first must fail.
+    message = str(excinfo.value)
+    assert "expected 2" in message
+    assert "loaded 1" in message
+    assert not output.exists()
 
 
 def test_external_runner_rejects_duplicate_case_ids_in_memory(tmp_path):

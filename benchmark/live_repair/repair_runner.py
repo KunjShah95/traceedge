@@ -28,7 +28,7 @@ stops classified ``BUDGET_EXCEEDED``, and ``oracle="gold-derived"`` plus
 from __future__ import annotations
 
 import time
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Mapping, Optional
 
 from benchmark.harness_lib import Budget, FailureCode
 from benchmark.live_repair.gold_contracts import (
@@ -43,12 +43,14 @@ from benchmark.live_repair.gold_contracts import (
 )
 from benchmark.live_repair.harness import (
     build_llm_args,
+    classify_endpoint,
     code_for_termination,
     compute_config_hash,
     derived_seed,
     extract_served_metadata,
-    provider_pin_for_model,
+    provider_pin_attempt_info,
     sampling_hash,
+    verify_provider_pin,
 )
 from benchmark.tau2_contracts import _db_snapshot, check_contract
 
@@ -163,10 +165,49 @@ def _rebuild_agent_state(agent, messages):
     return agent.get_init_state(message_history=history)
 
 
+def _wire_llm_args(llm_args: dict) -> dict:
+    """llm_args actually handed to tau2/litellm: the recorded identity also
+    carries ``provider_pin``/``pin_skipped_reason`` bookkeeping keys, which
+    must not leak into the provider request."""
+    return {k: v for k, v in dict(llm_args).items() if k in ("temperature", "extra_body")}
+
+
+def _pin_from_llm_args(llm_args: Mapping, model: str):
+    """(pin, skipped_reason) for a recorded llm_args dict, deriving from the
+    model when the dict predates the explicit stamps."""
+    if "provider_pin" in llm_args or "pin_skipped_reason" in llm_args:
+        return llm_args.get("provider_pin"), llm_args.get("pin_skipped_reason")
+    extra = llm_args.get("extra_body") or {}
+    pin = extra.get("provider") if isinstance(extra, Mapping) else None
+    if pin:
+        return pin, None
+    return None, provider_pin_attempt_info(model)["pin_skipped_reason"]
+
+
+def _stamp_pin_verification(record: dict, model: str) -> None:
+    """Verify served provider/model against the requested pin and stamp
+    ``pin_verified`` (True/False/None=unknown) + ``pin_mismatch`` on the
+    record. A mismatch flags the episode; the episode ``code`` is left
+    unchanged by this helper (see ``_classify_record_code``)."""
+    pin, _reason = _pin_from_llm_args(record.get("llm_args_agent") or {}, model)
+    served = record.get("served_metadata") or extract_served_metadata([])
+    verdict = verify_provider_pin(
+        pin=pin,
+        served_providers=served.get("served_providers") or record.get("served_provider") or [],
+        served_models=served.get("served_models") or record.get("served_model") or [],
+        requested_model=model,
+    )
+    record["pin_verified"] = verdict["pin_verified"]
+    record["pin_mismatch"] = verdict["pin_mismatch"]
+    record["pin_mismatch_detail"] = verdict["pin_mismatch_detail"]
+    record["pin_verification"] = verdict
+
+
 def _identity_fields(task_id: str, arm: str, model: str, base_seed: int, trial: int,
                      task_set_hash, config_hash, llm_args_agent, llm_args_user) -> dict:
     """Identity block stamped on *every* episode record (incl. infra rows)."""
-    pin = provider_pin_for_model(model) if llm_args_agent.get("extra_body") else None
+    pin, pin_skipped_reason = _pin_from_llm_args(llm_args_agent, model)
+    endpoint_class = classify_endpoint(model)
     return {
         "task_id": task_id,
         "arm": arm,
@@ -181,16 +222,14 @@ def _identity_fields(task_id: str, arm: str, model: str, base_seed: int, trial: 
         "sampling_hash": sampling_hash(llm_args_agent, llm_args_user),
         "llm_args_agent": dict(llm_args_agent),
         "llm_args_user": dict(llm_args_user),
-        "endpoint_class": ("openrouter" if str(model).startswith("openrouter/")
-                           else "openai_direct" if str(model).startswith(("openai/", "gpt-"))
-                           else "other"),
+        "endpoint_class": endpoint_class,
         "provider_pin": pin,
+        "pin_skipped_reason": pin_skipped_reason,
         "provider_pinning_attempt": {
             "attempted": pin is not None,
             "pin": pin,
-            "endpoint_class": ("openrouter" if str(model).startswith("openrouter/")
-                               else "openai_direct" if str(model).startswith(("openai/", "gpt-"))
-                               else "other"),
+            "pin_skipped_reason": pin_skipped_reason,
+            "endpoint_class": endpoint_class,
         },
     }
 
@@ -243,11 +282,14 @@ def run_episode(
     ep_seed = derived_seed(base, task_id, arm, trial)
     llm_args_agent = build_llm_args(model, pin_provider=pin_provider)
     llm_args_user = build_llm_args(model, pin_provider=pin_provider)
+    ep_budget = budget or Budget(max_wall_s=float(timeout_s))
     cfg_hash = config_hash or compute_config_hash(
         model=model, base_seed=base,
         sampling_hash_value=sampling_hash(llm_args_agent, llm_args_user),
-        task_set_hash=task_set_hash)
-    ep_budget = budget or Budget(max_wall_s=float(timeout_s))
+        task_set_hash=task_set_hash,
+        extra={"max_repair_steps": int(max_repair_steps),
+               "episode_timeout_s": float(timeout_s),
+               "budgets": ep_budget.to_dict()})
     identity = _identity_fields(task_id, arm, model, base, trial,
                                  task_set_hash, cfg_hash, llm_args_agent, llm_args_user)
     score = score_fn or _score
@@ -259,7 +301,9 @@ def run_episode(
         required = required_effects(initial, expected)
         contract, n_post, n_skipped = build_traceedge_contract(task_id, required)
         if orchestrator_factory is not None:
-            orchestrator = orchestrator_factory(task, ep_seed, llm_args_agent, llm_args_user)
+            orchestrator = orchestrator_factory(task, ep_seed,
+                                                _wire_llm_args(llm_args_agent),
+                                                _wire_llm_args(llm_args_user))
             env = orchestrator.environment
         else:
             from tau2.data_model.simulation import TextRunConfig
@@ -271,8 +315,8 @@ def run_episode(
                 user="user_simulator",
                 llm_agent=model,
                 llm_user=model,
-                llm_args_agent=llm_args_agent,
-                llm_args_user=llm_args_user,
+                llm_args_agent=_wire_llm_args(llm_args_agent),
+                llm_args_user=_wire_llm_args(llm_args_user),
                 seed=ep_seed,
                 timeout=timeout_s,
             )
@@ -318,6 +362,16 @@ def run_episode(
             "served_model": [],
             "served_provider": [],
             "served_metadata": {"served_models": [], "served_providers": []},
+            "pin_verified": None,
+            "pin_mismatch": False,
+            "pin_mismatch_detail": ("phase1 failed before any served response; "
+                                    "pin acceptance unknown"),
+            "pin_verification": {
+                "pin_verified": None, "pin_mismatch": False,
+                "pin_mismatch_detail": ("phase1 failed before any served response; "
+                                        "pin acceptance unknown"),
+                "expected_providers": [], "served_providers": [], "served_models": [],
+            },
             "budget": ep_budget.to_dict(),
             "budget_exceeded_field": None,
             "max_steps_config": None,
@@ -395,6 +449,7 @@ def run_episode(
     record["served_metadata"] = served
     record["served_model"] = served["served_models"]
     record["served_provider"] = served["served_providers"]
+    _stamp_pin_verification(record, model)
 
     score_post = None
     if arm == "repair" and not pre["flat_verdict"]["satisfied"]:
@@ -479,6 +534,7 @@ def run_episode(
         record["served_metadata"] = served
         record["served_model"] = served["served_models"]
         record["served_provider"] = served["served_providers"]
+        _stamp_pin_verification(record, model)
     else:
         record["repair_cost_usd"] = 0.0
 
@@ -538,6 +594,10 @@ def run_noop_control(
         "oracle": ORACLE_GOLD_DERIVED,
         "endpoint_class": "none_local_stub",
         "provider_pin": None,
+        "pin_skipped_reason": "local stub; no LLM call",
+        "pin_verified": None,
+        "pin_mismatch": False,
+        "pin_mismatch_detail": "local stub; no served provider/model",
         "llm_args_agent": {},
         "llm_args_user": {},
         "termination_reason": "noop_control",

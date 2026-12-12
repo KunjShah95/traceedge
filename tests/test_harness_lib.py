@@ -2,6 +2,8 @@
 
 import json
 import os
+import threading
+import traceback
 
 import pytest
 
@@ -69,6 +71,41 @@ def test_failure_code_is_str_enum():
     assert FailureCode.INFRA_ERROR.value == "infra_error"
 
 
+def test_unknown_code_behaviour_consistency():
+    # Fix-wave F3 #5: unknown codes behave differently by layer, pinned
+    # here so the split stays deliberate and documented:
+    # * code-level denominator_eligible RAISES (strict),
+    # * record_episode RAISES at record time,
+    # * episode_counts_in_denominator returns False (never raises),
+    # * summary() buckets unknown as INFRA_ERROR and excludes it from
+    #   the denominator (consistent with episode_counts_in_denominator).
+    from benchmark.harness_lib import episode_counts_in_denominator
+
+    with pytest.raises(ValueError):
+        denominator_eligible("nope")
+    assert not episode_counts_in_denominator({"code": "nope", "passed": True})
+    assert not episode_counts_in_denominator({"code": None, "passed": True})
+
+    manifest = _manifest()
+    with pytest.raises(ValueError):
+        manifest.record_episode(task_id="x", passed=True, code="nope")
+    assert manifest.episodes == []  # nothing appended on the raise
+
+    manifest.episodes.append({"task_id": "y", "code": "nope", "passed": True,
+                              "cost_usd": 0.0, "tokens": 0, "latency_s": 0.0})
+    manifest.episodes.append({"task_id": "z", "code": "scored", "passed": True,
+                              "cost_usd": 0.0, "tokens": 0, "latency_s": 0.0})
+    s = manifest.summary()
+    assert s["by_code"]["infra_error"] == 1  # unknown bucketed as infra
+    assert s["infra_error_count"] == s["infra_errors"] == 1
+    assert s["scored_denominator"] == 1  # ...and excluded from denominator
+
+    # Missing code defaults to SCORED in both episode-level helpers
+    # (legacy pre-taxonomy rows); pinned as existing semantics.
+    assert episode_counts_in_denominator({"passed": True})
+    assert _manifest(episodes=[{"passed": True}]).summary()["scored_denominator"] == 1
+
+
 # -- Budget ----------------------------------------------------------------
 
 
@@ -109,6 +146,35 @@ def test_budget_exceeded_carries_code_and_limit():
 def test_budget_negative_limit_rejected():
     with pytest.raises(ValueError):
         Budget(max_steps=-1)
+
+
+def test_budget_from_dict_rejects_unknown_keys():
+    # Fix-wave F3 #3 (REVIEW m2): a typo'd cap key must fail closed, not
+    # silently yield an unbounded Budget.
+    with pytest.raises(ValueError):
+        Budget.from_dict({"max_step": 10})
+    with pytest.raises(ValueError):
+        Budget.from_dict({"max_steps": 10, "bogus": 1})
+    assert Budget.from_dict({"max_steps": 10}) == Budget(max_steps=10)
+    assert Budget.from_dict(None) == Budget()
+
+
+def test_record_episode_stores_both_wall_s_and_latency_s():
+    # Fix-wave F3 #2 (REVIEW M5): wall_s was aliased into latency_s and
+    # dropped from the stored record.
+    manifest = _manifest()
+    wall_only = manifest.record_episode(task_id="a", passed=True, wall_s=2.5)
+    assert wall_only["wall_s"] == 2.5
+    assert wall_only["latency_s"] == 2.5
+    latency_only = manifest.record_episode(task_id="b", passed=True, latency_s=1.25)
+    assert latency_only["latency_s"] == 1.25
+    assert latency_only["wall_s"] == 1.25
+    both = manifest.record_episode(task_id="c", passed=True, latency_s=1.0, wall_s=3.0)
+    assert both["latency_s"] == 1.0
+    assert both["wall_s"] == 3.0
+    neither = manifest.record_episode(task_id="d", passed=True)
+    assert neither["latency_s"] == 0.0
+    assert neither["wall_s"] == 0.0
 
 
 # -- Fingerprint -----------------------------------------------------------
@@ -187,6 +253,73 @@ def test_manifest_round_trip_json():
     assert restored.to_json() == text
 
 
+def test_manifest_round_trip_wall_extra_dict_budgets():
+    # Fix-wave F3 #3: round-trip equality on a manifest with wall_s,
+    # extra episode keys, and dict budgets (plus falsy-sampling and
+    # unknown top-level keys, which from_dict previously dropped).
+    manifest = _manifest(
+        sampling={"temperature": 0.0},
+        seeds=[11, 22],  # list seeds coerce to {"values": [...]}
+        grader_versions={"exact_match": "2"},
+        budgets={"max_steps": 10, "max_cost_usd": 0.5},  # dict budgets
+    )
+    assert isinstance(manifest.budgets, Budget)
+    manifest.record_episode(task_id="t1", passed=True, wall_s=2.5,
+                            reward=1.0, custom={"note": "x"})
+    manifest.record_episode(task_id="t2", passed=False, latency_s=1.0,
+                            wall_s=4.0, error=None)
+
+    restored = RunManifest.from_json(manifest.to_json())
+    assert restored.to_dict() == manifest.to_dict()
+    assert restored.to_json() == manifest.to_json()
+    assert restored.budgets == Budget(max_steps=10, max_cost_usd=0.5)
+    assert restored.seeds == {"values": [11, 22]}
+    assert restored.episodes[0]["wall_s"] == 2.5
+    assert restored.episodes[0]["custom"] == {"note": "x"}
+    assert restored.episodes[0]["reward"] == 1.0
+    assert restored.episodes[1]["wall_s"] == 4.0
+    assert restored.episodes[1]["latency_s"] == 1.0
+    assert restored.fingerprint == manifest.fingerprint
+    assert restored.grader_versions == {"exact_match": "2"}
+
+
+def test_from_dict_preserves_types_and_unknown_keys():
+    # Fix-wave F3 #3 audit outcomes, pinned:
+    # * seeds scalar/list types coerce in the constructor (not dropped),
+    # * falsy non-mapping sampling is preserved (was collapsed to {}),
+    # * fingerprint/git_commit preserved verbatim when present,
+    # * unknown top-level keys survive via ``extra``.
+    payload = {
+        "harness_name": "h", "harness_version": "1",
+        "sampling": [], "seeds": 42,
+        "grader_versions": {"g": "1"},
+        "budgets": {"max_tokens": 99},
+        "git_commit": "deadbeef",
+        "fingerprint": {"os": "TestOS", "git_commit": "cafe"},
+        "started_at": "2026-01-01T00:00:00+00:00",
+        "episodes": [{"task_id": "a", "code": "scored", "passed": True,
+                      "wall_s": 7.5, "extra_ep_key": "kept"}],
+        "claim": "preregistered claim",
+        "future_field": {"nested": [1, 2]},
+    }
+    restored = RunManifest.from_dict(payload)
+    assert restored.sampling == []
+    assert restored.seeds == {"global": 42}
+    assert restored.budgets == Budget(max_tokens=99)
+    assert restored.fingerprint == {"os": "TestOS", "git_commit": "cafe"}
+    assert restored.git_commit == "deadbeef"
+    assert restored.episodes[0]["wall_s"] == 7.5
+    assert restored.episodes[0]["extra_ep_key"] == "kept"
+    out = restored.to_dict()
+    assert out["claim"] == "preregistered claim"
+    assert out["future_field"] == {"nested": [1, 2]}
+    # Second round-trip is a fixed point.
+    assert RunManifest.from_dict(out).to_dict() == out
+    # List-seed payload type.
+    payload2 = dict(payload, seeds=[1, 2])
+    assert RunManifest.from_dict(payload2).seeds == {"values": [1, 2]}
+
+
 def test_manifest_create_hashes_tasks():
     manifest = RunManifest.create(
         harness_name="h", harness_version="1",
@@ -225,6 +358,33 @@ def test_summary_pass_rate_over_scored_only():
     assert s["total_cost_usd"] == pytest.approx(0.06)
     assert s["total_tokens"] == 350
     assert s["total_episodes"] == 4
+
+
+def test_summary_graded_budget_counts_ungraded_stop_does_not():
+    # Fix-wave F3 #4: denominator = scored + graded budget episodes;
+    # an ungraded budget stop row does not count. Alias keys agree.
+    manifest = _manifest()
+    manifest.record_episode(task_id="a", passed=True, code=FailureCode.SCORED)
+    manifest.record_episode(task_id="b", passed=False, code=FailureCode.SCORED)
+    # Graded budget episode (verdict present) counts as a scored failure.
+    manifest.record_episode(task_id="c", passed=False, code=FailureCode.BUDGET_EXCEEDED)
+    # Graded via reward only (passed=None) also counts.
+    manifest.episodes.append({"task_id": "d", "code": "budget_exceeded",
+                              "passed": None, "reward": 0.0,
+                              "cost_usd": 0.0, "tokens": 0, "latency_s": 0.0})
+    # Ungraded budget stop row (no verdict) does not count.
+    manifest.record_episode(task_id="e", passed=None, code=FailureCode.BUDGET_EXCEEDED)
+    manifest.record_episode(task_id="f", passed=None, code=FailureCode.INFRA_ERROR)
+    s = manifest.summary()
+    assert s["scored_denominator"] == 4  # 2 scored + 2 graded budget
+    assert s["scored"] == s["scored_denominator"]
+    assert s["passed"] == 1
+    assert s["failed_scored"] == 3
+    assert s["pass_rate"] == pytest.approx(0.25)
+    assert s["budget_exceeded_count"] == s["budget_exceeded"] == 3
+    assert s["infra_error_count"] == s["infra_errors"] == 1
+    assert s["excluded_count"] == 2  # ungraded budget row + infra row
+    assert s["by_code"] == {"scored": 2, "budget_exceeded": 3, "infra_error": 1}
 
 
 def test_summary_empty_pass_rate_is_none():
@@ -268,6 +428,41 @@ def test_crash_mid_write_leaves_previous_file_intact(tmp_path, monkeypatch):
     assert len(json.loads(out.read_text(encoding="utf-8"))["episodes"]) == 1
     # Temp file cleaned up.
     assert list(tmp_path.glob(".*.tmp*")) == []
+
+
+def test_concurrent_flushes_complete_and_clean(tmp_path):
+    # Fix-wave F3 #1 (REVIEW B4): pid-only temp names collided across
+    # threads (WinError 32, lost episodes). 8 threads x 20 records on one
+    # manifest must leave a valid file with every episode and no temps.
+    out = tmp_path / "run.json"
+    manifest = _manifest(output_path=str(out))
+    errors = []
+
+    def worker(tid):
+        try:
+            for i in range(20):
+                manifest.record_episode(
+                    task_id=f"t{tid}-{i}", passed=True, wall_s=0.1,
+                )
+        except BaseException:  # collected and asserted below
+            errors.append(traceback.format_exc())
+
+    threads = [threading.Thread(target=worker, args=(t,)) for t in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    assert errors == []
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert len(data["episodes"]) == 160
+    assert {e["task_id"] for e in data["episodes"]} == {
+        f"t{tid}-{i}" for tid in range(8) for i in range(20)
+    }
+    assert all(e["wall_s"] == e["latency_s"] == 0.1 for e in data["episodes"])
+    assert data["summary"]["scored_denominator"] == 160
+    assert list(tmp_path.glob(".*.tmp*")) == []
+    assert [p for p in tmp_path.iterdir() if p.name != "run.json"] == []
 
 
 def test_truncated_temp_does_not_corrupt_destination(tmp_path):

@@ -21,11 +21,17 @@ stopped/crashed run still leaves valid data.
 
 Resume identity (Wave-2): an episode counts as done only if its stored
 ``config_hash`` -- over ``(model, base seed, sampling_hash,
-task_set_hash)`` -- matches the current run's config, it carries no
-error, and its ``code`` is denominator-eligible (scored). Mismatched
-episodes are dropped and counted (``resume_mismatch_count``), error /
-infra / budget episodes are retriable and re-run; configs are never
-silently mixed. ``--noop-control`` runs one scripted no-op episode on
+task_set_hash)`` plus grader/tau2 provenance, budgets, timeout and
+repair params -- matches the current run's config, its
+``(task_id, arm, trial, derived_seed)`` key verifies against the
+current seed derivation, it carries no error, and its ``code`` is
+denominator-eligible (scored). Mismatched episodes are dropped,
+counted (``resume_mismatch_count``) and archived to a
+``.resume-dropped.json`` sidecar before ``--out`` is overwritten;
+error / infra / budget episodes are retriable and re-run; configs are
+never silently mixed. Served provider/model are verified against the
+requested pin per episode (``pin_verified``/``pin_mismatch`` stamps;
+``summarize`` reports ``pin_mismatch_count``). ``--noop-control`` runs one scripted no-op episode on
 the first DB-effect task (no LLM/API calls) asserting the gold-derived
 contract is unsatisfied with reward 0.
 """
@@ -51,12 +57,15 @@ from benchmark.harness_lib import (
 )
 from benchmark.live_repair.harness import (
     ORACLE_GOLD_DERIVED,
+    atomic_write_json,
     build_llm_args,
     compute_config_hash,
     derived_seed,
     endpoint_info,
     episode_code,
+    episode_resume_key,
     partition_resume,
+    provider_pin_attempt_info,
     provider_pin_for_model,
     sampling_hash,
 )
@@ -86,6 +95,15 @@ class PilotManifest(RunManifest):
             "summary": dict(self.pilot_summary),
         }
 
+    def flush(self, output_path=None) -> Path:
+        """Route every pilot write through ``atomic_write_json`` (unique
+        temp + fsync + os.replace); no truncating in-place writes."""
+        target = Path(output_path) if output_path is not None else (
+            Path(self.output_path) if self.output_path else None)
+        if target is None:
+            raise ValueError("flush() requires an output_path (none set on manifest)")
+        return atomic_write_json(target, self.to_dict())
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -111,13 +129,20 @@ def select_tasks(tasks, num_tasks: int, task_ids: list[str] | None):
     Wave-2: always makes a *full pass* over ``tasks`` -- the returned
     skipped list is the complete set of no-diff ids in the universe, not
     truncated where the cap filled, so denominators are frozen/stamped.
+
+    Explicit ``--task-ids`` override ``num_tasks``: they are deduplicated
+    preserving order and truncated only at the hard cap
+    (``MAX_TASKS_HARD``), loudly (this function prints and ``main`` stamps
+    ``task_ids_truncation`` in meta) -- never silently cut to the default
+    ``--num-tasks``.
     """
     from benchmark.live_repair.gold_contracts import expected_snapshots, required_effects
 
     by_id = {str(t.id): t for t in tasks}
     if task_ids:
+        deduped = list(dict.fromkeys(str(t) for t in task_ids))
         selected = []
-        for tid in task_ids:
+        for tid in deduped:
             if tid not in by_id:
                 raise SystemExit(f"task id {tid} not found in airline base split")
             selected.append(by_id[tid])
@@ -139,7 +164,12 @@ def select_tasks(tasks, num_tasks: int, task_ids: list[str] | None):
                 continue
             if not has_diff(task):
                 skipped_no_diff.append(str(task.id))
-        chosen = ordered[:num_tasks]
+        chosen = ordered[:MAX_TASKS_HARD]
+        if len(chosen) < len(ordered):
+            dropped = [str(t.id) for t in ordered[len(chosen):]]
+            print(f"WARNING: explicit --task-ids truncated at hard cap "
+                  f"{MAX_TASKS_HARD}: dropped {dropped} "
+                  f"({len(ordered)} requested, {len(chosen)} selected)")
         return chosen, skipped_no_diff
 
     chosen = []
@@ -195,6 +225,15 @@ def summarize(episodes: list[dict]) -> dict:
     by_code = {}
     for e in episodes:
         by_code[episode_code(e).value] = by_code.get(episode_code(e).value, 0) + 1
+    # Pin verification is a flag, not a code change: mismatched episodes keep
+    # their code/denominator treatment but are counted here so they are
+    # never silently presented as verified-pinned runs.
+    pin_mismatch_count = sum(1 for e in episodes if e.get("pin_mismatch"))
+    pin_verified_count = sum(1 for e in episodes if e.get("pin_verified") is True)
+    pin_unknown_count = sum(1 for e in episodes if e.get("pin_verified") is None)
+    for arm in ("control", "repair"):
+        arms[arm]["pin_mismatch_count"] = sum(
+            1 for e in episodes if e.get("arm") == arm and e.get("pin_mismatch"))
     return {
         "arms": arms,
         "paired_repair_minus_control_deltas": paired_deltas,
@@ -203,6 +242,9 @@ def summarize(episodes: list[dict]) -> dict:
         "by_code": by_code,
         "n_total_episodes": len(episodes),
         "n_scored_denominator": sum(1 for e in episodes if _eligible(e)),
+        "pin_mismatch_count": pin_mismatch_count,
+        "pin_verified_count": pin_verified_count,
+        "pin_unknown_count": pin_unknown_count,
     }
 
 
@@ -228,7 +270,11 @@ def _budget_row(task_id: str, arm: str, *, model: str, base_seed: int,
         "llm_args_user": dict(llm_args_user),
         "endpoint_class": endpoint["endpoint_class"],
         "endpoint": endpoint,
-        "provider_pin": provider_pin_for_model(model),
+        "provider_pin": llm_args_agent.get("provider_pin", provider_pin_for_model(model)),
+        "pin_skipped_reason": llm_args_agent.get("pin_skipped_reason"),
+        "pin_verified": None,
+        "pin_mismatch": False,
+        "pin_mismatch_detail": "budget-stop row; no episode served, pin acceptance unknown",
         "budget": budget.to_dict(),
         "budget_exceeded_field": exceeded_field,
         "budget_stop_reason": reason,
@@ -269,7 +315,11 @@ def main(argv=None) -> int:
     num_tasks = min(args.num_tasks, MAX_TASKS_HARD)
     if args.num_tasks > MAX_TASKS_HARD:
         print(f"note: --num-tasks {args.num_tasks} capped at hard max {MAX_TASKS_HARD}")
-    task_ids = [t.strip() for t in args.task_ids.split(",")] if args.task_ids else None
+    task_ids = [t.strip() for t in args.task_ids.split(",") if t.strip()] if args.task_ids else None
+    if task_ids:
+        # Dedupe preserving order; explicit ids override --num-tasks and are
+        # truncated only at the hard cap (stamped in meta below).
+        task_ids = list(dict.fromkeys(task_ids))
 
     from benchmark.live_repair.tau2_bootstrap import bootstrap, tau2_file
 
@@ -302,14 +352,33 @@ def main(argv=None) -> int:
           f"{'...' if len(skipped_no_diff) > 20 else ''} (n={len(skipped_no_diff)})")
 
     chosen_ids = [str(t.id) for t in chosen]
+    dropped_task_ids = [t for t in (task_ids or []) if t not in chosen_ids]
+    task_ids_truncated = bool(task_ids) and len(chosen_ids) < len(task_ids)
+    if task_ids_truncated:
+        print(f"WARNING: explicit --task-ids truncated at hard cap "
+              f"{MAX_TASKS_HARD}: dropped {dropped_task_ids} "
+              f"({len(task_ids)} requested, {len(chosen_ids)} selected)")
     task_set_hash = compute_task_set_hash(chosen_ids)
     task_set_hash_universe = compute_task_set_hash([str(t.id) for t in all_tasks])
-    cfg_hash = compute_config_hash(
-        model=model, base_seed=args.seed,
-        sampling_hash_value=samp_hash, task_set_hash=task_set_hash)
     pilot_budget = Budget(max_cost_usd=float(args.max_spend),
                           max_steps=MAX_EPISODES_HARD)
     fingerprint = environment_fingerprint()
+    _tau2_version = boot.get("tau2_version") if isinstance(boot.get("tau2_version"), dict) else {}
+    _airline_sha = boot.get("airline_file_sha256") or {}
+    cfg_hash = compute_config_hash(
+        model=model, base_seed=args.seed,
+        sampling_hash_value=samp_hash, task_set_hash=task_set_hash,
+        extra={
+            "budgets": pilot_budget.to_dict(),
+            "episode_timeout_s": float(args.episode_timeout),
+            "max_repair_steps": int(args.max_repair_steps),
+            "spend_cap_usd": float(args.max_spend),
+            "tau2_git_commit": _tau2_version.get("git_commit"),
+            "tau2_metadata_versions": _tau2_version.get("metadata_versions") or {},
+            "airline_file_sha256": _airline_sha,
+            "policy_file_sha256": _airline_sha.get("policy.md") if isinstance(_airline_sha, dict) else None,
+            "environment_fingerprint": fingerprint,
+        })
     meta = {
         "started_at": _now(),
         "domain": "airline",
@@ -328,11 +397,24 @@ def main(argv=None) -> int:
         "endpoint_class": endpoint["endpoint_class"],
         "endpoint": endpoint,
         "endpoint_fallback_from_openrouter": endpoint["fallback_from_openrouter"],
-        "provider_pin": provider_pin_for_model(model) if pin_enabled else None,
+        "provider_pin": llm_args_agent.get("provider_pin"),
+        "pin_skipped_reason": llm_args_agent.get("pin_skipped_reason"),
         "provider_pinning_attempt": {
-            "attempted": bool(pin_enabled and provider_pin_for_model(model)),
-            "pin": provider_pin_for_model(model) if pin_enabled else None,
+            "attempted": llm_args_agent.get("provider_pin") is not None,
+            "pin": llm_args_agent.get("provider_pin"),
+            "pin_skipped_reason": llm_args_agent.get("pin_skipped_reason"),
             "endpoint_class": endpoint["endpoint_class"],
+        },
+        "task_ids_truncation": {
+            "requested_task_ids": list(task_ids) if task_ids else None,
+            "num_tasks_requested": int(args.num_tasks),
+            "effective_num_tasks": int(num_tasks),
+            "selected_task_ids": chosen_ids,
+            "truncated": task_ids_truncated,
+            "dropped_task_ids": dropped_task_ids,
+            "hard_cap": MAX_TASKS_HARD,
+            "note": ("explicit --task-ids override --num-tasks; truncated only "
+                     "at the hard cap" if task_ids else None),
         },
         "seed": args.seed,
         "base_seed": args.seed,
@@ -363,20 +445,42 @@ def main(argv=None) -> int:
     resume_info = {"resumed": False, "mismatch_count": 0, "retriable_count": 0,
                    "mismatch_keys": [], "retriable_keys": []}
     failure_log: list[str] = []
+    if task_ids_truncated:
+        failure_log.append(
+            f"explicit --task-ids truncated at hard cap {MAX_TASKS_HARD}: "
+            f"dropped {dropped_task_ids}")
     if args.resume and out_path.exists():
         try:
             prior = json.loads(out_path.read_text(encoding="utf-8"))
             prior_episodes = prior.get("episodes", [])
             episodes, done_keys, mismatch, retriable = partition_resume(
-                prior_episodes, cfg_hash)
+                prior_episodes, cfg_hash, base_seed=args.seed)
+            # Archive dropped episodes BEFORE the first write_out overwrites
+            # --out, so a resume with a changed config never irreversibly
+            # destroys prior (possibly expensive) results.
+            dropped_archive_path = None
+            if mismatch or retriable:
+                dropped_archive_path = out_path.with_name(
+                    out_path.name + ".resume-dropped.json")
+                atomic_write_json(dropped_archive_path, {
+                    "archived_from": str(out_path),
+                    "prior_config_hash": (prior.get("meta") or {}).get("config_hash"),
+                    "prior_model": (prior.get("meta") or {}).get("model"),
+                    "mismatch_count": len(mismatch),
+                    "retriable_count": len(retriable),
+                    "mismatch": mismatch,
+                    "retriable": retriable,
+                })
             resume_info = {
                 "resumed": True,
                 "prior_count": len(prior_episodes),
                 "kept_count": len(episodes),
                 "mismatch_count": len(mismatch),
                 "retriable_count": len(retriable),
-                "mismatch_keys": [[str(e.get("task_id")), e.get("arm")] for e in mismatch],
-                "retriable_keys": [[str(e.get("task_id")), e.get("arm")] for e in retriable],
+                "mismatch_keys": [list(episode_resume_key(e)) for e in mismatch],
+                "retriable_keys": [list(episode_resume_key(e)) for e in retriable],
+                "dropped_archive_path":
+                    str(dropped_archive_path) if dropped_archive_path else None,
             }
             meta["resume"] = resume_info
             if mismatch:
@@ -395,6 +499,14 @@ def main(argv=None) -> int:
         except Exception as exc:
             print(f"resume: could not read prior output ({exc}); starting fresh")
             episodes = []
+            # Preserve the unreadable prior file before any overwrite.
+            try:
+                atomic_write_json(out_path.with_name(out_path.name + ".unreadable.json"),
+                                  {"unreadable_prior_output":
+                                   out_path.read_text(encoding="utf-8", errors="replace"),
+                                   "resume_error": f"{type(exc).__name__}: {exc}"})
+            except Exception:
+                pass
             failure_log.append(f"resume: could not read prior output ({exc}); starting fresh")
     else:
         meta["resume"] = resume_info
@@ -452,7 +564,7 @@ def main(argv=None) -> int:
 
     from benchmark.live_repair.repair_runner import run_episode
 
-    _, done_keys, _, _ = partition_resume(episodes, cfg_hash)
+    _, done_keys, _, _ = partition_resume(episodes, cfg_hash, base_seed=args.seed)
     done = set(done_keys)
     spent = sum(float(e.get("cost_usd") or 0.0) for e in episodes)
     last_cost = 0.0
@@ -461,7 +573,9 @@ def main(argv=None) -> int:
 
     for task in chosen:
         for arm in arms:
-            if (str(task.id), arm) in done:
+            done_key = (str(task.id), arm, 0,
+                        derived_seed(args.seed, str(task.id), arm, 0))
+            if done_key in done:
                 print(f"skip done task={task.id} arm={arm}")
                 continue
             ep_cap = pilot_budget.exceeded_field(steps=len(episodes))
@@ -515,7 +629,7 @@ def main(argv=None) -> int:
                 if episode_code(record) is FailureCode.INFRA_ERROR:
                     consecutive_errors += 1
                 else:
-                    done.add((str(task.id), arm))
+                    done.add(done_key)
                     consecutive_errors = 0
                 last_cost = float(record.get("cost_usd") or 0.0)
                 spent += last_cost
@@ -548,7 +662,11 @@ def main(argv=None) -> int:
                     "llm_args_user": dict(llm_args_user),
                     "endpoint_class": endpoint["endpoint_class"],
                     "endpoint": endpoint,
-                    "provider_pin": provider_pin_for_model(model) if pin_enabled else None,
+                    "provider_pin": llm_args_agent.get("provider_pin"),
+                    "pin_skipped_reason": llm_args_agent.get("pin_skipped_reason"),
+                    "pin_verified": None,
+                    "pin_mismatch": False,
+                    "pin_mismatch_detail": "episode raised before serving; pin acceptance unknown",
                     "budget": pilot_budget.to_dict(),
                     "error": msg, "wall_seconds": round(time.time() - t0, 1),
                     "cost_usd": 0.0, "reward": None, "db_match": None,

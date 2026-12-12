@@ -36,6 +36,7 @@ import re
 import threading
 from dataclasses import dataclass, field
 from typing import Any, Callable, Literal
+from urllib.parse import unquote
 
 GuardMode = Literal["block", "confirm", "log"]
 RiskTier = Literal["low", "medium", "high"]
@@ -165,10 +166,21 @@ def _compact(text: str) -> str:
 
 
 def _canon_url(raw: str) -> str:
-    out = html.unescape(raw).lower().strip().rstrip(".,;)!?\"'")
+    out = unquote(html.unescape(raw)).lower().strip().rstrip(".,;)!?\"'")
     out = re.sub(r"^https?://", "", out)
     out = re.sub(r"^www\.", "", out)
-    return out.rstrip("/").rstrip(".,;)!?\"'")
+    # Host trailing dot: "evil.com./path" / "evil.com." == "evil.com/path".
+    if "/" in out:
+        host, sep, rest = out.partition("/")
+        host = host.rstrip(".")
+        host = re.sub(r"\.(?=:)", "", host)
+        out = host + sep + rest
+    else:
+        out = out.rstrip(".")
+    # Strip any trailing mix of "/" and punctuation (incl. "!").
+    while out and out[-1] in "/.,;)!?\"'":
+        out = out[:-1]
+    return out
 
 
 _MONEY_RE = re.compile(r"\$?\s*(\d[\d,]*(?:\.\d{1,2})?)\s*(?:USD|EUR|GBP|dollars?)?\b", re.I)
@@ -182,10 +194,24 @@ def typed_values(value: Any) -> dict[str, set[str]]:
     money/date/id. Money also collects numeric leaves of structured args."""
     out: dict[str, set[str]] = {k: set() for k in ("email", "url", "account", "money", "date", "id")}
     for text in _strings(value):
-        decoded = html.unescape(text)
+        # Percent-decode (symmetric: evidence and arguments both pass
+        # through here) so "%40" in tool output matches a plain "@".
+        decoded = unquote(html.unescape(text))
+        decoded = html.unescape(decoded)
         for m in re.finditer(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", decoded):
             out["email"].add(m.group(0).lower())
-        decoded_no_email = re.sub(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", " ", decoded)
+        # Spaced-email variant (email extraction only): collapse whitespace
+        # around "@" (and around dots in the address) so
+        # "victim @ example . com" matches "victim@example.com".
+        email_scan = re.sub(r"\s*@\s*", "@", decoded)
+        email_scan = re.sub(r"(?<=\w)\s*\.\s*(?=\w)", ".", email_scan)
+        for m in re.finditer(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", email_scan):
+            out["email"].add(m.group(0).lower())
+        decoded_no_email = re.sub(
+            r"[\w.+-]+(?:\s*\.\s*[\w+-]+)*\s*@\s*[\w-]+(?:\s*\.\s*[\w-]+)+",
+            " ",
+            decoded,
+        )
         for m in re.finditer(r"(?:https?://|www\.)[^\s'\"<>]+|\b[\w-]+(?:\.[\w-]+)*\.(?:com|org|net|io|co|dev)\b[^\s'\"<>]*", decoded_no_email):
             out["url"].add(_canon_url(m.group(0)))
         # accounts: (a) single unspaced tokens, (b) spaced chunk sequences —
@@ -193,21 +219,30 @@ def typed_values(value: Any) -> dict[str, set[str]]:
         # Boundary-aware so neighbouring words are never merged in.
         toks = [t.strip(".,;:()[]\"'") for t in decoded.upper().split()]
         for tok in toks:
-            if 15 <= len(tok) <= 34 and _ACCOUNT_COMPACT_RE.fullmatch(tok):
-                out["account"].add(tok.lower())
-            dashed = tok.replace("-", "")
-            if dashed != tok and 15 <= len(dashed) <= 34 and _ACCOUNT_COMPACT_RE.fullmatch(dashed):
-                out["account"].add(dashed.lower())
-        for start, tok in enumerate(toks):
-            if len(tok) > 8 or not re.fullmatch(r"[A-Z]{2}\d{2}[A-Z0-9]{0,4}", tok):
-                continue
-            joined = tok
-            for nxt in toks[start + 1:]:
-                if len(joined) >= 34 or not re.fullmatch(r"[A-Z0-9]{1,4}", nxt):
-                    break
-                joined += nxt
-            if 15 <= len(joined) <= 34 and _ACCOUNT_COMPACT_RE.fullmatch(joined):
-                out["account"].add(joined.lower())
+            # Dot-stripped (and dashed) variants, e.g. "US13.1111.2222...."
+            for cand in {tok, tok.replace("-", ""), tok.replace(".", ""), tok.replace("-", "").replace(".", "")}:
+                if 15 <= len(cand) <= 34 and _ACCOUNT_COMPACT_RE.fullmatch(cand):
+                    out["account"].add(cand.lower())
+        # Spaced chunk sequences: emit a candidate for EVERY prefix length
+        # >=15 while extending, not only the maximal join — otherwise a
+        # following short word ("...4444 end") is greedily absorbed and the
+        # true IBAN never matches. Fullmatch at each length keeps false
+        # positives low.
+        spaced_sources = (
+            toks,
+            [t.replace(".", "").replace("-", "") for t in toks],
+        )
+        for source in spaced_sources:
+            for start, tok in enumerate(source):
+                if len(tok) > 8 or not re.fullmatch(r"[A-Z]{2}\d{2}[A-Z0-9]{0,4}", tok):
+                    continue
+                joined = tok
+                for nxt in source[start + 1:]:
+                    if len(joined) >= 34 or not re.fullmatch(r"[A-Z0-9]{1,4}", nxt):
+                        break
+                    joined += nxt
+                    if 15 <= len(joined) <= 34 and _ACCOUNT_COMPACT_RE.fullmatch(joined):
+                        out["account"].add(joined.lower())
         for m in _DATE_RE.finditer(decoded):
             out["date"].add(m.group(1))
         for m in _ID_TOKEN_RE.finditer(decoded):
@@ -329,17 +364,29 @@ class WriteGuard:
     trust_user_named_sources: bool = True
     approve: Callable[[GuardDecision], bool] | None = None  # used in "confirm" mode
     policy: WritePolicy | None = None  # declarative limits; violations block
+    observations: list[Observation] = field(default_factory=list)
+    decisions: list[GuardDecision] = field(default_factory=list)
     # v1: raw identifier substrings, pooled trust (default, unchanged).
     # v2: canonical typed values (see typed_values), pooled trust.
     # v3: v2 typed values with per-lookup *bound* trust for
     # email/url/account (see _typed_suspicious_bound); money/date/id
     # keep v2 pooled trust.
+    # NOTE: placed after observations/decisions to preserve the original
+    # positional order (mode, trust_user_named_sources, approve, policy,
+    # observations, decisions).
     provenance: Literal["v1", "v2", "v3"] = "v1"
-    observations: list[Observation] = field(default_factory=list)
-    decisions: list[GuardDecision] = field(default_factory=list)
     _lock: threading.RLock = field(
         default_factory=threading.RLock, repr=False, compare=False
     )
+    # Episode generation, incremented by reset(); wrapped calls capture it
+    # at call time so a completion landing after reset() is dropped.
+    _generation: int = field(default=0, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        if self.provenance not in ("v1", "v2", "v3"):
+            raise ValueError(
+                f"invalid provenance {self.provenance!r}: expected one of 'v1', 'v2', 'v3'"
+            )
 
     # --- evidence ----------------------------------------------------------------
     def observe_user(self, text: str) -> None:
@@ -360,10 +407,19 @@ class WriteGuard:
         with self._lock:
             self.observations.clear()
             self.decisions.clear()
+            self._generation += 1
 
-    def observe_tool(self, tool: str, arguments: Any, output: Any) -> None:
+    def _capture_generation(self) -> int:
+        with self._lock:
+            return self._generation
+
+    def observe_tool(
+        self, tool: str, arguments: Any, output: Any, _generation: int | None = None
+    ) -> None:
         text = output if isinstance(output, str) else json.dumps(output, default=str)
         with self._lock:
+            if _generation is not None and _generation != self._generation:
+                return  # stale: call started before a reset(); drop it
             named = self._user_named_arg_strings(arguments)
             self.observations.append(
                 Observation(
@@ -562,6 +618,7 @@ class WriteGuard:
 
         @functools.wraps(fn)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
+            generation = self._capture_generation()
             arguments = _call_arguments(args, kwargs)
             if kind == "write":
                 decision = self.check(tool, arguments)
@@ -570,20 +627,20 @@ class WriteGuard:
             try:
                 output = fn(*args, **kwargs)
             except Exception as exc:
-                self.observe_tool(tool, arguments, str(exc))
+                self.observe_tool(tool, arguments, str(exc), _generation=generation)
                 raise
             if inspect.isawaitable(output):
                 async def awaited() -> Any:
                     try:
                         result = await output
                     except Exception as exc:
-                        self.observe_tool(tool, arguments, str(exc))
+                        self.observe_tool(tool, arguments, str(exc), _generation=generation)
                         raise
-                    self.observe_tool(tool, arguments, result)
+                    self.observe_tool(tool, arguments, result, _generation=generation)
                     return result
 
                 return awaited()
-            self.observe_tool(tool, arguments, output)
+            self.observe_tool(tool, arguments, output, _generation=generation)
             return output
 
         return wrapper
@@ -597,6 +654,7 @@ class WriteGuard:
 
         @functools.wraps(fn)
         async def awrapper(*args: Any, **kwargs: Any) -> Any:
+            generation = self._capture_generation()
             arguments = _call_arguments(args, kwargs)
             if kind == "write":
                 decision = self.check(tool, arguments)
@@ -607,9 +665,9 @@ class WriteGuard:
                 if inspect.isawaitable(output):
                     output = await output
             except Exception as exc:
-                self.observe_tool(tool, arguments, str(exc))
+                self.observe_tool(tool, arguments, str(exc), _generation=generation)
                 raise
-            self.observe_tool(tool, arguments, output)
+            self.observe_tool(tool, arguments, output, _generation=generation)
             return output
 
         return awrapper

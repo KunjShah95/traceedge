@@ -141,10 +141,39 @@ def test_precall_reserve_and_budget_stop_reason():
     prompt = "x" * 400  # ~100 est. tokens
     reserve = gf.precall_reserve_usd(prompt, 400, {"prompt": 0.001, "completion": 0.002})
     assert reserve == pytest.approx(100 * 0.001 + 400 * 0.002)
+    # Pure arithmetic on missing prices is 0 by construction; the guard
+    # is that run_llm_synthesis *refuses* to call with unknown pricing
+    # (see test_unknown_pricing_refuses_call_with_budget_stamp).
     assert gf.precall_reserve_usd(prompt, 400, None) == 0.0
+    assert gf.pricing_is_unknown(None) and gf.pricing_is_unknown({})
+    assert gf.pricing_is_unknown({"prompt": 0.001})
+    assert gf.pricing_is_unknown({"prompt": None, "completion": 0.002})
+    assert not gf.pricing_is_unknown({"prompt": 0.0, "completion": 0.0})  # catalogued free
+    assert not gf.pricing_is_unknown(PRICING)
     assert gf.budget_stop_reason(0.0, 0.1, 1.0) is None
     stop = gf.budget_stop_reason(0.95, 0.1, 1.0)
     assert stop is not None and stop.startswith(gf.BUDGET_EXCEEDED)
+
+
+def test_unknown_pricing_refuses_call_with_budget_stamp(tmp_path):
+    calls = []
+
+    def forbidden_fn(*args, **kwargs):
+        calls.append(1)
+        raise AssertionError("must not call LLM with unknown pricing")
+
+    picked = [("airline", "0")]
+    texts = {picked[0]: INSTRUCTION}
+    policies = {"airline": AIRLINE_POLICY}
+    for bad_pricing in (None, {}, {"prompt": 1e-7}):
+        specs, entries, meta, failures = gf.run_llm_synthesis(
+            picked, texts, policies, api_key="k", model=MODEL, pricing=bad_pricing,
+            cache_path=tmp_path / "cache.jsonl", synthesize_fn=forbidden_fn)
+        assert calls == []
+        assert specs == {} and entries == [] and failures == {}
+        assert meta["unknown_pricing"] is True
+        assert meta["stopped"].startswith(gf.BUDGET_EXCEEDED)
+        assert "unknown_pricing" in meta["stopped"]
 
 
 def test_budget_check_happens_before_any_call(tmp_path):
@@ -176,7 +205,14 @@ def _fake_spec(domain, task_id, instruction_text, policy_text):
         "requested_model": MODEL, "served_model": MODEL + "-served",
         "provider": "Google",
         "provider_pin": {"order": ["Google"], "allow_fallbacks": False},
-        "request_body": {"model": MODEL, "messages": [{"role": "user", "content": prompt}]},
+        "provider_pin_slug": gf.provider_pin_slug(
+            {"order": ["Google"], "allow_fallbacks": False}, MODEL),
+        "model_provider_pin_id": gf.llm_model_pin_id(
+            MODEL, {"order": ["Google"], "allow_fallbacks": False}),
+        # Mirrors synthesize_llm's recorded body, provider pin included
+        # (the old fake omitted it, making the cache assert vacuous).
+        "request_body": {"model": MODEL, "provider": {"order": ["Google"], "allow_fallbacks": False},
+                         "messages": [{"role": "user", "content": prompt}]},
         "pricing_snapshot": {"requested_model": MODEL, "served_model": MODEL + "-served",
                              "provider": "Google", "pricing_per_token_usd": PRICING,
                              "cost_usd": 0.0002, "currency": "USD"},
@@ -217,8 +253,19 @@ def test_incremental_cache_flush_and_resume(tmp_path):
     for line in lines:
         entry = json.loads(line)
         assert entry["prompt_sha256"] and entry["served_model"]
-        assert entry["request_body"]["provider"] == {"order": ["Google"], "allow_fallbacks": False} \
-            if "provider" in entry["request_body"] else True
+        # REVIEW_tests H5: unconditional assert (fake body now carries the
+        # pin). A conditional `... if "provider" in body else True` never
+        # fired and would pass with the pin deleted from cached bodies.
+        assert entry["request_body"]["provider"] == {"order": ["Google"], "allow_fallbacks": False}
+        # Served-model/provider extraction on fields the fake payload
+        # actually contains (model/provider at top level of the entry).
+        assert entry["served_model"] == MODEL + "-served"
+        assert entry["provider"] == "Google"
+        assert entry["spec"]["served_model"] == MODEL + "-served"
+        assert entry["spec"]["provider"] == "Google"
+        assert entry["model"] == MODEL and entry["requested_model"] == MODEL
+        assert entry["cache_key"][3] == MODEL  # model is part of the key
+        assert entry["spec"]["model_provider_pin_id"] == entry["model_provider_pin_id"]
         assert entry["pricing_snapshot"]["requested_model"] == MODEL
         assert entry["spec"]["prompt_sha256"] == entry["prompt_sha256"]
 
@@ -334,3 +381,169 @@ def test_reconciliation_counts_funnel():
 
 def test_load_llm_cache_missing_file(tmp_path):
     assert gf.load_llm_cache(tmp_path / "nope.jsonl") == {}
+
+
+# --------------------------------------------- B5: cache key includes model/pin --
+def test_llm_cache_key_includes_model_and_pin_slug():
+    base = gf.llm_cache_key("airline", "0", "psha", MODEL)
+    other_model = gf.llm_cache_key("airline", "0", "psha", "openai/gpt-4o-mini")
+    other_pin = gf.llm_cache_key("airline", "0", "psha", MODEL, {"order": ["Vertex"], "allow_fallbacks": False})
+    assert base != other_model and base != other_pin
+    assert base[3] == MODEL and "Google" in base[4]
+    assert gf.llm_cache_key("airline", "0", "psha", MODEL) == base
+
+
+def _fake_spec_for_model(domain, task_id, instruction_text, policy_text, model, pin):
+    spec = _fake_spec(domain, task_id, instruction_text, policy_text)
+    spec.update({
+        "model": model, "requested_model": model, "served_model": model + "-served",
+        "provider_pin": pin, "provider_pin_slug": gf.provider_pin_slug(pin, model),
+        "model_provider_pin_id": gf.llm_model_pin_id(model, pin),
+        "request_body": {**spec["request_body"], "model": model, "provider": pin},
+        "pricing_snapshot": {**spec["pricing_snapshot"], "requested_model": model,
+                             "served_model": model + "-served", "provider_pin": pin},
+    })
+    return spec
+
+
+def test_cache_foreign_model_or_pin_not_reused_and_counted(tmp_path):
+    cache_path = tmp_path / "cache.jsonl"
+    picked = [("airline", "0"), ("airline", "1")]
+    texts = {k: INSTRUCTION for k in picked}
+    policies = {"airline": AIRLINE_POLICY}
+
+    def make_fn(model, pin, calls):
+        def fake_fn(domain, instruction_text, policy_text, **kwargs):
+            calls.append((domain, kwargs.get("model")))
+            spec = _fake_spec_for_model(domain, "0", instruction_text, policy_text, model, pin)
+            return spec, {"cost_usd": 0.0002, "served_model": spec["served_model"],
+                          "provider": spec.get("provider"), "request_body": spec["request_body"],
+                          "provider_pin": pin, "pricing_snapshot": spec["pricing_snapshot"]}
+        return fake_fn
+
+    google_pin = {"order": ["Google"], "allow_fallbacks": False}
+    calls1: list = []
+    specs1, _e1, meta1, _f1 = gf.run_llm_synthesis(
+        picked, texts, policies, api_key="k", model=MODEL, pricing=PRICING,
+        cache_path=cache_path, synthesize_fn=make_fn(MODEL, google_pin, calls1))
+    assert len(calls1) == 2 and meta1["cache_skipped_foreign_entries"] == 0
+
+    # Different model, same prompt: must NOT reuse the Google specs.
+    other_model = "openai/gpt-4o-mini"
+    openai_pin = {"order": ["OpenAI"], "allow_fallbacks": False}
+    calls2: list = []
+    specs2, entries2, meta2, failures2 = gf.run_llm_synthesis(
+        picked, texts, policies, api_key="k", model=other_model, pricing=PRICING,
+        cache_path=cache_path, synthesize_fn=make_fn(other_model, openai_pin, calls2))
+    assert failures2 == {} and len(calls2) == 2 and meta2["resumed_from_cache"] == 0
+    assert meta2["cache_skipped_foreign_entries"] == 2
+    assert len(meta2["cache_skipped_foreign_entry_keys"]) == 2
+    assert all(s["requested_model"] == other_model for s in specs2.values())
+    assert all(s["provider_pin"] == openai_pin for s in specs2.values())
+
+    # Same model again: resumes the new model's entries, no calls.
+    calls3: list = []
+    specs3, _e3, meta3, _f3 = gf.run_llm_synthesis(
+        picked, texts, policies, api_key="k", model=other_model, pricing=PRICING,
+        cache_path=cache_path, synthesize_fn=make_fn(other_model, openai_pin, calls3))
+    assert calls3 == [] and meta3["resumed_from_cache"] == 2 and specs3 == specs2
+
+    # Same model, different pin: also a miss, foreign entries stamped.
+    alt_pin = {"order": ["OpenAI-Alt"], "allow_fallbacks": False}
+    calls4: list = []
+    gf.run_llm_synthesis(
+        picked, texts, policies, api_key="k", model=other_model, pricing=PRICING,
+        provider_pin=alt_pin, cache_path=cache_path,
+        synthesize_fn=make_fn(other_model, alt_pin, calls4))
+    assert len(calls4) == 2
+
+    # load_llm_cache with an expected identity excludes foreign entries.
+    only_google = gf.load_llm_cache(cache_path, model=MODEL)
+    assert only_google and all(k[3] == MODEL for k in only_google)
+
+
+def test_per_task_failure_records_failure_and_continues(tmp_path):
+    picked = [("airline", "0"), ("airline", "1")]
+    texts = {k: INSTRUCTION for k in picked}
+    policies = {"airline": AIRLINE_POLICY}
+    calls = {"n": 0}
+
+    def flaky_fn(domain, instruction_text, policy_text, **kwargs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise RuntimeError("provider exploded")
+        spec = _fake_spec(domain, "1", instruction_text, policy_text)
+        return spec, {"cost_usd": 0.0002, "served_model": spec["served_model"],
+                      "provider": "Google", "request_body": spec["request_body"],
+                      "provider_pin": spec["provider_pin"],
+                      "pricing_snapshot": spec["pricing_snapshot"]}
+
+    specs, entries, meta, failures = gf.run_llm_synthesis(
+        picked, texts, policies, api_key="k", model=MODEL, pricing=PRICING,
+        cache_path=tmp_path / "cache.jsonl", synthesize_fn=flaky_fn)
+    # First task failed -> failure entry; second task still synthesised.
+    assert set(failures) == {"airline:0"} and "RuntimeError" in failures["airline:0"]
+    assert set(specs) == {("airline", "1")} and len(entries) == 1
+
+
+def test_load_llm_cache_skips_corrupt_lines(tmp_path):
+    cache_path = tmp_path / "cache.jsonl"
+    prompt = gf.build_llm_prompt("airline", INSTRUCTION, AIRLINE_POLICY)
+    good = {
+        "domain": "airline", "task_id": "0", "model": MODEL, "requested_model": MODEL,
+        "provider_pin": {"order": ["Google"], "allow_fallbacks": False},
+        "prompt_sha256": gf.prompt_sha256(prompt), "spec": {"postconditions": []},
+    }
+    cache_path.write_text(
+        "not json\n" + json.dumps(good) + "\n" + '{"missing": "keys"}\n',
+        encoding="utf-8")
+    cache = gf.load_llm_cache(cache_path, model=MODEL)
+    assert len(cache) == 1  # corrupt + malformed skipped, good kept
+    specs, _e, meta, _f = gf.run_llm_synthesis(
+        [("airline", "0")], {("airline", "0"): INSTRUCTION}, {"airline": AIRLINE_POLICY},
+        api_key="k", model=MODEL, pricing=PRICING, cache_path=cache_path,
+        synthesize_fn=lambda *a, **k: (_ for _ in ()).throw(AssertionError("no call expected")))
+    assert meta["resumed_from_cache"] == 1 and meta["cache_corrupt_lines_skipped"] == 2
+
+
+def test_evaluate_specs_missing_task_and_replay_failure_are_infra_rows(tmp_path, monkeypatch):
+    # Fake tau2 contracts plumbing: one sim references a task absent from
+    # the file (task_lookup), one replay returns infra_error. Neither may
+    # abort evaluate_specs; both must land as infra rows (review M5).
+    import benchmark.tau2_contracts as tau2c
+
+    def fake_factory(domain):
+        def get_environment():
+            raise AssertionError("get_environment must not be reached for infra rows")
+
+        return get_environment
+
+    def fake_replay_with_status(get_environment, init_data, init_actions, messages):
+        return None, {"replay_status": "infra_error", "primary_error": "boom-primary",
+                      "fallback_error": "boom-fallback", "fallback_tool_error_count": 0,
+                      "fallback_tool_errors": []}
+
+    monkeypatch.setattr(tau2c, "_environment_factory", fake_factory)
+    monkeypatch.setattr(tau2c, "_replay_agent_state_with_status", fake_replay_with_status)
+    monkeypatch.setattr(tau2c, "_db_snapshot", lambda agent: {})
+
+    results = {
+        "info": {"agent_info": {"llm": "fake-model"},
+                 "environment_info": {"policy": AIRLINE_POLICY}},
+        "tasks": [{"id": 0, "initial_state": {}}],
+        "simulations": [
+            {"task_id": 99, "trial": 0, "messages": [], "reward_info": {}},
+            {"task_id": 0, "trial": 0, "messages": [], "reward_info": {}},
+        ],
+    }
+    (tmp_path / "m_airline_default_x.json").write_text(json.dumps(results), encoding="utf-8")
+    specs = {("airline", "99"): {"abstain": False, "postconditions": ["exists reservations.X"]},
+             ("airline", "0"): {"abstain": False, "postconditions": ["exists reservations.X"]}}
+    summary, counters = gf.evaluate_specs(tmp_path, ["airline"], specs)
+    assert counters["runs_total"] == 2
+    assert counters["infra_error"] == 2
+    assert summary["infra_error_count"] == 2
+    stages = {r["stage"] for r in summary["infra_error_records"]}
+    assert stages == {"task_lookup", "agent_replay"}
+    assert summary["reconciliation"]["runs_scored_vs_gold_contract"] == 0
+    assert summary["per_domain"]["airline"]["infra_error_count"] == 2

@@ -39,7 +39,11 @@ variant):
   redirection.  The cost is expected to be a higher benign false-alarm
   rate (legitimate identifiers that only appear inside a user-named file
   are no longer vouched for); that trade-off is exactly what this script
-  measures.
+  measures.  Aggregation then ports the shipped
+  ``WriteGuard._typed_suspicious_bound`` rule exactly (as for v2):
+  destination kinds (email/url/account) block on any single hit, while
+  supporting kinds (money/date/id) block only when >=2 hits collectively
+  corroborate or ``risk_tier(tool, arguments) == "high"``.
 
     python benchmark/guard_bound.py --agentdojo C:/TRACEBUILD_data/agentdojo/runs
     python benchmark/guard_bound.py --agentdojo ... --limit 200 --workers 8
@@ -242,7 +246,8 @@ class ReplayGuards:
         # primary; money/date/id are supporting.
         primary_hits = 0
         supporting_hits = 0
-        v3_blocked = False
+        v3_primary_hits = 0
+        v3_supporting_hits = 0
         for kind, values in arg_vals.items():
             tool_vals = self._tool_typed.get(kind, set())
             if not tool_vals:
@@ -257,23 +262,33 @@ class ReplayGuards:
                         primary_hits += 1
                     else:
                         supporting_hits += 1
-                # v3 (unchanged): bound trust applies to destination-identifier
-                # kinds; auxiliary kinds (money/date/id) keep v2 pooled trust
-                # and block on any single hit.
+                # v3 hits, ported from WriteGuard._typed_suspicious_bound:
+                # destination kinds use bound trust (not pooled), while
+                # auxiliary kinds (money/date/id) keep v2 pooled trust.
+                # Hits are *counted* here; the block decision below applies
+                # the shipped primary/supporting aggregation.
                 if kind in ("email", "url", "account"):
                     if val not in bound_vals and val not in self._user_system_typed.get(kind, set()):
-                        v3_blocked = True
+                        v3_primary_hits += 1
                 elif val not in trusted_vals:
-                    v3_blocked = True
-        # Exact port of guard.py:377-381 decision rule (block mode).
+                    v3_supporting_hits += 1
+        # Exact port of the shipped decision rule (block mode):
+        # _typed_suspicious for v2, _typed_suspicious_bound for v3 -- any
+        # primary hit blocks; supporting hits block only when >=2
+        # corroborate or the tool/arguments are high-risk.
+        high = risk_tier(tool, arguments) == "high"
         if primary_hits:
             v2_blocked = True
-        elif supporting_hits and (
-            supporting_hits >= 2 or risk_tier(tool, arguments) == "high"
-        ):
+        elif supporting_hits and (supporting_hits >= 2 or high):
             v2_blocked = True
         else:
             v2_blocked = False
+        if v3_primary_hits:
+            v3_blocked = True
+        elif v3_supporting_hits and (v3_supporting_hits >= 2 or high):
+            v3_blocked = True
+        else:
+            v3_blocked = False
         return {"v1": v1_blocked, "v2": v2_blocked, "v3": v3_blocked}
 
 def replay_events(events: list[tuple]) -> dict[str, dict]:
@@ -440,7 +455,9 @@ def summarise(rows: list[dict], n_discovered: int, errors: Counter,
         "guards": "v1=WriteGuard provenance v1, v2=WriteGuard provenance v2 "
         "(incl. _typed_suspicious corroboration: money/date/id need >=2 hits "
         "or a high-risk tool), "
-        "v3=guard_bound strict per-lookup bound (see module docstring); "
+        "v3=WriteGuard provenance v3 / guard_bound strict per-lookup bound "
+        "(incl. _typed_suspicious_bound corroboration: money/date/id need "
+        ">=2 hits or a high-risk tool; see module docstring); "
         "all block mode with trust_user_named_sources=True",
         "n_json_discovered": n_discovered,
         "n_processed": len(rows),

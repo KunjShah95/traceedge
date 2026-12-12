@@ -15,7 +15,8 @@
       "seed": 1234,
       "task_id": "task-a",
       "tokens": 120,
-      "trial": 0
+      "trial": 0,
+      "wall_s": 1.5
     },
     {
       "code": "scored",
@@ -25,7 +26,8 @@
       "seed": 1234,
       "task_id": "task-b",
       "tokens": 240,
-      "trial": 0
+      "trial": 0,
+      "wall_s": 2.5
     },
     {
       "code": "infra_error",
@@ -36,11 +38,12 @@
       "seed": 1234,
       "task_id": "task-c",
       "tokens": 0,
-      "trial": 0
+      "trial": 0,
+      "wall_s": 0.25
     }
   ],
   "fingerprint": {
-    "git_commit": "5064c3eee697ae3cdd802fc28264f7e9e4c6653e",
+    "git_commit": "a7ff43dd6da417ddb155fb895e035de670980e88",
     "machine": "AMD64",
     "os": "Windows",
     "os_release": "11",
@@ -62,7 +65,7 @@
       5
     ]
   },
-  "git_commit": "5064c3eee697ae3cdd802fc28264f7e9e4c6653e",
+  "git_commit": "a7ff43dd6da417ddb155fb895e035de670980e88",
   "grader_versions": {
     "exact_match": "1"
   },

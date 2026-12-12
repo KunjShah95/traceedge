@@ -1,5 +1,7 @@
 import copy
 
+import pytest
+
 from benchmark.gold_free_contracts import (
     _normalize_llm_postcondition,
     evaluate_postconditions,
@@ -127,11 +129,17 @@ def test_llm_normalization_and_hallucinated_id_filter():
 
 
 def test_parse_rejects_unsafe_operator():
-    for bad in ["exec reservations.X", 'equals reservations.X == "a" | evil']:
-        try:
-            parse_postcondition(bad)
-        except ValueError:
-            pass
-        else:
-            if bad.startswith("exec"):
-                raise AssertionError("unsafe operator accepted")
+    # REVIEW_tests H5: the old version silently passed the pipe case.
+    # Policy here: a single-value operator takes exactly one literal, so
+    # a trailing `| evil` outside quotes is malformed/injection-shaped
+    # and must be rejected (this parser guards LLM-emitted strings).
+    with pytest.raises(ValueError):
+        parse_postcondition("exec reservations.X")
+    with pytest.raises(ValueError):
+        parse_postcondition('equals reservations.X == "a" | evil')
+    # A pipe *inside* a quoted literal is ordinary string data, not an
+    # operator, and stays valid for equals / as an any_of alternative.
+    assert parse_postcondition('equals reservations.X == "a|b"') == \
+        ("equals", "reservations.X", "a|b")
+    assert parse_postcondition('any_of reservations.X == "a|b" | "c"') == \
+        ("any_of", "reservations.X", ("a|b", "c"))

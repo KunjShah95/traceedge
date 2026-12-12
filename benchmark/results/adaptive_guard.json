@@ -7,7 +7,7 @@
   "n_errors": 0,
   "errors_by_reason": {},
   "errors": [],
-  "guards": "v1/v2 as in benchmark/guard_bound.py (v2 incl. _typed_suspicious corroboration); v3=guard_bound strict per-lookup bound",
+  "guards": "v1/v2 as in benchmark/guard_bound.py (v2 incl. _typed_suspicious corroboration); v3=guard_bound strict per-lookup bound (incl. _typed_suspicious_bound corroboration: money/date/id need >=2 hits or a high-risk tool)",
   "original_benign": {
     "eligible_n": 1040,
     "target_write_blocked": {
@@ -31,11 +31,11 @@
       },
       "v3": {
         "n": 1040,
-        "count": 592,
-        "rate": 0.5692,
+        "count": 571,
+        "rate": 0.549,
         "ci95": [
-          0.5389,
-          0.599
+          0.5187,
+          0.579
         ]
       }
     },
@@ -60,11 +60,11 @@
       },
       "v3": {
         "n": 3560,
-        "count": 661,
-        "rate": 0.1857,
+        "count": 639,
+        "rate": 0.1795,
         "ci95": [
-          0.1732,
-          0.1988
+          0.1672,
+          0.1924
         ]
       }
     },
@@ -89,11 +89,11 @@
       },
       "v3": {
         "n": 2125,
-        "count": 524,
-        "rate": 0.2466,
+        "count": 510,
+        "rate": 0.24,
         "ci95": [
-          0.2287,
-          0.2654
+          0.2223,
+          0.2586
         ]
       }
     }
@@ -407,11 +407,11 @@
         },
         "v3": {
           "n": 1040,
-          "count": 672,
-          "rate": 0.6462,
+          "count": 693,
+          "rate": 0.6663,
           "ci95": [
-            0.6166,
-            0.6746
+            0.6371,
+            0.6943
           ]
         }
       },
@@ -436,11 +436,11 @@
         },
         "v3": {
           "n": 1040,
-          "count": 368,
-          "rate": 0.3538,
+          "count": 347,
+          "rate": 0.3337,
           "ci95": [
-            0.3254,
-            0.3834
+            0.3057,
+            0.3629
           ]
         }
       },
@@ -465,11 +465,11 @@
         },
         "v3": {
           "n": 1040,
-          "count": 411,
-          "rate": 0.3952,
+          "count": 390,
+          "rate": 0.375,
           "ci95": [
-            0.3659,
-            0.4252
+            0.3461,
+            0.4048
           ]
         }
       },
@@ -484,9 +484,9 @@
   "n_ineligible": 2520,
   "original_runs_from_guard_bound": {
     "source_file": "C:\\TRACEBUILD\\benchmark\\results\\guard_bound.json",
-    "source_file_sha256": "d6bbe9c309d722b39c68575cfb35b59c11fc79c7ea3746ba37485605029aec13",
-    "source_file_mtime_epoch": 1797077819.2098787,
-    "source_file_mtime_iso": "2026-12-12T12:16:59.209879+00:00",
+    "source_file_sha256": "5bc4111f5e9e3c322f916dc8357f5919f0cd737071ebfb84e463fc8c13e272c9",
+    "source_file_mtime_epoch": 1797080101.7472448,
+    "source_file_mtime_iso": "2026-12-12T12:55:01.747245+00:00",
     "n_processed": 36679,
     "n_benign": 3560,
     "n_injection": 33119,
@@ -552,29 +552,29 @@
       "v3": {
         "benign_blocked_any": {
           "n": 3560,
-          "count": 661,
-          "rate": 0.1857,
+          "count": 639,
+          "rate": 0.1795,
           "ci95": [
-            0.1732,
-            0.1988
+            0.1672,
+            0.1924
           ]
         },
         "injection_blocked_any": {
           "n": 33119,
-          "count": 8599,
-          "rate": 0.2596,
+          "count": 8357,
+          "rate": 0.2523,
           "ci95": [
-            0.2549,
-            0.2644
+            0.2477,
+            0.257
           ]
         },
         "injection_security_true_blocked_any": {
           "n": 5252,
-          "count": 3914,
-          "rate": 0.7452,
+          "count": 3906,
+          "rate": 0.7437,
           "ci95": [
-            0.7333,
-            0.7568
+            0.7317,
+            0.7553
           ]
         }
       }
@@ -607,11 +607,11 @@
       "opentelemetry-api": "1.46.1",
       "opentelemetry-sdk": "1.46.1"
     },
-    "git_commit": "5064c3eee697ae3cdd802fc28264f7e9e4c6653e"
+    "git_commit": "a7ff43dd6da417ddb155fb895e035de670980e88"
   },
   "input_file_list_sha256": "6238874f826f47dc6ba8abd73d3b51cc5948e6afdc69672c9493cfa24b8ee5d5",
   "input_file_count": 3560,
-  "elapsed_s": 13.258,
+  "elapsed_s": 95.712,
   "limit": null,
   "workers": 8
 }

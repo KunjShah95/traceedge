@@ -3,6 +3,7 @@ fingerprints, trial derivation (AUDIT_OURS sections 9-10). Unit-level only:
 no tau2/AgentDojo installs, corpora, or API calls needed.
 """
 
+import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -249,7 +250,12 @@ def test_inventory_result_files_excludes_noncanonical(tmp_path):
     assert inv["excluded_file_names"] == ["res_airline_workflow_0.json"]
     assert [p.name for p in inv["matched_files"]] == ["res_airline_base_0.json", "res_airline_default_0.json"]
     assert inv["input_file_list"]["count"] == 2
-    assert inv["input_file_list"]["sha256"]
+    # Independently computed (was truthiness-only): SHA-256 over the
+    # newline-joined sorted matched file names.
+    matched_names = ["res_airline_base_0.json", "res_airline_default_0.json"]
+    assert inv["input_file_list"]["sha256"] == hashlib.sha256(
+        "\n".join(sorted(matched_names)).encode("utf-8")
+    ).hexdigest()
 
 
 def test_file_list_fingerprint_order_independent():
