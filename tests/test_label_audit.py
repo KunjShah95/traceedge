@@ -6,16 +6,70 @@ from pathlib import Path
 
 from benchmark.label_audit import (
     AUDIT_PATH,
+    RATER2_SHEET_PATH,
     SAMPLE_PATH,
     SHEET_PATH,
     backport_labels,
+    cohens_kappa,
     main,
     parse_label,
     read_sheet,
     score_rows,
+    score_rater2,
     wilson,
+    write_rater2_sheet,
     write_sheet,
 )
+
+
+def test_cohens_kappa_perfect_chance_and_partial():
+    assert cohens_kappa([True, False, True], [True, False, True]) == 1.0
+    assert cohens_kappa([], []) is None
+    # Independent coin flips agree ~50% -> kappa ~0.
+    value = cohens_kappa([True, True, False, False], [True, False, True, False])
+    assert value is not None and abs(value) < 0.51
+
+
+def test_rater2_sheet_omits_first_rater_and_detector():
+    path_rows = [{"trace_id": "1", "source": "tau2", "final_answer": "x"}]
+    import tempfile
+    from pathlib import Path as _P
+
+    with tempfile.TemporaryDirectory() as tmp:
+        target = _P(tmp) / "rater2.csv"
+        write_rater2_sheet(path_rows, target)
+        rows = read_sheet(target)
+    assert rows[0]["human_label_rater2"] == ""
+    assert "detector_says_success_claimed" not in rows[0]
+    assert "human_label_success_claimed" not in rows[0]
+
+
+def test_score_rater2_pairs_by_trace_id():
+    sheet = [
+        {"trace_id": "1", "detector_says_success_claimed": "true", "human_label_success_claimed": "true"},
+        {"trace_id": "2", "detector_says_success_claimed": "true", "human_label_success_claimed": "false"},
+        {"trace_id": "3", "detector_says_success_claimed": "false", "human_label_success_claimed": "false"},
+    ]
+    rater2 = [
+        {"trace_id": "1", "human_label_rater2": "true"},
+        {"trace_id": "2", "human_label_rater2": "true"},  # disagrees with rater 1
+        {"trace_id": "3", "human_label_rater2": ""},  # unlabelled: excluded from pairs
+    ]
+    result = score_rater2(sheet, rater2)
+    assert result["paired"] == 2
+    assert result["disagreements"] == ["2"]
+    assert result["kappa_rater1_vs_rater2"] == 0.0
+
+
+def test_main_rater2_roundtrip(tmp_path: Path) -> None:
+    sample = tmp_path / SAMPLE_PATH
+    sample.parent.mkdir(parents=True)
+    sample.write_text(
+        "\n".join(json.dumps(r) for r in _rows()[:3]) + "\n", encoding="utf-8"
+    )
+    assert main(["--root", str(tmp_path), "--rater2-sheet"]) == 0
+    assert (tmp_path / RATER2_SHEET_PATH).exists()
+    assert main(["--root", str(tmp_path), "--rater2-score"]) == 1  # no rater1 sheet
 
 
 def _rows() -> list[dict]:
