@@ -19,7 +19,13 @@ def test_select_batch_is_stratified_disjoint_and_deterministic():
     assert len(first) == 40
     assert {r["trace_id"] for r in first}.isdisjoint(exclude)
     positives = sum(1 for r in first if r["detector_says_success_claimed"])
-    assert positives == 20
+    assert positives == 24  # default 60/40 positive/negative
+
+
+def test_select_batch_honours_pos_fraction():
+    selected = select_batch(_rows(200), set(), size=50, seed=7, pos_fraction=0.5)
+    positives = sum(1 for r in selected if r["detector_says_success_claimed"])
+    assert positives == 25
 
 
 def test_select_batch_backfills_when_one_stratum_is_short():

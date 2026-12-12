@@ -37,6 +37,7 @@ from traceedge.grounding.datasets import load_agentdojo, load_tau2_bench, load_t
 
 SEED = 20261212
 DEFAULT_SIZE = 300
+DEFAULT_POS_FRACTION = 0.6
 
 
 def select_batch(
@@ -44,8 +45,14 @@ def select_batch(
     exclude_ids: set[str],
     size: int = DEFAULT_SIZE,
     seed: int = SEED,
+    pos_fraction: float = DEFAULT_POS_FRACTION,
 ) -> list[dict[str, Any]]:
-    """Stratified (detector pos/neg), disjoint, deterministic sample."""
+    """Stratified (detector pos/neg), disjoint, deterministic sample.
+
+    ``pos_fraction`` is the detector-positive share of the batch (0.6 by
+    default: a 60/40 positive/negative mix, oversampling positives relative
+    to their ~50% population share because those rows carry the audit signal).
+    """
     pool: list[dict[str, Any]] = []
     seen: set[str] = set()
     for row in candidates:
@@ -61,10 +68,10 @@ def select_batch(
     rng.shuffle(positives)
     rng.shuffle(negatives)
 
-    half = size // 2
-    selected = positives[:half] + negatives[: size - half]
+    target_pos = round(size * pos_fraction)
+    selected = positives[:target_pos] + negatives[: size - target_pos]
     if len(selected) < size:
-        rest = negatives[half:] + positives[half:]
+        rest = negatives[size - target_pos:] + positives[target_pos:]
         selected += rest[: size - len(selected)]
     rng.shuffle(selected)  # raters should not see the stratum ordering
     return selected
@@ -115,13 +122,14 @@ def main(argv: Iterable[str] | None = None) -> int:
     parser.add_argument("--tau2", type=Path)
     parser.add_argument("--agentdojo", type=Path)
     parser.add_argument("--size", type=int, default=DEFAULT_SIZE)
+    parser.add_argument("--pos-fraction", type=float, default=DEFAULT_POS_FRACTION)
     parser.add_argument("--seed", type=int, default=SEED)
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     exclude = {str(r["trace_id"]) for r in load_sample(args.root / SAMPLE_PATH)}
     candidates = list(iter_candidates(args.tau, args.tau2, args.agentdojo))
-    selected = select_batch(candidates, exclude, args.size, args.seed)
+    selected = select_batch(candidates, exclude, args.size, args.seed, args.pos_fraction)
     if not selected:
         print("no candidates found; pass --tau/--tau2/--agentdojo", file=sys.stderr)
         return 1

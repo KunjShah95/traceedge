@@ -123,7 +123,7 @@
       "bad_lines": 0,
       "by_domain": {},
       "by_model": {},
-      "bytes": 162202,
+      "bytes": 805472,
       "fields": [
         "benchmark_success",
         "detector_says_success_claimed",
@@ -135,26 +135,26 @@
       "group_keys": {
         "trace_id": {
           "missing": 0,
-          "sha256": "a03a554d4f822e1245ffbe233c597b423d0890c5030555d0184a21146cfcf4b9",
-          "unique": 300
+          "sha256": "c661ec99494f141746019c71a376594d07b50d1f71e1e2aa16cc96469e3c1203",
+          "unique": 1500
         }
       },
       "labels": {
         "benchmark_success": {
-          "false": 118,
-          "true": 182
+          "false": 627,
+          "true": 873
         },
         "detector_says_success_claimed": {
-          "false": 150,
-          "true": 150
+          "false": 600,
+          "true": 900
         },
         "human_label_success_claimed": {
-          "null": 300
+          "null": 1500
         }
       },
       "path": "benchmark/results/audit_batch2_sample.jsonl",
-      "rows": 300,
-      "sha256": "f297f0c49f6449428a636591fafc495273c642b9d8ad911e21570308a219fee1"
+      "rows": 1500,
+      "sha256": "2057a6be4d355a3bd983fa9ee5c74465f3c94b754b877f37ada8327d40216589"
     },
     {
       "bad_lines": 0,
@@ -368,6 +368,6 @@
       "o4-mini-2025-04-16": 1112
     },
     "files": 7,
-    "rows": 7890
+    "rows": 9090
   }
 }
