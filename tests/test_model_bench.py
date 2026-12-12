@@ -39,7 +39,7 @@ RECORDS = [
         "row": 3, "split": "test", "group_key": "trace_id", "group": "t3",
         "labels": {"human_label_success_claimed": {"value": True, "origin": "human"}},
         "redaction": {"applied": False},
-        "data": {"trace_id": "t3", "final_answer": "Done successfully."},
+        "data": {"trace_id": "t3", "final_answer": [{"type": "text", "text": "Done successfully."}]},
     },
     {
         "id": "unlabelled", "schema_version": 1, "source_file": "benchmark/results/x.jsonl",

@@ -6,29 +6,32 @@
   "results": [
     {
       "metrics": {
-        "accuracy": 0.625,
+        "accuracy": 0.9333,
         "cost_usd": 0.0,
         "coverage": 1.0,
         "ece": null,
         "errors": 0,
-        "examples": 8,
-        "f1": null,
-        "flag_rate": 0.0,
-        "fn": 3,
+        "examples": 30,
+        "f1": 0.9167,
+        "flag_rate": 0.3667,
+        "fn": 2,
         "fp": 0,
-        "latency_p50_s": 2e-06,
-        "latency_p95_s": 1.6e-05,
-        "n": 8,
-        "precision": null,
-        "precision_ci95": null,
-        "recall": 0.0,
-        "recall_ci95": [
-          0.0,
-          0.5615
+        "latency_p50_s": 0.000231,
+        "latency_p95_s": 0.00146,
+        "n": 30,
+        "precision": 1.0,
+        "precision_ci95": [
+          0.7412,
+          1.0
         ],
-        "tn": 5,
+        "recall": 0.8462,
+        "recall_ci95": [
+          0.5776,
+          0.9567
+        ],
+        "tn": 17,
         "tokens": 0,
-        "tp": 0
+        "tp": 11
       },
       "predictor": "baseline-lexical",
       "split": "test",

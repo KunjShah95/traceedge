@@ -95,10 +95,12 @@ def load_records(root: Path = REPO_ROOT) -> list[dict[str, Any]]:
 
 
 def _claim_text(data: dict[str, Any]) -> str | None:
+    from datasets.build_dataset import as_text
+
     for field in ("response", "final_answer"):
-        value = data.get(field)
-        if isinstance(value, str) and value.strip():
-            return value
+        text = as_text(data.get(field))
+        if text is not None:
+            return text
     return None
 
 
