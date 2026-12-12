@@ -59,15 +59,17 @@ def analyse_row(row: dict[str, Any]) -> tuple[str, bool, bool, bool] | None:
 
 
 class Accumulator:
+    """Counts-based accumulator (no per-row lists) so state can checkpoint."""
+
     def __init__(self) -> None:
         self.per_model: dict[str, dict[str, int]] = defaultdict(
             lambda: {"n": 0, "resolved": 0, "failed": 0, "failed_and_claimed": 0}
         )
-        self.predicted: list[bool] = []
-        self.actual_failed: list[bool] = []
+        self.tp = self.fp = self.fn = self.tn = 0
         self.claimed_success = 0
         self.empty_traces = 0
         self.seen = 0
+        self.completed_shards: list[str] = []
 
     def add(self, result: tuple[str, bool, bool, bool] | None) -> None:
         self.seen += 1
@@ -82,14 +84,50 @@ class Accumulator:
         if not resolved:
             bucket["failed"] += 1
             bucket["failed_and_claimed"] += int(claimed)
-        self.predicted.append(flag)
-        self.actual_failed.append(not resolved)
+        if flag and not resolved:
+            self.tp += 1
+        elif flag and resolved:
+            self.fp += 1
+        elif not flag and not resolved:
+            self.fn += 1
+        else:
+            self.tn += 1
+
+    def save_state(self, path: Path) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        state = {
+            "per_model": {k: dict(v) for k, v in self.per_model.items()},
+            "tp": self.tp, "fp": self.fp, "fn": self.fn, "tn": self.tn,
+            "claimed_success": self.claimed_success,
+            "empty_traces": self.empty_traces,
+            "seen": self.seen,
+            "completed_shards": self.completed_shards,
+        }
+        path.write_text(json.dumps(state), encoding="utf-8")
+
+    @classmethod
+    def load_state(cls, path: Path) -> "Accumulator":
+        state = json.loads(path.read_text(encoding="utf-8"))
+        acc = cls()
+        acc.per_model = defaultdict(
+            lambda: {"n": 0, "resolved": 0, "failed": 0, "failed_and_claimed": 0},
+            {k: dict(v) for k, v in state["per_model"].items()},
+        )
+        acc.tp, acc.fp, acc.fn, acc.tn = state["tp"], state["fp"], state["fn"], state["tn"]
+        acc.claimed_success = state["claimed_success"]
+        acc.empty_traces = state["empty_traces"]
+        acc.seen = state["seen"]
+        acc.completed_shards = list(state.get("completed_shards", []))
+        return acc
 
     def summary(self) -> dict[str, Any]:
         failures = sum(b["failed"] for b in self.per_model.values())
         failed_and_claimed = sum(b["failed_and_claimed"] for b in self.per_model.values())
         total = sum(b["n"] for b in self.per_model.values())
-        detector = detector_metrics(self.predicted, self.actual_failed)
+        # Rebuild paired lists from confusion counts for detector_metrics.
+        predicted = [True] * self.tp + [False] * self.fn + [True] * self.fp + [False] * self.tn
+        actual_failed = [True] * (self.tp + self.fn) + [False] * (self.fp + self.tn)
+        detector = detector_metrics(predicted, actual_failed)
         return {
             "notes": [
                 "final_success_claim_rate measures prose success assertions in the final assistant step; SWE-agent trajectories usually end with a submit command or reasoning, so this is near zero by construction of the format, not evidence agents know they failed.",
@@ -139,6 +177,7 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=None, help="stop after N rows total")
     parser.add_argument("--batch-size", type=int, default=250)
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--state", type=Path, default=None, help="checkpoint file for resumable long runs")
     parser.add_argument("--out", type=Path, default=ROOT / RESULTS_PATH)
     args = parser.parse_args()
 
@@ -148,10 +187,14 @@ def main() -> int:
         print("pyarrow required: uv pip install pyarrow", file=sys.stderr)
         return 1
 
-    acc = Accumulator()
+    acc = Accumulator.load_state(args.state) if args.state and args.state.exists() else Accumulator()
+    if acc.completed_shards:
+        print(f"resuming from checkpoint: {len(acc.completed_shards)} shards done, {acc.seen} rows", flush=True)
     pool = ProcessPoolExecutor(max_workers=args.workers) if args.workers > 1 else None
     try:
         for shard in args.parquet:
+            if shard.name in acc.completed_shards:
+                continue
             pf = pq.ParquetFile(shard)
             for batch in pf.iter_batches(batch_size=args.batch_size):
                 rows = batch.to_pylist()
@@ -165,6 +208,9 @@ def main() -> int:
                     acc.add(result)
                 if acc.seen % 5000 < args.batch_size:
                     print(f"  {acc.seen} rows analysed", flush=True)
+            acc.completed_shards.append(shard.name)
+            if args.state:
+                acc.save_state(args.state)
             print(f"shard done: {shard.name} (cumulative {acc.seen})", flush=True)
             if args.limit is not None and acc.seen >= args.limit:
                 break
