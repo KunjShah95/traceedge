@@ -27,7 +27,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from traceedge.grounding.datasets import load_agentdojo  # noqa: E402
-from traceedge.guard import IDENTIFIER_PATTERNS  # noqa: E402
 from traceedge.redaction import PATTERNS, redact_payload  # noqa: E402
 
 LEAK_PATTERNS = {

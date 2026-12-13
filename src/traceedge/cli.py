@@ -11,12 +11,12 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from traceedge.adapters import OllamaClaimParser
-from traceedge.agents.custom import run_agent_demo
-from traceedge.attribution import AttributionEngine
-from traceedge.evaluator import EVALUATOR_VERSION, EvaluationResult
-from traceedge.fault_injection import EFFECT_FAULT_TYPES, FAULT_TYPES, FaultInjector
-from traceedge.storage import SQLiteStorage
+from traceedge.adapters import OllamaClaimParser  # noqa: E402
+from traceedge.agents.custom import run_agent_demo  # noqa: E402
+from traceedge.attribution import AttributionEngine  # noqa: E402
+from traceedge.evaluator import EVALUATOR_VERSION, EvaluationResult  # noqa: E402
+from traceedge.fault_injection import EFFECT_FAULT_TYPES, FAULT_TYPES, FaultInjector  # noqa: E402
+from traceedge.storage import SQLiteStorage  # noqa: E402
 
 
 def _print_report(report: dict) -> None:
@@ -35,8 +35,9 @@ def cmd_doctor(_: argparse.Namespace) -> int:
     print(f"traceedge       : {installed}")
     print(f"python          : {sys.version.split()[0]}")
     parser = OllamaClaimParser()
-    print(f"ollama reachable: {parser.available()}")
-    if parser.available():
+    ollama_reachable = parser.available()
+    print(f"ollama reachable: {ollama_reachable}")
+    if ollama_reachable:
         import json as _json
         import urllib.request as _urlreq
 

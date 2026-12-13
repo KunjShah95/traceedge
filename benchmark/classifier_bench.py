@@ -156,7 +156,6 @@ def main(argv=None) -> int:
                 results.append({"predictor": f"embed[{embed_model}]+lr", "family": "encoder-embedding",
                                 "error": f"{type(exc).__name__}: {exc}"})
                 continue
-            idx = {text: i for i, text in enumerate(texts_all)}
             # embeddings are aligned with `examples` order; map splits by position
             pos = {e.id: i for i, e in enumerate(examples)}
             X_train = X[[pos[e.id] for e in train]]

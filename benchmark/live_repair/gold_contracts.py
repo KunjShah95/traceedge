@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from benchmark.tau2_contracts import _db_snapshot, _environment_factory, check_contract, flatten
+from benchmark.tau2_contracts import _db_snapshot, _environment_factory
 
 #: Every contract/feedback row in this harness is gold-derived (expected
 #: state from replaying gold actions); runner records stamp this on

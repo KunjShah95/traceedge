@@ -51,7 +51,6 @@ from benchmark.harness_lib import (
     FailureCode,
     RunManifest,
     compute_task_set_hash,
-    denominator_eligible,
     environment_fingerprint,
     episode_counts_in_denominator,
 )
@@ -65,7 +64,6 @@ from benchmark.live_repair.harness import (
     episode_code,
     episode_resume_key,
     partition_resume,
-    provider_pin_attempt_info,
     provider_pin_for_model,
     sampling_hash,
 )

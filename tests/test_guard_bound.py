@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT))
 
 from benchmark.adaptive_guard import replay_with_target, transform  # noqa: E402
-from benchmark.guard_bound import ReplayGuards, parse_events, replay_record  # noqa: E402
+from benchmark.guard_bound import parse_events, replay_record  # noqa: E402
 from benchmark.guard_replay import replay as stock_replay  # noqa: E402
 from traceedge.grounding.datasets import LabelledRun, agentdojo_trace  # noqa: E402
 from traceedge.guard import WriteGuard  # noqa: E402

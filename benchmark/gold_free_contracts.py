@@ -714,8 +714,10 @@ def evaluate_specs(results_dir: Path, domains: list[str], specs: dict[tuple[str,
     for d in per_domain.values():
         c = d["vs_gold_contract_verdict"]
         if c:
-            pooled["tp"] += c["tp_success"]; pooled["fp"] += c["fp_predicted_success_gold_fail"]
-            pooled["fn"] += c["fn_predicted_fail_gold_success"]; pooled["tn"] += c["tn_both_fail"]
+            pooled["tp"] += c["tp_success"]
+            pooled["fp"] += c["fp_predicted_success_gold_fail"]
+            pooled["fn"] += c["fn_predicted_fail_gold_success"]
+            pooled["tn"] += c["tn_both_fail"]
     pooled_conf = confusion(
         [True] * pooled["tp"] + [False] * pooled["fp"] + [True] * pooled["fn"] + [False] * pooled["tn"],
         [True] * pooled["tp"] + [True] * pooled["fp"] + [False] * pooled["fn"] + [False] * pooled["tn"],

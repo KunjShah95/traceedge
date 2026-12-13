@@ -32,7 +32,6 @@ import argparse
 import sys
 import time
 from pathlib import Path
-from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -45,7 +44,6 @@ from benchmark.guard_replay import (  # noqa: E402
     atomic_write_json,
     error_accounting,
     rate,
-    replay,
     replay_runs_safe,
 )
 from benchmark.harness_lib import environment_fingerprint  # noqa: E402

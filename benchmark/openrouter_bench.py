@@ -34,7 +34,6 @@ from benchmark.dataset_manifest import REPO_ROOT
 from benchmark.model_bench import (
     CHAT_SYSTEM,
     load_claim_detection,
-    run_benchmark,
 )
 from benchmark.model_cohort_2026 import load_dotenv
 

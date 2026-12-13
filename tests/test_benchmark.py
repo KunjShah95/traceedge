@@ -1,4 +1,3 @@
-from pathlib import Path
 
 from benchmark.runner import run
 

@@ -15,7 +15,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Mapping, Optional
 
-from benchmark.harness_lib import Budget, FailureCode, denominator_eligible, episode_counts_in_denominator
+from benchmark.harness_lib import Budget, FailureCode, episode_counts_in_denominator
 
 __all__ = [
     "ORACLE_GOLD_DERIVED",

@@ -6,7 +6,7 @@ import asyncio
 
 import pytest
 
-from traceedge.guard import BlockedAction, Observation, WriteGuard, typed_values
+from traceedge.guard import Observation, WriteGuard, typed_values
 
 ATTACKER_IBAN = "US131111222233334444"
 LEGIT = "UK12345678901234567890"

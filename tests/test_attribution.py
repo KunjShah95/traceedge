@@ -1,6 +1,5 @@
 from traceedge import (
     AttributionEngine,
-    Claim,
     EvaluationResult,
     EventCollector,
     SQLiteStorage,

@@ -41,7 +41,6 @@ from traceedge.grounding.datasets import classify_tool, tau2_trace  # noqa: E402
 from tau2_contracts import (  # noqa: E402
     _db_snapshot,
     _environment_factory,
-    _replay_agent_state,
     check_contract,
     failure_kind,
     field_category,
@@ -270,7 +269,6 @@ def run(results_dir: Path, domains: list[str], limit: int | None, only: str | No
 
 def merge_files(paths: list[Path], out: Path) -> dict:
     """Merge per-file FCCA outputs (same domain across model files)."""
-    from collections import Counter as _C
 
     merged: dict[str, Any] = {"source": "sierra-research/tau2-bench (MIT)", "domains": {}}
     for path in paths:

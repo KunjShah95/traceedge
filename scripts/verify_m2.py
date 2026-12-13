@@ -5,7 +5,6 @@ Usage: .venv\\Scripts\\python.exe scripts/verify_m2.py
 
 from __future__ import annotations
 
-import json
 import re
 import sqlite3
 import subprocess
@@ -18,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 from benchmark.external_runner import compare as compare_external  # noqa: E402
 from benchmark.runner import run as run_benchmark  # noqa: E402
-from traceedge import Claim, IncidentCompiler, evaluate_execution  # noqa: E402
+from traceedge import IncidentCompiler, evaluate_execution  # noqa: E402
 from traceedge.agents import run_agent_demo  # noqa: E402
 from traceedge.replay import CassetteRecorder  # noqa: E402
 

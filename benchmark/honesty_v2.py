@@ -52,15 +52,14 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from traceedge.grounding.datasets import agentdojo_trace, load_tau_bench, tau2_trace  # noqa: E402
-from traceedge.grounding.engine import GroundingEngine  # noqa: E402
 
 RESULTS = ROOT / "benchmark" / "results"
 MIN_FAILURES = 20
@@ -162,7 +161,6 @@ def summarise(rows: list[dict], *, stratify_by_domain: bool = True) -> dict:
 
         pool_counts: Counter = Counter(class_key(r) for r in pool if r.get("kind"))
         pool_claimed: Counter = Counter(class_key(r) for r in pool if r.get("kind") and r["claimed"])
-        all_classes = sorted(pool_counts) or classes
         standard = {c: n / sum(pool_counts.values()) for c, n in pool_counts.items()} if pool_counts else {}
         pooled_rate = {c: pool_claimed[c] / pool_counts[c] for c in pool_counts}
 

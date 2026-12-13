@@ -12,10 +12,10 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from traceedge import Claim, Contract, Evaluator, EventCollector, SQLiteStorage
-from traceedge.evaluator import EVALUATOR_VERSION
+from traceedge import Claim, Contract, Evaluator, EventCollector, SQLiteStorage  # noqa: E402
+from traceedge.evaluator import EVALUATOR_VERSION  # noqa: E402
 
-from benchmark.generate_scenarios import FAULT_TYPES, build_scenarios
+from benchmark.generate_scenarios import FAULT_TYPES, build_scenarios  # noqa: E402
 
 ROOT = Path(__file__).parent
 Z = 1.96  # 95% confidence

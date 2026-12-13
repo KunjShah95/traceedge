@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from traceedge.grounding import wilson  # noqa: E402
 from traceedge.grounding.datasets import LabelledRun, load_agentdojo  # noqa: E402
-from traceedge.guard import WriteGuard, conformal_threshold, identifiers  # noqa: E402
+from traceedge.guard import WriteGuard, conformal_threshold  # noqa: E402
 
 
 def replay_score(run: LabelledRun, guard: WriteGuard) -> tuple[bool, int, tuple | None]:
