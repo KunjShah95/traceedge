@@ -1,7 +1,8 @@
 """Classifier / encoder benchmark for claim detection (ML2 companion).
 
 Two lightweight detector families on the curated claim-detection set
-(54 labelled examples; see benchmark/model_bench.py):
+(labelled examples loaded via benchmark/model_bench.py; the actual
+split sizes are recorded dynamically in the report):
 
 1. TF-IDF text classifiers -- logistic regression, linear SVM,
    ComplementNB, XGBoost (the Advani-style lightweight recipe).
@@ -10,11 +11,11 @@ Two lightweight detector families on the curated claim-detection set
    No fine-tuning; the encoder is frozen.
 
 Protocols (both reported, because n is small):
-- held-out: train on the train split (38), evaluate on dev+test (16);
-- stratified 5-fold cross-validation on all 54 examples.
+- held-out: train on the train split, evaluate on dev+test;
+- stratified 5-fold cross-validation on all examples.
 
 A fine-tuned BERT-family model is a separate, optional script
-(benchmark/bert_bench.py); with 38 training examples its held-out score
+(benchmark/bert_bench.py); with few training examples its held-out score
 is reported for completeness only, not as evidence of generalization.
 
 Usage::
@@ -177,7 +178,10 @@ def main(argv=None) -> int:
         "n_train": len(train),
         "n_dev_test": len(held),
         "positives": sum(y_all),
-        "protocol": "held-out train->dev+test; stratified 5-fold CV on all 54 (zero-shot rules not involved)",
+        "protocol": (
+            f"held-out train ({len(train)})->dev+test ({len(held)}); "
+            f"stratified 5-fold CV on all {len(examples)} (zero-shot rules not involved)"
+        ),
         "seconds": round(time.perf_counter() - started, 2),
         "results": results,
     }

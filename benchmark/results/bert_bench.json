@@ -1,19 +1,43 @@
 {
-  "n_dev_test": 16,
-  "n_train": 38,
-  "protocol": "fine-tune on train split (38), evaluate dev+test (16); n too small for generalization claims",
+  "n_dev_test": 60,
+  "n_train": 144,
+  "protocol": "fine-tune on train split (144), evaluate dev+test (60); n too small for generalization claims",
   "results": [
     {
-      "error": "AttributeError: module 'datasets' has no attribute 'Dataset'",
-      "model": "bert-base-uncased"
+      "epochs": 3,
+      "held_out_dev_test": {
+        "accuracy": 0.8167,
+        "auroc": 0.9166,
+        "f1": 0.807,
+        "fn": 6,
+        "fp": 5,
+        "precision": 0.8214,
+        "recall": 0.7931,
+        "tn": 26,
+        "tp": 23
+      },
+      "model": "bert-base-uncased",
+      "seconds": 850.52
     },
     {
-      "error": "AttributeError: module 'datasets' has no attribute 'Dataset'",
-      "model": "roberta-base"
-    },
-    {
-      "error": "AttributeError: module 'datasets' has no attribute 'Dataset'",
+      "error": "RuntimeError: [enforce fail at alloc_cpu.cpp:117] data. DefaultCPUAllocator: not enough memory: you tried to allocate 6291456 bytes.",
       "model": "microsoft/deberta-v3-small"
+    },
+    {
+      "epochs": 3,
+      "held_out_dev_test": {
+        "accuracy": 0.8833,
+        "auroc": 0.9544,
+        "f1": 0.8852,
+        "fn": 2,
+        "fp": 5,
+        "precision": 0.8438,
+        "recall": 0.931,
+        "tn": 26,
+        "tp": 27
+      },
+      "model": "roberta-base",
+      "seconds": 1214.69
     }
   ],
   "task": "claim_detection"

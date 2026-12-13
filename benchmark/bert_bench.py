@@ -1,9 +1,11 @@
 """Fine-tuned BERT-family benchmark for claim detection (ML2 companion).
 
 Fine-tunes an encoder sequence classifier (default: BERT-base) on the
-train split of the curated claim-detection set (38 examples) and evaluates
-on dev+test (16). With this few labels the held-out number is a smoke
-test of the recipe, not evidence of generalization -- the meaningful
+train split of the curated claim-detection set and evaluates
+on dev+test. The actual split sizes are recorded dynamically in the
+report (top-level ``n_train``/``n_dev_test`` and per-row). With this
+few labels the held-out number is a smoke test of the recipe, not
+evidence of generalization -- the meaningful
 comparison at this scale is the frozen-encoder and TF-IDF track in
 benchmark/classifier_bench.py. Re-run with more human labels (audit
 sample completion) before drawing conclusions.
@@ -129,19 +131,57 @@ def main(argv=None) -> int:
         try:
             metrics = fine_tune_one(model_name, train, held, epochs=args.epochs)
             results.append({"model": model_name, "epochs": args.epochs,
+                            "n_train": len(train), "n_dev_test": len(held),
+                            "protocol": (
+                                f"fine-tune on train split ({len(train)}), "
+                                f"evaluate dev+test ({len(held)}); "
+                                "n too small for generalization claims"
+                            ),
                             "held_out_dev_test": metrics,
                             "seconds": round(time.perf_counter() - started, 2)})
         except Exception as exc:
-            results.append({"model": model_name, "error": f"{type(exc).__name__}: {exc}"})
+            results.append({"model": model_name,
+                            "n_train": len(train), "n_dev_test": len(held),
+                            "error": f"{type(exc).__name__}: {exc}"})
 
     report = {
         "task": "claim_detection",
-        "protocol": "fine-tune on train split (38), evaluate dev+test (16); n too small for generalization claims",
+        "protocol": (
+            f"fine-tune on train split ({len(train)}), "
+            f"evaluate dev+test ({len(held)}); "
+            "n too small for generalization claims"
+        ),
         "n_train": len(train), "n_dev_test": len(held),
         "results": results,
     }
     out = args.out or (args.root / OUT_PATH)
     out.parent.mkdir(parents=True, exist_ok=True)
+    # Merge with any existing report so per-model invocations accumulate
+    # instead of overwriting (new rows win by model name).
+    if out.exists():
+        try:
+            previous = json.loads(out.read_text(encoding="utf-8"))
+            if not isinstance(previous, dict):
+                raise TypeError("previous bert_bench report is not a JSON object")
+            previous_results = previous.get("results", [])
+            if not isinstance(previous_results, list):
+                raise TypeError("previous bert_bench 'results' is not a list")
+            by_model = {
+                row.get("model"): row
+                for row in previous_results
+                if isinstance(row, dict)
+            }
+            for row in results:
+                existing = by_model.get(row.get("model"))
+                # An error row must not overwrite a previously good row
+                # for the same model (e.g. a transient CPU/OOM failure on
+                # re-run would otherwise destroy a valid earlier result).
+                if "error" in row and existing is not None and "error" not in existing:
+                    continue
+                by_model[row.get("model")] = row
+            report["results"] = sorted(by_model.values(), key=lambda r: str(r.get("model")))
+        except (json.JSONDecodeError, AttributeError, TypeError):
+            pass
     out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     for row in results:
         if "error" in row:
