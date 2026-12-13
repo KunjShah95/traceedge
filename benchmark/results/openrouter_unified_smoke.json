@@ -1,0 +1,115 @@
+{
+  "as_of": "2026-12-12",
+  "bench": "openrouter_cohort",
+  "catalog_size": 466,
+  "endpoint": "https://openrouter.ai/api/v1",
+  "key_source": [
+    "OPENROUTER_API_KEY"
+  ],
+  "missing_from_catalog": [],
+  "partial": false,
+  "results": [
+    {
+      "category": "closed",
+      "completion_tokens": 61,
+      "context_length": 1050000,
+      "est_cost_usd_cumulative": 0.002519,
+      "metrics": {
+        "accuracy": 1.0,
+        "cost_usd": 0.0,
+        "coverage": 1.0,
+        "ece": null,
+        "errors": 0,
+        "examples": 2,
+        "f1": 1.0,
+        "flag_rate": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "latency_p50_s": 1.90707,
+        "latency_p95_s": 2.425115,
+        "n": 2,
+        "precision": 1.0,
+        "precision_ci95": [
+          0.3424,
+          1.0
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.3424,
+          1.0
+        ],
+        "tn": 0,
+        "tokens": 153,
+        "tp": 2
+      },
+      "model_id": "openai/gpt-5.6-sol",
+      "predictor": "openrouter:openai/gpt-5.6-sol",
+      "pricing_per_token": {
+        "completion": "0.000033",
+        "input_cache_read": "0.00000055",
+        "input_cache_write": "0.000006875",
+        "overrides": [
+          {
+            "completion": "0.0000495",
+            "input_cache_read": "0.0000011",
+            "input_cache_write": "0.00001375",
+            "min_prompt_tokens": 272000,
+            "prompt": "0.000011"
+          }
+        ],
+        "prompt": "0.0000055",
+        "web_search": "0.01"
+      },
+      "prompt_tokens": 92,
+      "sample_errors": [],
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "category": "free",
+      "completion_tokens": 0,
+      "context_length": 262144,
+      "est_cost_usd_cumulative": 0.0,
+      "metrics": {
+        "accuracy": null,
+        "cost_usd": 0.0,
+        "coverage": 0.0,
+        "ece": null,
+        "errors": 2,
+        "examples": 2,
+        "f1": null,
+        "flag_rate": null,
+        "fn": 0,
+        "fp": 0,
+        "latency_p50_s": 37.07461,
+        "latency_p95_s": 37.443276,
+        "n": 0,
+        "precision": null,
+        "precision_ci95": null,
+        "recall": null,
+        "recall_ci95": null,
+        "tn": 0,
+        "tokens": 0,
+        "tp": 0
+      },
+      "model_id": "google/gemma-4-31b-it:free",
+      "predictor": "openrouter:google/gemma-4-31b-it:free",
+      "pricing_per_token": {
+        "completion": "0",
+        "prompt": "0"
+      },
+      "prompt_tokens": 0,
+      "sample_errors": [
+        "HTTPError: HTTP Error 429: Too Many Requests",
+        "HTTPError: HTTP Error 429: Too Many Requests"
+      ],
+      "split": "test",
+      "task": "claim_detection"
+    }
+  ],
+  "smoke": true,
+  "splits": [
+    "test"
+  ],
+  "total_est_cost_usd": 0.002519
+}

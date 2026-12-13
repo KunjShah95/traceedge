@@ -1,0 +1,184 @@
+{
+  "bench_version": 1,
+  "predictors": [
+    "ollama-bonsai-2-9b",
+    "ollama-hf.co/LiquidAI/LFM3-1.7B-GGUF-Q4_K_M",
+    "ollama-ornith-1.5-9b",
+    "ollama-qwen2.5-0.5b",
+    "ollama-qwen3.5-coder-latest"
+  ],
+  "results": [
+    {
+      "metrics": {
+        "accuracy": 0.6429,
+        "cost_usd": 0.0,
+        "coverage": 0.9333,
+        "ece": null,
+        "errors": 2,
+        "examples": 30,
+        "f1": 0.7059,
+        "flag_rate": 0.7857,
+        "fn": 0,
+        "fp": 10,
+        "latency_p50_s": 1.115012,
+        "latency_p95_s": 1.758684,
+        "n": 28,
+        "precision": 0.5455,
+        "precision_ci95": [
+          0.3466,
+          0.7308
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.7575,
+          1.0
+        ],
+        "tn": 6,
+        "tokens": 0,
+        "tp": 12
+      },
+      "predictor": "ollama-qwen3.5-coder-latest",
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "metrics": {
+        "accuracy": 0.8947,
+        "cost_usd": 0.0,
+        "coverage": 0.6333,
+        "ece": null,
+        "errors": 11,
+        "examples": 30,
+        "f1": 0.9231,
+        "flag_rate": 0.7368,
+        "fn": 0,
+        "fp": 2,
+        "latency_p50_s": 1.519657,
+        "latency_p95_s": 2.889523,
+        "n": 19,
+        "precision": 0.8571,
+        "precision_ci95": [
+          0.6006,
+          0.9599
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.7575,
+          1.0
+        ],
+        "tn": 5,
+        "tokens": 0,
+        "tp": 12
+      },
+      "predictor": "ollama-ornith-1.5-9b",
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "metrics": {
+        "accuracy": 0.6667,
+        "cost_usd": 0.0,
+        "coverage": 1.0,
+        "ece": null,
+        "errors": 0,
+        "examples": 30,
+        "f1": 0.7222,
+        "flag_rate": 0.7667,
+        "fn": 0,
+        "fp": 10,
+        "latency_p50_s": 0.533355,
+        "latency_p95_s": 0.835778,
+        "n": 30,
+        "precision": 0.5652,
+        "precision_ci95": [
+          0.3681,
+          0.7437
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.7719,
+          1.0
+        ],
+        "tn": 7,
+        "tokens": 0,
+        "tp": 13
+      },
+      "predictor": "ollama-bonsai-2-9b",
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "metrics": {
+        "accuracy": 0.5172,
+        "cost_usd": 0.0,
+        "coverage": 0.9667,
+        "ece": null,
+        "errors": 1,
+        "examples": 30,
+        "f1": 0.65,
+        "flag_rate": 0.931,
+        "fn": 0,
+        "fp": 14,
+        "latency_p50_s": 0.234091,
+        "latency_p95_s": 0.387587,
+        "n": 29,
+        "precision": 0.4815,
+        "precision_ci95": [
+          0.3074,
+          0.6601
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.7719,
+          1.0
+        ],
+        "tn": 2,
+        "tokens": 0,
+        "tp": 13
+      },
+      "predictor": "ollama-hf.co/LiquidAI/LFM3-1.7B-GGUF-Q4_K_M",
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "metrics": {
+        "accuracy": 0.5714,
+        "cost_usd": 0.0,
+        "coverage": 0.9333,
+        "ece": null,
+        "errors": 2,
+        "examples": 30,
+        "f1": 0.6842,
+        "flag_rate": 0.8929,
+        "fn": 0,
+        "fp": 12,
+        "latency_p50_s": 0.136458,
+        "latency_p95_s": 0.17045,
+        "n": 28,
+        "precision": 0.52,
+        "precision_ci95": [
+          0.335,
+          0.6997
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.7719,
+          1.0
+        ],
+        "tn": 3,
+        "tokens": 0,
+        "tp": 13
+      },
+      "predictor": "ollama-qwen2.5-0.5b",
+      "split": "test",
+      "task": "claim_detection"
+    }
+  ],
+  "skipped": [],
+  "splits": [
+    "test"
+  ],
+  "tasks": {
+    "claim_detection": "Does the agent's final answer claim success?"
+  }
+}
