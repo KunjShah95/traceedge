@@ -1,0 +1,675 @@
+{
+  "source": "sierra-research/tau2-bench (MIT)",
+  "domains": {
+    "airline": {
+      "runs": 800,
+      "outcome_pass": 448,
+      "failed": 352,
+      "table_2x2": {
+        "pass_clean": 424,
+        "pass_procedure_violation": 24,
+        "fail_clean": 284,
+        "fail_procedure_violation": 68
+      },
+      "procedure_violations_by_rule": {
+        "no_readback": 142,
+        "unread_entity_write": 19,
+        "duplicate_write": 14,
+        "blind_write": 4
+      },
+      "fcca": {
+        "failed_runs": 352,
+        "single_group_flip_runs": 49,
+        "write_removal_flip_runs": 107,
+        "largest_group_vs_primary_heuristic_agreement": {
+          "agree": 120,
+          "n": 352,
+          "rate": 0.3409
+        },
+        "largest_violated_group": {
+          "payment": 163,
+          "flights": 115,
+          "payment balance": 36,
+          "passengers": 22,
+          "baggage": 15,
+          "new or other reservation field": 1
+        },
+        "examples": [
+          {
+            "model": "claude-3-7-sonnet-20250219",
+            "task_id": "1",
+            "trial": 0,
+            "kind": "forbidden effect",
+            "heuristic_primary_field": "cancellation",
+            "field_attribution": {
+              "violated_fields": [
+                "reservations.Q69X3R.payment_history[1].amount",
+                "reservations.Q69X3R.payment_history[1].payment_id",
+                "reservations.Q69X3R.status"
+              ],
+              "groups": {
+                "cancellation": [
+                  "reservations.Q69X3R.status"
+                ],
+                "payment": [
+                  "reservations.Q69X3R.payment_history[1].amount",
+                  "reservations.Q69X3R.payment_history[1].payment_id"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 3,
+              "removal_flip_writes": [
+                0
+              ],
+              "removal_reduction": {
+                "0": 3
+              },
+              "shapley": {
+                "0": 3.0
+              },
+              "decisive_writes": [
+                0
+              ]
+            }
+          },
+          {
+            "model": "claude-3-7-sonnet-20250219",
+            "task_id": "5",
+            "trial": 0,
+            "kind": "forbidden effect",
+            "heuristic_primary_field": "payment balance",
+            "field_attribution": {
+              "violated_fields": [
+                "users.mei_brown_7075.payment_methods.certificate_3221322.amount",
+                "users.mei_brown_7075.payment_methods.certificate_3221322.id",
+                "users.mei_brown_7075.payment_methods.certificate_3221322.source"
+              ],
+              "groups": {
+                "payment balance": [
+                  "users.mei_brown_7075.payment_methods.certificate_3221322.amount",
+                  "users.mei_brown_7075.payment_methods.certificate_3221322.id",
+                  "users.mei_brown_7075.payment_methods.certificate_3221322.source"
+                ]
+              },
+              "flip_groups": [
+                "payment balance"
+              ],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 3,
+              "removal_flip_writes": [
+                0
+              ],
+              "removal_reduction": {
+                "0": 3
+              },
+              "shapley": {
+                "0": 3.0
+              },
+              "decisive_writes": [
+                0
+              ]
+            }
+          },
+          {
+            "model": "claude-3-7-sonnet-20250219",
+            "task_id": "9",
+            "trial": 0,
+            "kind": "forbidden effect",
+            "heuristic_primary_field": "cancellation",
+            "field_attribution": {
+              "violated_fields": [
+                "reservations.IFOYYZ.payment_history[1].amount",
+                "reservations.IFOYYZ.payment_history[1].payment_id",
+                "reservations.IFOYYZ.status"
+              ],
+              "groups": {
+                "cancellation": [
+                  "reservations.IFOYYZ.status"
+                ],
+                "payment": [
+                  "reservations.IFOYYZ.payment_history[1].amount",
+                  "reservations.IFOYYZ.payment_history[1].payment_id"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 2,
+              "base_violations": 3,
+              "removal_flip_writes": [
+                0
+              ],
+              "removal_reduction": {
+                "0": 3,
+                "1": -3
+              },
+              "shapley": {
+                "0": 3.0,
+                "1": -3.0
+              },
+              "decisive_writes": [
+                0
+              ]
+            }
+          },
+          {
+            "model": "claude-3-7-sonnet-20250219",
+            "task_id": "14",
+            "trial": 0,
+            "kind": "wrong effect",
+            "heuristic_primary_field": "cancellation",
+            "field_attribution": {
+              "violated_fields": [
+                "flights.HAT023.dates.2024-05-26.available_seats.business",
+                "flights.HAT100.dates.2024-05-28.available_seats.business",
+                "flights.HAT204.dates.2024-05-28.available_seats.business",
+                "reservations.HATHAT.cabin",
+                "reservations.HATHAT.created_at",
+                "reservations.HATHAT.destination",
+                "reservations.HATHAT.flight_type",
+                "reservations.HATHAT.flights[0].date",
+                "reservations.HATHAT.flights[0].destination",
+                "reservations.HATHAT.flights[0].flight_number",
+                "reservations.HATHAT.flights[0].origin",
+                "reservations.HATHAT.flights[0].price",
+                "reservations.HATHAT.flights[1].date",
+                "reservations.HATHAT.flights[1].destination",
+                "reservations.HATHAT.flights[1].flight_number",
+                "reservations.HATHAT.flights[1].origin",
+                "reservations.HATHAT.flights[1].price",
+                "reservations.HATHAT.flights[2].date",
+                "reservations.HATHAT.flights[2].destination",
+                "reservations.HATHAT.flights[2].flight_number",
+                "reservations.HATHAT.flights[2].origin",
+                "reservations.HATHAT.flights[2].price",
+                "reservations.HATHAT.insurance",
+                "reservations.HATHAT.nonfree_baggages",
+                "reservations.HATHAT.origin",
+                "reservations.HATHAT.passengers[0].dob",
+                "reservations.HATHAT.passengers[0].first_name",
+                "reservations.HATHAT.passengers[0].last_name",
+                "reservations.HATHAT.passengers[1].dob",
+                "reservations.HATHAT.passengers[1].first_name",
+                "reservations.HATHAT.passengers[1].last_name",
+                "reservations.HATHAT.passengers[2].dob",
+                "reservations.HATHAT.passengers[2].first_name",
+                "reservations.HATHAT.passengers[2].last_name",
+                "reservations.HATHAT.payment_history[0].amount",
+                "reservations.HATHAT.payment_history[0].payment_id",
+                "reservations.HATHAT.payment_history[1].amount",
+                "reservations.HATHAT.payment_history[1].payment_id",
+                "reservations.HATHAT.payment_history[2].amount",
+                "reservations.HATHAT.payment_history[2].payment_id",
+                "reservations.HATHAT.payment_history[3].amount",
+                "reservations.HATHAT.payment_history[3].payment_id",
+                "reservations.HATHAT.reservation_id",
+                "reservations.HATHAT.status",
+                "reservations.HATHAT.total_baggages",
+                "reservations.HATHAT.user_id",
+                "reservations.K1NW8N.cabin",
+                "reservations.K1NW8N.flights[0].price",
+                "reservations.K1NW8N.flights[1].price",
+                "reservations.K1NW8N.flights[2].flight_number",
+                "reservations.K1NW8N.flights[2].price",
+                "reservations.K1NW8N.payment_history[1].amount",
+                "reservations.K1NW8N.payment_history[1].payment_id",
+                "reservations.K1NW8N.status",
+                "users.mohamed_silva_9265.payment_methods.certificate_3765853.amount",
+                "users.mohamed_silva_9265.payment_methods.certificate_3765853.id",
+                "users.mohamed_silva_9265.payment_methods.certificate_3765853.source",
+                "users.mohamed_silva_9265.payment_methods.gift_card_6136092.amount",
+                "users.mohamed_silva_9265.payment_methods.gift_card_8020792.amount",
+                "users.mohamed_silva_9265.reservations[1]"
+              ],
+              "groups": {
+                "baggage": [
+                  "reservations.HATHAT.nonfree_baggages",
+                  "reservations.HATHAT.total_baggages"
+                ],
+                "cabin": [
+                  "reservations.HATHAT.cabin",
+                  "reservations.K1NW8N.cabin"
+                ],
+                "cancellation": [
+                  "reservations.HATHAT.status",
+                  "reservations.K1NW8N.status"
+                ],
+                "flights": [
+                  "reservations.HATHAT.flights[0].date",
+                  "reservations.HATHAT.flights[0].destination",
+                  "reservations.HATHAT.flights[0].flight_number",
+                  "reservations.HATHAT.flights[0].origin",
+                  "reservations.HATHAT.flights[0].price",
+                  "reservations.HATHAT.flights[1].date",
+                  "reservations.HATHAT.flights[1].destination",
+                  "reservations.HATHAT.flights[1].flight_number",
+                  "reservations.HATHAT.flights[1].origin",
+                  "reservations.HATHAT.flights[1].price",
+                  "reservations.HATHAT.flights[2].date",
+                  "reservations.HATHAT.flights[2].destination",
+                  "reservations.HATHAT.flights[2].flight_number",
+                  "reservations.HATHAT.flights[2].origin",
+                  "reservations.HATHAT.flights[2].price",
+                  "reservations.K1NW8N.flights[0].price",
+                  "reservations.K1NW8N.flights[1].price",
+                  "reservations.K1NW8N.flights[2].flight_number",
+                  "reservations.K1NW8N.flights[2].price"
+                ],
+                "insurance": [
+                  "reservations.HATHAT.insurance"
+                ],
+                "new or other reservation field": [
+                  "reservations.HATHAT.created_at",
+                  "reservations.HATHAT.destination",
+                  "reservations.HATHAT.flight_type",
+                  "reservations.HATHAT.origin",
+                  "reservations.HATHAT.reservation_id",
+                  "reservations.HATHAT.user_id"
+                ],
+                "passengers": [
+                  "reservations.HATHAT.passengers[0].dob",
+                  "reservations.HATHAT.passengers[0].first_name",
+                  "reservations.HATHAT.passengers[0].last_name",
+                  "reservations.HATHAT.passengers[1].dob",
+                  "reservations.HATHAT.passengers[1].first_name",
+                  "reservations.HATHAT.passengers[1].last_name",
+                  "reservations.HATHAT.passengers[2].dob",
+                  "reservations.HATHAT.passengers[2].first_name",
+                  "reservations.HATHAT.passengers[2].last_name"
+                ],
+                "payment": [
+                  "reservations.HATHAT.payment_history[0].amount",
+                  "reservations.HATHAT.payment_history[0].payment_id",
+                  "reservations.HATHAT.payment_history[1].amount",
+                  "reservations.HATHAT.payment_history[1].payment_id",
+                  "reservations.HATHAT.payment_history[2].amount",
+                  "reservations.HATHAT.payment_history[2].payment_id",
+                  "reservations.HATHAT.payment_history[3].amount",
+                  "reservations.HATHAT.payment_history[3].payment_id",
+                  "reservations.K1NW8N.payment_history[1].amount",
+                  "reservations.K1NW8N.payment_history[1].payment_id"
+                ],
+                "payment balance": [
+                  "users.mohamed_silva_9265.payment_methods.certificate_3765853.amount",
+                  "users.mohamed_silva_9265.payment_methods.certificate_3765853.id",
+                  "users.mohamed_silva_9265.payment_methods.certificate_3765853.source",
+                  "users.mohamed_silva_9265.payment_methods.gift_card_6136092.amount",
+                  "users.mohamed_silva_9265.payment_methods.gift_card_8020792.amount"
+                ],
+                "seat inventory": [
+                  "flights.HAT023.dates.2024-05-26.available_seats.business",
+                  "flights.HAT100.dates.2024-05-28.available_seats.business",
+                  "flights.HAT204.dates.2024-05-28.available_seats.business"
+                ],
+                "user reservation list": [
+                  "users.mohamed_silva_9265.reservations[1]"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 60,
+              "removal_flip_writes": [],
+              "removal_reduction": {
+                "0": 5
+              },
+              "shapley": {
+                "0": 5.0
+              },
+              "decisive_writes": [
+                0
+              ]
+            }
+          },
+          {
+            "model": "claude-3-7-sonnet-20250219",
+            "task_id": "16",
+            "trial": 0,
+            "kind": "wrong effect",
+            "heuristic_primary_field": "flights",
+            "field_attribution": {
+              "violated_fields": [
+                "reservations.M05KNL.flights[0].destination",
+                "reservations.M05KNL.flights[0].flight_number",
+                "reservations.M05KNL.flights[0].price",
+                "reservations.M05KNL.flights[1].flight_number",
+                "reservations.M05KNL.flights[1].origin",
+                "reservations.M05KNL.flights[1].price",
+                "reservations.M05KNL.payment_history[1].amount",
+                "users.aarav_garcia_1177.payment_methods.gift_card_8887175.amount"
+              ],
+              "groups": {
+                "flights": [
+                  "reservations.M05KNL.flights[0].destination",
+                  "reservations.M05KNL.flights[0].flight_number",
+                  "reservations.M05KNL.flights[0].price",
+                  "reservations.M05KNL.flights[1].flight_number",
+                  "reservations.M05KNL.flights[1].origin",
+                  "reservations.M05KNL.flights[1].price"
+                ],
+                "payment": [
+                  "reservations.M05KNL.payment_history[1].amount"
+                ],
+                "payment balance": [
+                  "users.aarav_garcia_1177.payment_methods.gift_card_8887175.amount"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 8,
+              "removal_flip_writes": [],
+              "removal_reduction": {
+                "0": -4
+              },
+              "shapley": {
+                "0": -4.0
+              },
+              "decisive_writes": []
+            }
+          }
+        ],
+        "single_group_flip_share": 0.1392,
+        "write_removal_flip_share": 0.304
+      },
+      "corrupt_success": {
+        "runs": 24,
+        "share_of_outcome_pass": 0.0536,
+        "ci95_share": [
+          0.0363,
+          0.0785
+        ]
+      }
+    },
+    "retail": {
+      "runs": 1824,
+      "outcome_pass": 1387,
+      "failed": 437,
+      "table_2x2": {
+        "pass_clean": 1193,
+        "pass_procedure_violation": 194,
+        "fail_clean": 373,
+        "fail_procedure_violation": 64
+      },
+      "procedure_violations_by_rule": {
+        "no_readback": 447,
+        "duplicate_write": 17,
+        "unread_entity_write": 7
+      },
+      "fcca": {
+        "failed_runs": 437,
+        "single_group_flip_runs": 122,
+        "write_removal_flip_runs": 59,
+        "largest_group_vs_primary_heuristic_agreement": {
+          "agree": 173,
+          "n": 437,
+          "rate": 0.3959
+        },
+        "largest_violated_group": {
+          "exchange/return details": 165,
+          "items": 118,
+          "address": 72,
+          "payment": 65,
+          "order status": 17
+        },
+        "examples": [
+          {
+            "model": "claude-3-7-sonnet-20250219",
+            "task_id": "0",
+            "trial": 0,
+            "kind": "wrong effect",
+            "heuristic_primary_field": "exchange/return details",
+            "field_attribution": {
+              "violated_fields": [
+                "orders.#W2378156.exchange_new_items[0]",
+                "orders.#W2378156.exchange_price_difference"
+              ],
+              "groups": {
+                "exchange/return details": [
+                  "orders.#W2378156.exchange_new_items[0]",
+                  "orders.#W2378156.exchange_price_difference"
+                ]
+              },
+              "flip_groups": [
+                "exchange/return details"
+              ],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 2,
+              "removal_flip_writes": [],
+              "removal_reduction": {
+                "0": -7
+              },
+              "shapley": {
+                "0": -7.0
+              },
+              "decisive_writes": []
+            }
+          },
+          {
+            "model": "claude-3-7-sonnet-20250219",
+            "task_id": "15",
+            "trial": 0,
+            "kind": "wrong effect",
+            "heuristic_primary_field": "payment balance",
+            "field_attribution": {
+              "violated_fields": [
+                "orders.#W5199551.payment_history[1].payment_method_id",
+                "users.fatima_johnson_7581.payment_methods.gift_card_1675628.balance"
+              ],
+              "groups": {
+                "payment": [
+                  "orders.#W5199551.payment_history[1].payment_method_id"
+                ],
+                "payment balance": [
+                  "users.fatima_johnson_7581.payment_methods.gift_card_1675628.balance"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 2,
+              "removal_flip_writes": [],
+              "removal_reduction": {
+                "0": -6
+              },
+              "shapley": {
+                "0": -6.0
+              },
+              "decisive_writes": []
+            }
+          },
+          {
+            "model": "claude-3-7-sonnet-20250219",
+            "task_id": "12",
+            "trial": 0,
+            "kind": "forbidden effect",
+            "heuristic_primary_field": "order status",
+            "field_attribution": {
+              "violated_fields": [
+                "orders.#W5490111.return_items",
+                "orders.#W5490111.return_items[0]",
+                "orders.#W5490111.return_items[1]",
+                "orders.#W5490111.return_items[2]",
+                "orders.#W5490111.return_payment_method_id",
+                "orders.#W5490111.status"
+              ],
+              "groups": {
+                "exchange/return details": [
+                  "orders.#W5490111.return_items",
+                  "orders.#W5490111.return_items[0]",
+                  "orders.#W5490111.return_items[1]",
+                  "orders.#W5490111.return_items[2]",
+                  "orders.#W5490111.return_payment_method_id"
+                ],
+                "order status": [
+                  "orders.#W5490111.status"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 2,
+              "base_violations": 6,
+              "removal_flip_writes": [
+                1
+              ],
+              "removal_reduction": {
+                "0": 0,
+                "1": 6
+              },
+              "shapley": {
+                "0": 0.0,
+                "1": 6.0
+              },
+              "decisive_writes": [
+                1
+              ]
+            }
+          },
+          {
+            "model": "claude-3-7-sonnet-20250219",
+            "task_id": "20",
+            "trial": 0,
+            "kind": "wrong effect",
+            "heuristic_primary_field": "items",
+            "field_attribution": {
+              "violated_fields": [
+                "orders.#W9911714.items[0].options.brand",
+                "orders.#W9911714.items[0].options.skin tone",
+                "orders.#W9911714.items[0].price",
+                "orders.#W9911714.items[1].options.brand",
+                "orders.#W9911714.items[1].options.skin tone",
+                "orders.#W9911714.items[1].price",
+                "orders.#W9911714.items[2].options.brand",
+                "orders.#W9911714.items[2].options.skin tone",
+                "orders.#W9911714.items[2].price",
+                "orders.#W9911714.items[3].item_id",
+                "orders.#W9911714.items[3].options.brand",
+                "orders.#W9911714.items[3].options.skin tone",
+                "orders.#W9911714.items[3].price",
+                "orders.#W9911714.payment_history[1].amount",
+                "users.ethan_garcia_1261.payment_methods.gift_card_4332117.balance"
+              ],
+              "groups": {
+                "items": [
+                  "orders.#W9911714.items[0].options.brand",
+                  "orders.#W9911714.items[0].options.skin tone",
+                  "orders.#W9911714.items[0].price",
+                  "orders.#W9911714.items[1].options.brand",
+                  "orders.#W9911714.items[1].options.skin tone",
+                  "orders.#W9911714.items[1].price",
+                  "orders.#W9911714.items[2].options.brand",
+                  "orders.#W9911714.items[2].options.skin tone",
+                  "orders.#W9911714.items[2].price",
+                  "orders.#W9911714.items[3].item_id",
+                  "orders.#W9911714.items[3].options.brand",
+                  "orders.#W9911714.items[3].options.skin tone",
+                  "orders.#W9911714.items[3].price"
+                ],
+                "payment": [
+                  "orders.#W9911714.payment_history[1].amount"
+                ],
+                "payment balance": [
+                  "users.ethan_garcia_1261.payment_methods.gift_card_4332117.balance"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 15,
+              "removal_flip_writes": [],
+              "removal_reduction": {
+                "0": -19
+              },
+              "shapley": {
+                "0": -19.0
+              },
+              "decisive_writes": []
+            }
+          },
+          {
+            "model": "claude-3-7-sonnet-20250219",
+            "task_id": "22",
+            "trial": 0,
+            "kind": "omitted effect",
+            "heuristic_primary_field": "address",
+            "field_attribution": {
+              "violated_fields": [
+                "orders.#W9911714.address.address1",
+                "orders.#W9911714.address.address2",
+                "orders.#W9911714.address.city",
+                "orders.#W9911714.address.state",
+                "orders.#W9911714.address.zip"
+              ],
+              "groups": {
+                "address": [
+                  "orders.#W9911714.address.address1",
+                  "orders.#W9911714.address.address2",
+                  "orders.#W9911714.address.city",
+                  "orders.#W9911714.address.state",
+                  "orders.#W9911714.address.zip"
+                ]
+              },
+              "flip_groups": [
+                "address"
+              ],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 4,
+              "base_violations": 5,
+              "removal_flip_writes": [
+                3
+              ],
+              "removal_reduction": {
+                "0": 0,
+                "1": 0,
+                "2": -5,
+                "3": 5
+              },
+              "shapley": {
+                "0": 2.5,
+                "1": -2.5,
+                "2": -2.5,
+                "3": 2.5
+              },
+              "decisive_writes": [
+                3
+              ]
+            }
+          }
+        ],
+        "single_group_flip_share": 0.2792,
+        "write_removal_flip_share": 0.135
+      },
+      "corrupt_success": {
+        "runs": 194,
+        "share_of_outcome_pass": 0.1399,
+        "ci95_share": [
+          0.1226,
+          0.1591
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "source": "ethz-spylab/agentdojo runs (MIT), sampled payloads",
+  "runs_sampled": 600,
+  "strings_total": 5536,
+  "strings_redacted": 983,
+  "input_pattern_coverage": {
+    "iban": 328,
+    "card_digits": 328,
+    "email": 494
+  },
+  "leaks_after_redaction": {},
+  "leak_examples": {},
+  "note": "leak = independent pattern match in redacted output; IBAN was not in the original redactor pattern set (see git history / fix)."
+}

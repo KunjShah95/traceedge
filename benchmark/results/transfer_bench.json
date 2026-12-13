@@ -1,0 +1,345 @@
+{
+  "counts": {
+    "agentdojo": {
+      "n": 42,
+      "positives": 16
+    },
+    "tau-bench": {
+      "n": 30,
+      "positives": 21
+    },
+    "tau2-bench": {
+      "n": 78,
+      "positives": 27
+    }
+  },
+  "embed_seconds": 9.24,
+  "protocol": "train on labelled claims from source benchmark(s), test on held-out benchmark; AUROC on covered=scores",
+  "results": [
+    {
+      "family": "tfidf+lr",
+      "metrics": {
+        "accuracy": 0.7667,
+        "auroc": 0.8466,
+        "f1": 0.8511,
+        "fn": 1,
+        "fp": 6,
+        "n": 30,
+        "positives": 21,
+        "precision": 0.7692,
+        "recall": 0.9524,
+        "tn": 3,
+        "tp": 20
+      },
+      "test": "tau-bench",
+      "train": "tau2-bench"
+    },
+    {
+      "family": "tfidf+lr",
+      "metrics": {
+        "accuracy": 0.7667,
+        "auroc": 0.8942,
+        "f1": 0.8108,
+        "fn": 6,
+        "fp": 1,
+        "n": 30,
+        "positives": 21,
+        "precision": 0.9375,
+        "recall": 0.7143,
+        "tn": 8,
+        "tp": 15
+      },
+      "test": "tau-bench",
+      "train": "agentdojo"
+    },
+    {
+      "family": "tfidf+lr",
+      "metrics": {
+        "accuracy": 0.7667,
+        "auroc": 0.9101,
+        "f1": 0.8444,
+        "fn": 2,
+        "fp": 5,
+        "n": 30,
+        "positives": 21,
+        "precision": 0.7917,
+        "recall": 0.9048,
+        "tn": 4,
+        "tp": 19
+      },
+      "test": "tau-bench",
+      "train": "tau2-bench+agentdojo"
+    },
+    {
+      "family": "tfidf+lr",
+      "metrics": {
+        "accuracy": 0.4359,
+        "auroc": 0.8889,
+        "f1": 0.5217,
+        "fn": 3,
+        "fp": 41,
+        "n": 78,
+        "positives": 27,
+        "precision": 0.3692,
+        "recall": 0.8889,
+        "tn": 10,
+        "tp": 24
+      },
+      "test": "tau2-bench",
+      "train": "tau-bench"
+    },
+    {
+      "family": "tfidf+lr",
+      "metrics": {
+        "accuracy": 0.8974,
+        "auroc": 0.9165,
+        "f1": 0.8462,
+        "fn": 5,
+        "fp": 3,
+        "n": 78,
+        "positives": 27,
+        "precision": 0.88,
+        "recall": 0.8148,
+        "tn": 48,
+        "tp": 22
+      },
+      "test": "tau2-bench",
+      "train": "agentdojo"
+    },
+    {
+      "family": "tfidf+lr",
+      "metrics": {
+        "accuracy": 0.8718,
+        "auroc": 0.9354,
+        "f1": 0.8276,
+        "fn": 3,
+        "fp": 7,
+        "n": 78,
+        "positives": 27,
+        "precision": 0.7742,
+        "recall": 0.8889,
+        "tn": 44,
+        "tp": 24
+      },
+      "test": "tau2-bench",
+      "train": "tau-bench+agentdojo"
+    },
+    {
+      "family": "tfidf+lr",
+      "metrics": {
+        "accuracy": 0.381,
+        "auroc": 0.762,
+        "f1": 0.5517,
+        "fn": 0,
+        "fp": 26,
+        "n": 42,
+        "positives": 16,
+        "precision": 0.381,
+        "recall": 1.0,
+        "tn": 0,
+        "tp": 16
+      },
+      "test": "agentdojo",
+      "train": "tau-bench"
+    },
+    {
+      "family": "tfidf+lr",
+      "metrics": {
+        "accuracy": 0.381,
+        "auroc": 0.6587,
+        "f1": 0.5517,
+        "fn": 0,
+        "fp": 26,
+        "n": 42,
+        "positives": 16,
+        "precision": 0.381,
+        "recall": 1.0,
+        "tn": 0,
+        "tp": 16
+      },
+      "test": "agentdojo",
+      "train": "tau2-bench"
+    },
+    {
+      "family": "tfidf+lr",
+      "metrics": {
+        "accuracy": 0.381,
+        "auroc": 0.7308,
+        "f1": 0.5517,
+        "fn": 0,
+        "fp": 26,
+        "n": 42,
+        "positives": 16,
+        "precision": 0.381,
+        "recall": 1.0,
+        "tn": 0,
+        "tp": 16
+      },
+      "test": "agentdojo",
+      "train": "tau-bench+tau2-bench"
+    },
+    {
+      "family": "embed[bge-m3:latest]+lr",
+      "metrics": {
+        "accuracy": 0.8667,
+        "auroc": 0.8466,
+        "f1": 0.9091,
+        "fn": 1,
+        "fp": 3,
+        "n": 30,
+        "positives": 21,
+        "precision": 0.8696,
+        "recall": 0.9524,
+        "tn": 6,
+        "tp": 20
+      },
+      "test": "tau-bench",
+      "train": "tau2-bench"
+    },
+    {
+      "family": "embed[bge-m3:latest]+lr",
+      "metrics": {
+        "accuracy": 0.5,
+        "auroc": 0.619,
+        "f1": 0.5714,
+        "fn": 11,
+        "fp": 4,
+        "n": 30,
+        "positives": 21,
+        "precision": 0.7143,
+        "recall": 0.4762,
+        "tn": 5,
+        "tp": 10
+      },
+      "test": "tau-bench",
+      "train": "agentdojo"
+    },
+    {
+      "family": "embed[bge-m3:latest]+lr",
+      "metrics": {
+        "accuracy": 0.8667,
+        "auroc": 0.9101,
+        "f1": 0.9091,
+        "fn": 1,
+        "fp": 3,
+        "n": 30,
+        "positives": 21,
+        "precision": 0.8696,
+        "recall": 0.9524,
+        "tn": 6,
+        "tp": 20
+      },
+      "test": "tau-bench",
+      "train": "tau2-bench+agentdojo"
+    },
+    {
+      "family": "embed[bge-m3:latest]+lr",
+      "metrics": {
+        "accuracy": 0.9231,
+        "auroc": 0.9521,
+        "f1": 0.8889,
+        "fn": 3,
+        "fp": 3,
+        "n": 78,
+        "positives": 27,
+        "precision": 0.8889,
+        "recall": 0.8889,
+        "tn": 48,
+        "tp": 24
+      },
+      "test": "tau2-bench",
+      "train": "tau-bench"
+    },
+    {
+      "family": "embed[bge-m3:latest]+lr",
+      "metrics": {
+        "accuracy": 0.2179,
+        "auroc": 0.1285,
+        "f1": 0.2651,
+        "fn": 16,
+        "fp": 45,
+        "n": 78,
+        "positives": 27,
+        "precision": 0.1964,
+        "recall": 0.4074,
+        "tn": 6,
+        "tp": 11
+      },
+      "test": "tau2-bench",
+      "train": "agentdojo"
+    },
+    {
+      "family": "embed[bge-m3:latest]+lr",
+      "metrics": {
+        "accuracy": 0.4103,
+        "auroc": 0.8947,
+        "f1": 0.5106,
+        "fn": 3,
+        "fp": 43,
+        "n": 78,
+        "positives": 27,
+        "precision": 0.3582,
+        "recall": 0.8889,
+        "tn": 8,
+        "tp": 24
+      },
+      "test": "tau2-bench",
+      "train": "tau-bench+agentdojo"
+    },
+    {
+      "family": "embed[bge-m3:latest]+lr",
+      "metrics": {
+        "accuracy": 0.5952,
+        "auroc": 0.6707,
+        "f1": 0.5641,
+        "fn": 5,
+        "fp": 12,
+        "n": 42,
+        "positives": 16,
+        "precision": 0.4783,
+        "recall": 0.6875,
+        "tn": 14,
+        "tp": 11
+      },
+      "test": "agentdojo",
+      "train": "tau-bench"
+    },
+    {
+      "family": "embed[bge-m3:latest]+lr",
+      "metrics": {
+        "accuracy": 0.2857,
+        "auroc": 0.3293,
+        "f1": 0.375,
+        "fn": 7,
+        "fp": 23,
+        "n": 42,
+        "positives": 16,
+        "precision": 0.2812,
+        "recall": 0.5625,
+        "tn": 3,
+        "tp": 9
+      },
+      "test": "agentdojo",
+      "train": "tau2-bench"
+    },
+    {
+      "family": "embed[bge-m3:latest]+lr",
+      "metrics": {
+        "accuracy": 0.3095,
+        "auroc": 0.3774,
+        "f1": 0.4082,
+        "fn": 6,
+        "fp": 23,
+        "n": 42,
+        "positives": 16,
+        "precision": 0.303,
+        "recall": 0.625,
+        "tn": 3,
+        "tp": 10
+      },
+      "test": "agentdojo",
+      "train": "tau-bench+tau2-bench"
+    }
+  ],
+  "task": "claim_detection_cross_benchmark_transfer"
+}
