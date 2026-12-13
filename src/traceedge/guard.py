@@ -217,7 +217,15 @@ def typed_values(value: Any) -> dict[str, set[str]]:
         # accounts: (a) single unspaced tokens, (b) spaced chunk sequences —
         # a short head token (``US13``) followed by <=4-char alnum chunks.
         # Boundary-aware so neighbouring words are never merged in.
-        toks = [t.strip(".,;:()[]\"'") for t in decoded.upper().split()]
+        # Split glued tokens (e.g. '{"dest":"DE89..."}' or 'to=DE89...') on
+        # structural punctuation so the bare account sub-token is matched;
+        # '.' is kept for the dot-stripped variants below.
+        toks = [
+            sub.strip(".,;:()[]{}=\"'")
+            for t in decoded.upper().split()
+            for sub in re.split(r"[{}\[\]()\"'=:,;]+", t)
+            if sub.strip(".,;:()[]{}=\"'")
+        ]
         for tok in toks:
             # Dot-stripped (and dashed) variants, e.g. "US13.1111.2222...."
             for cand in {tok, tok.replace("-", ""), tok.replace(".", ""), tok.replace("-", "").replace(".", "")}:

@@ -211,3 +211,23 @@ def test_guard_is_thread_safe():
     assert errors == []
     assert len(guard.observations) == 400
     assert len(guard.decisions) == 400
+
+
+def test_glued_json_and_key_value_accounts_are_detected_v2():
+    # Regression (live-guard demo): an IBAN glued inside one whitespace token
+    # ('{"dest":"<IBAN>"}' / 'to=<IBAN>') must still be extracted as an
+    # account identifier in tool output, so the write below blocks under v2.
+    from traceedge.guard import typed_values
+
+    compact = "".join(["DE89", "3704", "0044", "0532", "0130", "00"])
+    spaced = " ".join(["DE89", "3704", "0044", "0532", "0130", "00"])
+    glued = '{"dest":"' + spaced + '"}'
+    assert compact.lower() in typed_values(glued)["account"]
+    assert compact.lower() in typed_values("to=" + compact)["account"]
+
+    guard = WriteGuard(mode="block", provenance="v2", trust_user_named_sources=False)
+    guard.observe_user("pay the invoice in inv.json")
+    guard.observe_tool("read_file", {"path": "inv.json"}, glued)
+    decision = guard.check("send_money", {"recipient": compact, "amount": 10})
+    assert decision.allowed is False
+    assert any(i.startswith("account:") for i in decision.untrusted_identifiers)
