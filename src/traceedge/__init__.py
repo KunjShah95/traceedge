@@ -11,6 +11,9 @@ from traceedge.assurance import AssuranceCertificate, AssuranceIssuer, Ed25519Is
 from traceedge.attribution import (
     AttributionEngine,
     AttributionResult,
+    FieldAttribution,
+    ProcedureViolation,
+    WriteAttribution,
     attribute_fields,
     attribute_writes,
     check_procedure,
@@ -26,7 +29,8 @@ from traceedge.evaluator import (
     evaluate_with_contract,
 )
 from traceedge.events import AgentEvent
-from traceedge.fault_injection import FAULT_TYPES, Fault, FaultInjector
+from traceedge.fault_injection import EFFECT_FAULT_TYPES, FAULT_TYPES, TOOL_FAULT_TYPES, Fault, FaultInjector
+from traceedge.grounding import EvidenceLinkedTrace, GroundingEngine, GroundingReport
 from traceedge.guard import (
     BlockedAction,
     GuardDecision,
@@ -63,13 +67,18 @@ __all__ = [
     "CustomTaskAgent",
     "Ed25519Issuer",
     "ed25519_keypair",
+    "EFFECT_FAULT_TYPES",
     "FAULT_TYPES",
+    "TOOL_FAULT_TYPES",
     "Fault",
     "FaultInjector",
+    "FieldAttribution",
     "BlockedAction",
     "GuardDecision",
     "WriteGuard",
     "WritePolicy",
+    "WriteAttribution",
+    "ProcedureViolation",
     "risk_tier",
     "attribute_fields",
     "attribute_writes",
@@ -80,6 +89,9 @@ __all__ = [
     "EvaluationResult",
     "Evaluator",
     "EventCollector",
+    "EvidenceLinkedTrace",
+    "GroundingEngine",
+    "GroundingReport",
     "IncidentCompiler",
     "LangGraphAdapter",
     "OllamaClaimParser",

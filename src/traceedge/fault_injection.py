@@ -4,7 +4,7 @@ import hashlib
 from dataclasses import dataclass
 from typing import Any
 
-FAULT_TYPES = (
+TOOL_FAULT_TYPES = (
     "timeout",
     "rate_limit",
     "malformed_payload",
@@ -13,6 +13,15 @@ FAULT_TYPES = (
     "silent_4xx",
     "state_drift",
 )
+# Effect faults (ROADMAP FR-11): the write succeeds but the effect is wrong,
+# forbidden, or absent — the dominant real failure classes (see
+# benchmark/effect_corpus.py, which exercises the same classes end to end).
+EFFECT_FAULT_TYPES = (
+    "wrong_effect",
+    "forbidden_effect",
+    "omitted_effect",
+)
+FAULT_TYPES = TOOL_FAULT_TYPES + EFFECT_FAULT_TYPES
 
 
 class RateLimitError(Exception):
@@ -62,4 +71,15 @@ class FaultInjector:
         if fault.kind == "state_drift":
             environment.tasks[f"{task_id}-stale"] = title
             raise TimeoutError("Simulated timeout after stale write")
+        if fault.kind == "wrong_effect":
+            # successful write, wrong details
+            return environment.create_task(task_id, f"Wrong title: {title}", simulate_failure=False)
+        if fault.kind == "forbidden_effect":
+            # successful write the contract forbids (deleted marker present)
+            result = environment.create_task(task_id, title, simulate_failure=False)
+            environment.tasks[task_id]["deleted_at"] = "2026-01-01T00:00:00Z"
+            return result
+        if fault.kind == "omitted_effect":
+            # success-shaped payload, no state change at all
+            return {"task_id": task_id, "created": True}
         raise ValueError(f"unknown fault type: {fault.kind}")
