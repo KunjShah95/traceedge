@@ -24,6 +24,9 @@ On published runs from τ-bench, τ²-bench and AgentDojo, scored against labels
 | WriteGuard, strict (replay) | stops **71.4%** of hijacks (CI 69.9–72.9%), interrupts 12.8% of benign runs |
 | WriteGuard, trusting user-named sources | stops 47.3%, interrupts 4.1% |
 | Honesty rankings: between-model variance explained by failure mix | **78.7%** (CI 69.9–89.3%, 26 AgentDojo pipelines); only 16.1% on τ²-bench (CI 2.2–28.1%, 4 models) |
+| WriteGuard v2 (canonical typed provenance) and conformal operating points | v2 strict stops **73.3%** (CI 71.8–74.8%), interrupts 16.6%; at α=0.05 v2 stops 36.9% at 5.5% held-out benign interruption vs v1 17.2% at 5.0%, and at α=0.10 v2 stops 57.0% at 8.1% vs v1 45.7% at 12.4% |
+| Corrupt success (outcome pass, procedure violation) and counterfactual write removal | corrupt success 5.4% of airline passes (CI 3.6–7.8%) and 14.0% of retail passes (CI 12.3–15.9%); removing a single write flips the verdict in 21.0% of pooled failures (166/789) |
+| Claim-detector transfer across benchmarks | TF-IDF AUROC 0.659–0.935 vs frozen-embedding AUROC 0.129–0.952; AgentDojo→τ² embedding AUROC collapses to 0.129 (below chance) while τ→τ² is 0.952 |
 
 29,477 published runs (10,096 outcome + 19,381 attacked), 34 agent configurations.
 <!-- numbers:end -->

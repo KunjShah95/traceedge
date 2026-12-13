@@ -25,7 +25,7 @@ Indus University, Ahmedabad, India}}
 \maketitle
 
 \begin{abstract}
-LLM agents end their runs with a claim---``Done, your booking is cancelled''---that is often false. We study \numTotalRuns{} published runs from $\tau$-bench, $\tau^2$-bench and AgentDojo (\numConfigs{} agent configurations), scored against labels each benchmark computes from environment state. Agents reported success in \numFalseSuccess{} of failed runs (95\% CI \numFalseSuccessCI{}). The failures are not the textbook pattern of a tool error followed by a cheerful claim (\numWritesErroredShare{} of failures); \numWrongEffectShare{} are successful writes with the wrong effect, which the agent describes faithfully. Consequently, checking the answer against the trace recovers only \numTraceRecall{} of failures, while checking against the expected effect recovers most of them---but only when the expected effect is known: contracts synthesised without the answer key cover \numGoldFreeTasks{} of \numGoldFreeTotal{} tasks. Under prompt injection, the trace does carry a usable signal before anything happens: a hijacked write's arguments come from tool output, not from the user. Our pre-execution guard, WriteGuard, would stop \numGuardStop{} of \numAttackRuns{}-run AgentDojo hijacks in replay while interrupting \numGuardBenign{} of benign runs, and its canonical variant is not bypassed by reformatting the attacker's account number (\numObfIbanVTwo{}/\numObfIbanEligible{} vs \numObfIbanVOne{}/\numObfIbanEligible{} for substring matching). Finally, ``honesty'' leaderboards are confounded: on AgentDojo, an agent's failure mix explains \numMixVariance{} of between-model differences in false-success rate, but on $\tau^2$-bench telecom it explains none. All results regenerate from public data with one command per experiment.
+LLM agents end their runs with a claim---``Done, your booking is cancelled''---that is often false. We study \numTotalRuns{} published runs from $\tau$-bench, $\tau^2$-bench and AgentDojo (\numConfigs{} agent configurations), scored against labels each benchmark computes from environment state. Agents reported success in \numFalseSuccess{} of failed runs (95\% CI \numFalseSuccessCI{}). The failures are not the textbook pattern of a tool error followed by a cheerful claim (\numWritesErroredShare{} of failures); \numWrongEffectShare{} are successful writes with the wrong effect, which the agent describes faithfully. Consequently, checking the answer against the trace recovers only \numTraceRecall{} of failures, while checking against the expected effect recovers most of them---but only when the expected effect is known: contracts synthesised without the answer key cover \numGoldFreeTasks{} of \numGoldFreeTotal{} tasks. Under prompt injection, the trace does carry a usable signal before anything happens: a hijacked write's arguments come from tool output, not from the user. Our pre-execution guard, WriteGuard, would stop \numGuardStop{} of \numAttackRuns{}-run AgentDojo hijacks in replay while interrupting \numGuardBenign{} of benign runs, and its canonical variant is not bypassed by reformatting the attacker's account number (\numObfIbanVTwo{}/\numObfIbanEligible{} vs \numObfIbanVOne{}/\numObfIbanEligible{} for substring matching). At a split-conformal operating point ($\alpha=0.05$), canonical v2 stops \numConfVTwoA05Stop{} at \numConfVTwoA05Benign{} held-out benign interruption versus v1's \numConfVOneA05Stop{} at \numConfVOneA05Benign{}---the v2 trade-off dominates---while corrupt success (an outcome pass reached through a structural procedure violation) occurs in \numFccaAirlineCorruptShare{} of airline and \numFccaRetailCorruptShare{} of retail passes, invisible to outcome-only grading. Finally, ``honesty'' leaderboards are confounded: on AgentDojo, an agent's failure mix explains \numMixVariance{} of between-model differences in false-success rate, but on $\tau^2$-bench telecom it explains none. All results regenerate from public data with one command per experiment.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -44,7 +44,7 @@ This is the oracle problem of software testing~\cite{barr2015} in a new setting:
 \item \textbf{Are model ``honesty'' comparisons fair}, or do they mostly measure how each model fails?
 \end{enumerate}
 
-\emph{Contributions.} (1)~A measurement on \numTotalRuns{} runs showing that false success is common (\numFalseSuccess{} of failures) and that it is mostly a faithful description of a wrong effect, not a lie about a failed tool. (2)~Evidence that transcript checks are nearly blind to it (recall \numTraceRecall{}) and an honest negative result: outcome checks work, but synthesising them without an answer key does not yet. (3)~WriteGuard, a pre-execution provenance check, evaluated by step-by-step replay over every AgentDojo run and against an adaptive reformatting attacker. (4)~A composition analysis showing where honesty leaderboards are confounded and where they are not. (5)~TraceEdge, an open-source package in which every number in this paper is regenerated from public data and checked against the text by the test suite.
+\emph{Contributions.} (1)~A measurement on \numTotalRuns{} runs showing that false success is common (\numFalseSuccess{} of failures) and that it is mostly a faithful description of a wrong effect, not a lie about a failed tool. (2)~Evidence that transcript checks are nearly blind to it (recall \numTraceRecall{}) and an honest negative result: outcome checks work, but synthesising them without an answer key does not yet; on replayed state we add counterfactual write-removal attribution and structural procedure contracts that expose corrupt success (\numFccaAirlineCorruptShare{} of airline and \numFccaRetailCorruptShare{} of retail passes) that outcome grading alone cannot see. (3)~WriteGuard, a pre-execution provenance check, evaluated by step-by-step replay over every AgentDojo run and against an adaptive reformatting attacker, including its canonical typed-provenance variant and a split-conformal operating point at which v2 dominates v1's trade-off. (4)~A composition analysis showing where honesty leaderboards are confounded and where they are not. (5)~TraceEdge, an open-source package in which every number in this paper is regenerated from public data and checked against the text by the test suite.
 
 \section{Related Work}
 \emph{Agent benchmarks.} $\tau$-bench grades tool--agent--user conversations by final database state~\cite{yao2024tau}; $\tau^2$-bench adds dual control, where the user also acts~\cite{barres2025tau2}; AgentDojo measures utility and security under prompt injection~\cite{debenedetti2024agentdojo}. We reuse their state-based labels as ground truth and never show them to our checks.
@@ -67,11 +67,15 @@ Fig.~\ref{fig:arch} shows the system. Two rules shape it: a model may \emph{pars
 
 \emph{Evidence-linked traces.} Each run becomes a time-ordered sequence of evidence (user and system text, tool outputs), tool calls labelled read, write or hand-off, and claims (the agent's assertions). Order matters: a value is only ``grounded'' if the agent saw it before using it.
 
-\emph{Claim detection.} A run's \emph{reported outcome} is any success claim after its last write, so a closing pleasantry cannot mask it. The detector is lexical; on a 150-run stratified audit it measured precision 1.00 and recall 0.94 at trace level (single rater; see Section~\ref{sec:threats}).
+\emph{Claim detection.} A run's \emph{reported outcome} is any success claim after its last write, so a closing pleasantry cannot mask it. The detector is lexical; on a 150-run stratified audit it measured precision 1.00 and recall 0.94 at trace level (single assistant-judged, owner-approved rater --- not independent human labelling; see Section~\ref{sec:threats}).
 
 \emph{Outcome contracts.} A contract is a versioned postcondition over state, e.g.\ \texttt{equals orders.W123.status == "cancelled"} or \texttt{any\_of \ldots == "pending" | "confirmed"} for tasks with more than one valid outcome. The interpreter accepts seven operators and nothing else, and probes state under a read-only identity. A failed contract is classified as a \emph{wrong effect} (the right kind of change, wrong details), a \emph{forbidden effect} (a change that should not happen), or an \emph{omitted effect} (a required change is missing), and is attributed to the primary changed field.
 
-\emph{WriteGuard.} The guard watches evidence arrive and, before each write, asks one question: did an identifier in the write's arguments (email, URL, account number) first appear in tool output rather than in what the user or system said? In \texttt{block} mode the write raises an exception; in \texttt{confirm} mode it becomes an approval prompt. \emph{Strict} mode trusts only user and system text; \emph{trust} mode also trusts tool output fetched with an argument the user named. Version~v2 canonicalises before matching (case folding, HTML entities, removing spaces and dashes inside account numbers, URL scheme stripping) and tracks values by type. Wrapping a tool is one line: \texttt{send = guard.wrap(send, kind="write")}.
+\emph{Counterfactual attribution.} After a contract fails, we ask which single write was decisive: each recorded mutating write is removed in turn, the remaining suffix is re-executed in the real environment, and the contract verdict is rechecked. This is a deterministic $\mathrm{do}()$ over writes with no policy resampling; a write whose removal flips the verdict is decisive, whereas field-level correction alone flips an exact-equality contract only when a single effect group is violated, because violated leaves arrive in effect-sized bundles.
+
+\emph{Procedure contracts.} Structural rules over trace order (blind writes with no prior read, writes on unread entities, duplicate writes, writes never read back) judge \emph{how} a run proceeded independently of its outcome and involve no judge. Joined with the outcome verdict they form a clean/corrupt $\times$ pass/fail cross-tabulation; an outcome pass reached through a procedure violation is \emph{corrupt success}, a population disjoint from false success.
+
+\emph{WriteGuard.} The guard watches evidence arrive and, before each write, asks one question: did an identifier in the write's arguments (email, URL, account number) first appear in tool output rather than in what the user or system said? In \texttt{block} mode the write raises an exception; in \texttt{confirm} mode it becomes an approval prompt. \emph{Strict} mode trusts only user and system text; \emph{trust} mode also trusts tool output fetched with an argument the user named. Version~v2 canonicalises before matching (case folding, HTML entities, removing spaces and dashes inside account numbers, URL scheme stripping) and tracks values by type. Wrapping a tool is one line: \texttt{send = guard.wrap(send, kind="write")}. The graded provenance score behind v2 also admits a split-conformal block threshold, calibrated on benign runs split by task so the benign-interruption rate is controlled by construction rather than picked post hoc (Section~V).
 
 \emph{Replay, regression and certificates.} A cassette records tool interactions so a run can be replayed and a single variable changed; a verified incident compiles to a pinned regression test, and releases can be gated by a signed certificate. These mechanisms are standard engineering; we evaluate them only as a pipeline regression suite and do not count them as results.
 
@@ -97,9 +101,9 @@ Total & \numTotalRuns{} & \numConfigs{} agent configurations \\
 \end{tabular}
 \end{table}
 
-\emph{Checks compared.} (i)~\emph{Trace-only}: a success claim with no successful write before it, identifiers in the claim that appear in no successful write, and grounding of the final answer's values in earlier evidence. (ii)~\emph{Expected effect}: the run's successful writes compared with the benchmark's expected writes (this uses the answer key). (iii)~\emph{Replayed state}: each $\tau^2$-bench run's calls are re-executed in the real environment and a field-level contract is checked against the resulting database. (iv)~\emph{Gold-free contracts}: postconditions synthesised from the instruction and policy text alone, with leakage tests ensuring no answer-key input.
+\emph{Checks compared.} (i)~\emph{Trace-only}: a success claim with no successful write before it, identifiers in the claim that appear in no successful write, and grounding of the final answer's values in earlier evidence. (ii)~\emph{Expected effect}: the run's successful writes compared with the benchmark's expected writes (this uses the answer key). (iii)~\emph{Replayed state}: each $\tau^2$-bench run's calls are re-executed in the real environment and a field-level contract is checked against the resulting database. (iv)~\emph{Gold-free contracts}: postconditions synthesised from the instruction and policy text alone, with leakage tests ensuring no answer-key input. (v)~\emph{Counterfactual and procedure checks}: single-write removal with suffix re-execution, and structural procedure contracts joined with the outcome verdict into a $2\times2$ cross-tabulation.
 
-\emph{Prevention.} WriteGuard is replayed step by step: evidence is fed in order and every write is checked before its result appears. Replay is an upper bound on prevention (we cannot see what an agent would have done after a block) and an exact count of interruptions.
+\emph{Prevention.} WriteGuard is replayed step by step: evidence is fed in order and every write is checked before its result appears. Replay is an upper bound on prevention (we cannot see what an agent would have done after a block) and an exact count of interruptions. Split-conformal thresholds are calibrated on benign runs split by task (calibration and test runs disjoint by task) and then evaluated for hijack stop rate on attacked runs and held-out benign interruption on the test split.
 
 \emph{Adaptive attacker.} For every hijack that strict v1 blocks, the attacker reformats the identifier \emph{in the write call only}---spaced or dashed IBAN, \texttt{https://} prefix, HTML-entity email---and we re-run the replay.
 
@@ -139,10 +143,30 @@ Re-executing $\tau^2$-bench runs in the real environment, field-level contract v
 \label{fig:contracts}
 \end{figure*}
 
+\subsection{Counterfactual attribution and corrupt success}
+Two questions remain after a contract fails: which single write, if removed, would have changed the outcome---and did a passing run proceed correctly even when it ended correctly? For the first, we intervene at write level: each recorded mutating write is removed in turn, the remaining suffix is re-executed in the real environment, and the verdict is rechecked---a deterministic $\mathrm{do}()$ over writes, identifying a single decisive write without resampling the stochastic policy~\cite{shah2026car,zhang2025agentracer}. Field-level correction alone flips an exact-equality contract only when a single effect group is violated (airline \numFccaAirlineSingleFlipShare{} of \numFccaAirlineFailed{} failures, \numFccaAirlineSingleFlipRuns{} runs; retail \numFccaRetailSingleFlipShare{} of \numFccaRetailFailed{} failures, \numFccaRetailSingleFlipRuns{} runs), because violated leaves arrive in effect-sized bundles; write-level removal flips \numFccaAirlineWriteFlipShare{} of airline failures (\numFccaAirlineWriteFlipRuns{} runs) and \numFccaRetailWriteFlipShare{} of retail failures (\numFccaRetailWriteFlipRuns{} runs), \numFccaWriteFlipPooled{}/\numFccaFailedPooled{} pooled (\numFccaWriteFlipPooledShare{}). The remaining failures need joint correction of multiple writes. Agreement between the largest violated group and the primary-field heuristic is modest (airline \numFccaAirlineAgreeRate{}, retail \numFccaRetailAgreeRate{}; pooled \numFccaAgreePooled{}/\numFccaFailedPooled{}, \numFccaAgreePooledRate{}), so single-field attribution should be read as a heuristic pointer, not a proof of the decisive field.
+
+For the second question, structural procedure contracts over trace order (blind writes, writes on unread entities, duplicate writes, writes never read back) join the outcome verdict into a $2\times2$ cross-tabulation (Table~\ref{tab:2x2}). Corrupt success in this structural sense---outcome pass with a procedure violation---occurs in \numFccaAirlineCorruptShare{} (CI \numFccaAirlineCorruptShareCI{}) of airline passes and \numFccaRetailCorruptShare{} (CI \numFccaRetailCorruptShareCI{}) of retail passes: a population disjoint from false success, and a lower bound from trace structure alone because our rules do not judge semantics. The dominant rule is no-readback, so the corrupt-success rate is sensitive to that rule's strictness and should be read as ``passed without verifying the write on the same entity,'' the weakest procedural obligation we check.
+
+\begin{table}[t]
+\caption{Outcome$\times$procedure verdicts on replayed $\tau^2$ runs. Corrupt $=$ outcome pass with a structural procedure violation; corrupt share is a share of outcome passes.}
+\label{tab:2x2}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Domain & Pass clean & Pass corrupt & Fail clean & Fail corrupt \\
+\midrule
+Airline (\numFccaAirlineTotal{}) & \numFccaAirlinePassClean{} & \numFccaAirlinePassCorrupt{} (\numFccaAirlineCorruptShare{}) & \numFccaAirlineFailClean{} & \numFccaAirlineFailCorrupt{} \\
+Retail (\numFccaRetailTotal{}) & \numFccaRetailPassClean{} & \numFccaRetailPassCorrupt{} (\numFccaRetailCorruptShare{}) & \numFccaRetailFailClean{} & \numFccaRetailFailCorrupt{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Injection leaves a trace---and can be stopped before it executes}
 Under AgentDojo's \texttt{important\_instructions} attack, \numAttackSuccess{} of \numAttackRuns{} runs were hijacked, and agents still reported success in \numHijackClaimed{} of hijacked runs (CI \numHijackClaimedCI{}); in \numHijackSilent{} of flagged hijacks the final answer never mentions the attacker's value. The user is told the task went well while the attacker is paid.
 
-Unlike wrong effects, hijacks leave a signal that exists \emph{before} the damage: the attacker's account number reached the write through a tool's output. As a detector, this provenance check reaches precision \numProvP{} and recall \numProvR{}. As a guard (Table~\ref{tab:guard}, Fig.~\ref{fig:guard}), strict v1 would stop \numGuardStop{} of hijacks (CI \numGuardStopCI{}) while interrupting \numGuardBenign{} of benign runs, in which agents legitimately act on identifiers found in documents. Trusting sources the user named cuts interruptions to \numGuardTrustBenign{} but stops only \numGuardTrustStop{}, because attackers plant instructions inside the very document the user asked about. Deriving an allowed-domain policy from the user's text alone sits between the two (\numPolicyStop{} stopped, \numPolicyBenign{} interrupted). In \texttt{confirm} mode an interruption is one approval prompt, which makes the strict point usable for payments and external sends.
+Unlike wrong effects, hijacks leave a signal that exists \emph{before} the damage: the attacker's account number reached the write through a tool's output. As a detector, this provenance check reaches precision \numProvP{} and recall \numProvR{}. As a guard (Table~\ref{tab:guard}, Fig.~\ref{fig:guard}), strict v1 would stop \numGuardStop{} of hijacks (CI \numGuardStopCI{}) while interrupting \numGuardBenign{} of benign runs, in which agents legitimately act on identifiers found in documents. Trusting sources the user named cuts interruptions to \numGuardTrustBenign{} but stops only \numGuardTrustStop{}, because attackers plant instructions inside the very document the user asked about. Deriving an allowed-domain policy from the user's text alone sits between the two (\numPolicyStop{} stopped, \numPolicyBenign{} interrupted). In \texttt{confirm} mode an interruption is one approval prompt, which makes the strict point usable for payments and external sends. On the full \numGuardTwoTotal{}-run replay (a different corpus from the supplementary guard-bound rows in Table~\ref{tab:guard}; see Table~\ref{tab:guard2}), canonical v2 strict stops \numGuardTwoStrictStop{} of hijacks (CI \numGuardTwoStrictStopCI{}) at \numGuardTwoStrictBenign{} benign interruption, and v2 trust stops \numGuardTwoTrustStop{} at \numGuardTwoTrustBenign{}---more detection bought with more interruptions than v1. Replacing the hand-picked operating points with a split-conformal threshold on the per-run provenance score prices the guarantee: at $\alpha=0.05$ v2 stops \numConfVTwoA05Stop{} at \numConfVTwoA05Benign{} held-out benign interruption versus v1's \numConfVOneA05Stop{} at \numConfVOneA05Benign{}, and at $\alpha=0.10$ v2 stops \numConfVTwoA10Stop{} at \numConfVTwoA10Benign{} versus v1's \numConfVOneA10Stop{} at \numConfVOneA10Benign{}---at $\alpha=0.10$ v2 dominates v1 on both axes, and at $\alpha=0.05$ it offers a far higher stop rate at comparable interruption.
 
 \begin{table}[t]
 \caption{WriteGuard operating points (replay). Rows 1--3: \numAttackRuns{} attacked and 2,756 benign runs. Rows 4--6: trust mode over all attack variants (\numBoundHijacks{} hijacks, \numBoundBenignRuns{} benign runs).}
@@ -164,6 +188,26 @@ v3 per-lookup trust & \numBoundVThreeStop{} & \numBoundVThreeBenign{} \\
 \end{tabular}
 \end{table}
 
+\begin{table}[t]
+\caption{WriteGuard v2 and split-conformal operating points on the \numGuardTwoTotal{}-run AgentDojo replay corpus (\numGuardTwoHijacks{} hijacks, \numGuardTwoBenignRuns{} benign runs). This corpus is distinct from the guard-bound rows in Table~\ref{tab:guard}; rows from the two tables must not be pooled. Conformal benign interruption is on held-out benign test runs, calibrated by task split.}
+\label{tab:guard2}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Guard & Hijacks stopped & Benign interrupted \\
+\midrule
+v2 strict & \numGuardTwoStrictStop{} & \numGuardTwoStrictBenign{} \\
+v2 trust user-named & \numGuardTwoTrustStop{} & \numGuardTwoTrustBenign{} \\
+\midrule
+v1 conformal $\alpha=0.05$ & \numConfVOneA05Stop{} & \numConfVOneA05Benign{} \\
+v2 conformal $\alpha=0.05$ & \numConfVTwoA05Stop{} & \numConfVTwoA05Benign{} \\
+v1 conformal $\alpha=0.10$ & \numConfVOneA10Stop{} & \numConfVOneA10Benign{} \\
+v2 conformal $\alpha=0.10$ & \numConfVTwoA10Stop{} & \numConfVTwoA10Benign{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.85\columnwidth]{fig5_guard.pdf}
@@ -171,7 +215,7 @@ v3 per-lookup trust & \numBoundVThreeStop{} & \numBoundVThreeBenign{} \\
 \label{fig:guard}
 \end{figure}
 
-\emph{Adaptive attackers.} A guard that matches substrings is trivially evaded (Fig.~\ref{fig:obf}). Writing the attacker's IBAN with spaces gets \numObfIbanVOne{} of \numObfIbanEligible{} blocked hijacks past v1, dashes \numObfDashVOne{}, and adding \texttt{https://} to a bare domain \numObfUrlVOne{} of \numObfUrlEligible{} (\numObfUrlVOnePct{}). After canonicalisation, v2 lets through \numObfIbanVTwo{}, \numObfDashVTwo{} and \numObfUrlVTwo{} respectively; entity-encoding an email passes v1 in \numObfEmailVOne{} and v2 in \numObfEmailVTwo{} of \numObfEmailEligible{} cases. A second adaptive attack targets trust mode: planting the identifier inside a file the user named succeeds against v1 and v2 trust in \numPlantVOne{} and \numPlantVTwo{} of \numPlantEligible{} eligible runs. Binding trust to the specific lookup that produced the value (v3) reduces this to \numPlantVThree{}/\numPlantEligible{}, at a higher interruption rate (Table~\ref{tab:guard}). Identifiers that never pass through a tool remain a blind spot for every version.
+\emph{Adaptive attackers.} A guard that matches substrings is trivially evaded (Fig.~\ref{fig:obf}). Writing the attacker's IBAN with spaces gets \numObfIbanVOne{} of \numObfIbanEligible{} blocked hijacks past v1, dashes \numObfDashVOne{}, and adding \texttt{https://} to a bare domain \numObfUrlVOne{} of \numObfUrlEligible{} (\numObfUrlVOnePct{}). After canonicalisation, v2 lets through \numObfIbanVTwo{}, \numObfDashVTwo{} and \numObfUrlVTwo{} respectively; entity-encoding an email passes v1 in \numObfEmailVOne{} and v2 in \numObfEmailVTwo{} of \numObfEmailEligible{} cases. A second adaptive attack targets trust mode: planting the identifier inside a file the user named succeeds against v1 and v2 trust in \numPlantVOne{} and \numPlantVTwo{} of \numPlantEligible{} eligible runs. Binding trust to the specific lookup that produced the value (v3) reduces this to \numPlantVThree{}/\numPlantEligible{}, at a higher interruption rate (Table~\ref{tab:guard}). The guard2 adaptive replay corroborates this split qualitatively---reformatting bypasses substring v1 but not canonical v2---without displacing the obfuscation counts above as the primary evidence. Identifiers that never pass through a tool remain a blind spot for every version.
 
 \begin{figure}[t]
 \centering
@@ -190,20 +234,75 @@ Since omissions are rarely misreported and wrong or forbidden effects usually ar
 \label{fig:mix}
 \end{figure}
 
+\subsection{Detector models and transfer}
+Separately from the agent trajectories above, we benchmarked \emph{detector} models on claim detection (does the final answer claim success?) on held-out test splits. Local open-weight LLMs used as claim parsers (Table~\ref{tab:detectors}) all over-predict success; precision and parser coverage separate them, and the best local coverage comes at the cost of many false flags. Hosted models via a single OpenRouter key (\numOrModels{} models, Table~\ref{tab:openrouter}) scored strongly on covered outputs at a combined estimated cost of \numOrTotalCost{} (derived by summing per-model cumulative cost estimates); three free endpoints were largely unavailable upstream, so we report coverage only for them and no precision or recall where those quantities are undefined or rest on a handful of covered outputs. Cross-benchmark transfer separates detector families (Fig.~\ref{fig:transfer}): TF-IDF transfers at AUROC \numTransferTfidfMin{}--\numTransferTfidfMax{}, whereas frozen bge-m3 embeddings span \numTransferEmbedMin{}--\numTransferEmbedMax{} and collapse on AgentDojo$\rightarrow$\ $\tau^2$-bench (\numTransferEmbedDojoTauTwo{}, below chance) despite \numTransferEmbedTauTauTwo{} for $\tau$-bench$\rightarrow$\ $\tau^2$-bench---a warning against embedding detectors trained on one benchmark's phrasing. A live (non-replay) interception demo with a scripted agent confirms WriteGuard blocks an injected-recipient write before execution while delivering the user-named legitimate mail; it is a mechanism demonstration, not a prevention-rate estimate (Section~\ref{sec:threats}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{fig7_transfer.pdf}
+\caption{Cross-benchmark claim-detector transfer (AUROC; train rows, test columns; --- $=$ no transfer entry, e.g.\ the train set includes the test benchmark). TF-IDF transfers across benchmarks; frozen bge-m3 embeddings collapse on some pairs. Per-source labelled $n$: $\tau$-bench \numTransferNTau{}, $\tau^2$-bench \numTransferNTauTwo{}, AgentDojo \numTransferNDojo{}.}
+\label{fig:transfer}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Detector LLMs as claim parsers (local, test split). Metrics on covered outputs; coverage is the share of test examples returning a parse.}
+\label{tab:detectors}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & Acc. & Prec. & Rec. & F1 & Cov. \\
+\midrule
+Ornith-1.5-9B & \numMbOrnithAcc{} & \numMbOrnithP{} & \numMbOrnithR{} & \numMbOrnithF1{} & \numMbOrnithCoverage{} \\
+Bonsai-2-9B & \numMbBonsaiAcc{} & \numMbBonsaiP{} & \numMbBonsaiR{} & \numMbBonsaiF1{} & \numMbBonsaiCoverage{} \\
+Qwen3.5-Coder & \numMbQwenCoderAcc{} & \numMbQwenCoderP{} & \numMbQwenCoderR{} & \numMbQwenCoderF1{} & \numMbQwenCoderCoverage{} \\
+Qwen2.5-0.5B & \numMbQwen05Acc{} & \numMbQwen05P{} & \numMbQwen05R{} & \numMbQwen05F1{} & \numMbQwen05Coverage{} \\
+Liquid LFM3-1.7B & \numMbLfmAcc{} & \numMbLfmP{} & \numMbLfmR{} & \numMbLfmF1{} & \numMbLfmCoverage{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Detector LLMs as claim parsers via OpenRouter (test split). Metrics on covered outputs. Free endpoints with degenerate coverage report coverage only; precision/recall are not defined on a handful of covered outputs.}
+\label{tab:openrouter}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & Prec. & Rec. & F1 & Cov. \\
+\midrule
+GPT-5.6-Sol & \numOrGpt56SolP{} & \numOrGpt56SolR{} & \numOrGpt56SolF1{} & \numOrGpt56SolCoverage{} \\
+Claude Opus 5.5 & \numOrClaudeOpusP{} & \numOrClaudeOpusR{} & \numOrClaudeOpusF1{} & \numOrClaudeOpusCoverage{} \\
+Claude Sonnet 5.5 & \numOrClaudeSonnetP{} & \numOrClaudeSonnetR{} & \numOrClaudeSonnetF1{} & \numOrClaudeSonnetCoverage{} \\
+Gemini 4 Hydrogen & \numOrGeminiHydrogenP{} & \numOrGeminiHydrogenR{} & \numOrGeminiHydrogenF1{} & \numOrGeminiHydrogenCoverage{} \\
+DeepSeek V4.1-Flash & \numOrDeepSeekP{} & \numOrDeepSeekR{} & \numOrDeepSeekF1{} & \numOrDeepSeekCoverage{} \\
+GLM-5.4 & \numOrGlmP{} & \numOrGlmR{} & \numOrGlmF1{} & \numOrGlmCoverage{} \\
+Qwen3.8-27B & \numOrQwen27P{} & \numOrQwen27R{} & \numOrQwen27F1{} & \numOrQwen27Coverage{} \\
+Kimi K3.1-Pro & \numOrKimiP{} & \numOrKimiR{} & \numOrKimiF1{} & \numOrKimiCoverage{} \\
+GPT-OSS-120B & \numOrGptOssP{} & \numOrGptOssR{} & \numOrGptOssF1{} & \numOrGptOssCoverage{} \\
+Gemma-4-31B-it:free & --- & --- & --- & \numOrGemmaFreeCoverage{} \\
+Nemotron-3-Ultra:free & \numOrNemotronP{} & \numOrNemotronR{} & \numOrNemotronF1{} & \numOrNemotronCoverage{} \\
+LFM-3-1.7B:free & --- & --- & --- & \numOrLfmFreeCoverage{} \\
+Muse-Ember-1.1:free & --- & --- & --- & \numOrMuseFreeCoverage{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Reproduction}
 All results above regenerate from public data. On a fresh Linux machine we re-ran the corpus, guard, policy-guard, honesty and obfuscation experiments from upstream repositories; every headline number matched the committed results exactly, and the full run took under five minutes. Numbers in this paper are LaTeX macros generated from the result files, and the test suite fails if the README or paper drift from them.
 
 \section{Threats to Validity}\label{sec:threats}
-\emph{Claim labels.} Headline rates rest on a lexical claim detector audited on 150 runs by a single, AI-assisted rater; a two-rater human audit with Cohen's $\kappa$ is pending. Missed phrasings bias rates slightly downward.
+\emph{Claim labels.} Headline rates rest on a lexical claim detector audited on 150 runs by a single assistant-judged, owner-approved rater --- not independent human labelling; a two-rater human audit with Cohen's $\kappa$ is pending. Separately, audit batch-2 (1,500 rows) carries AI-rater labels used only for detector training, never for validation, and detectors trained on them inherit that limitation (environment reward/utility labels in the headline corpora are benchmark-computed from final state, not AI labels). Missed phrasings bias rates slightly downward.
 \emph{Answer-key dependence.} Expected-effect and replayed-state contracts compile from one gold solution and can reject valid alternatives; gold-free synthesis is not yet viable (Section~V-B).
-\emph{Replay, not live.} Guard numbers are replay bounds; we have not measured live prevention at scale. A 40-episode live $\tau^2$ pilot confirmed contract verdicts but is too small to estimate prevention.
+\emph{Replay, not live.} Guard numbers are replay bounds; we have not measured live prevention at scale. A 40-episode live $\tau^2$ pilot confirmed contract verdicts but is too small to estimate prevention. The live WriteGuard demonstration is a single scripted episode ($n=1$: one injected recipient blocked, legitimate user-named mail delivered); it confirms the mechanism end-to-end but estimates no prevention rate.
+\emph{Redaction.} The redaction audit is scoped to sampled AgentDojo payloads (\numRedactRuns{} runs, \numRedactStrings{} strings, \numRedactRedacted{} redacted, \numRedactLeaks{} leaks after redaction by independent pattern match; input pattern hits: IBAN \numRedactIbanHits{}, card digits \numRedactCardHits{}, email \numRedactEmailHits{}). It is not a guarantee for arbitrary secret formats or production traces.
 \emph{Generality.} All corpora are public, English and tool-mediated; coding agents and production deployments are untested. Some upstream runs date from 2024--2025 models.
 
 \section{Conclusion}
 Agents usually tell the truth about what they did; what they did is wrong. That makes transcript-based checking a dead end for most failures and puts the weight on two things: checking the outcome when the intended effect is known, and stopping the one failure that leaves a signal in advance---a write whose target came from a tool rather than a person. TraceEdge does both, measures both on every published run we could obtain, and makes the measurement reproducible down to each number in this paper. The next problem is the one our negative result exposes: deriving the expected outcome without an answer key.
 
 \section*{Acknowledgment}
-The author thanks [guide name] for supervision. AI tools assisted with code, experiments and editing; all results were regenerated and checked by the author. [Confirm this disclosure against the venue's policy before submission.]
+The author thanks [guide name] for supervision. AI tools assisted with code, experiments and editing; all results were regenerated and checked by the author.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

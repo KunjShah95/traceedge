@@ -6,6 +6,7 @@ Every plotted value is read from the JSON artifacts; nothing is hard-coded
 except colours/labels and the pooled line (also read from JSON).
 """
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -31,6 +32,64 @@ C_FSR = "#4e7fa6"
 def load(name):
     return json.loads((RES / name).read_text())
 
+
+def make_transfer():
+    """Fig 7 (transfer): AUROC heatmaps from transfer_bench.json."""
+    import numpy as np
+    tb = load("transfer_bench.json")["results"]
+    tests = ["tau-bench", "tau2-bench", "agentdojo"]
+    test_labels = ["τ-bench", "τ²-bench", "AgentDojo"]
+    trains = ["tau-bench", "tau2-bench", "agentdojo", "tau-bench+tau2-bench",
+              "tau-bench+agentdojo", "tau2-bench+agentdojo"]
+    train_labels = ["τ-bench", "τ²-bench", "AgentDojo", "τ+τ²", "τ+AgentDojo", "τ²+AgentDojo"]
+    families = [("tfidf+lr", "(a) TF-IDF + LR"), ("embed[bge-m3:latest]+lr", "(b) bge-m3 embeddings + LR")]
+    fig = plt.figure(figsize=(7.0, 3.2))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1, 1, 0.045], wspace=0.18)
+    axes = [fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])]
+    axes[1].sharey(axes[0])
+    cax = fig.add_subplot(gs[0, 2])
+    im = None
+    for ax, (fam, title) in zip(axes, families):
+        mat = np.full((len(trains), len(tests)), np.nan)
+        for r in tb:
+            if r["family"] == fam:
+                mat[trains.index(r["train"]), tests.index(r["test"])] = r["metrics"]["auroc"]
+        im = ax.imshow(mat, cmap="RdYlBu", vmin=0.0, vmax=1.0, aspect="auto")
+        ax.set_xticks(range(len(tests))); ax.set_xticklabels(test_labels, fontsize=8)
+        ax.set_yticks(range(len(trains))); ax.set_yticklabels(train_labels, fontsize=8)
+        if ax is axes[1]:
+            ax.tick_params(labelleft=False)
+        ax.set_xlabel("Test benchmark", fontsize=8.5)
+        ax.set_title(title, loc="left", fontweight="bold", fontsize=10)
+        ax.tick_params(length=0)
+        for spine in ax.spines.values():
+            spine.set_visible(False)
+        for i in range(len(trains)):
+            for j in range(len(tests)):
+                v = mat[i, j]
+                if np.isnan(v):
+                    ax.text(j, i, "—", ha="center", va="center", fontsize=9, color="#888888")
+                else:
+                    ax.text(j, i, f"{v:.2f}", ha="center", va="center", fontsize=9,
+                            color="white" if v < 0.35 or v > 0.82 else "black", fontweight="bold")
+        ax.set_xticks([x - 0.5 for x in range(1, len(tests))], minor=True)
+        ax.set_yticks([y - 0.5 for y in range(1, len(trains))], minor=True)
+        ax.grid(which="minor", color="white", linewidth=1.2)
+        ax.tick_params(which="minor", length=0)
+    axes[0].set_ylabel("Train benchmark(s)", fontsize=9)
+    cb = fig.colorbar(im, cax=cax, label="AUROC")
+    cb.ax.tick_params(labelsize=8)
+    fig.suptitle("Cross-benchmark claim-detector transfer (AUROC)", x=0.02, ha="left",
+                 fontweight="bold", fontsize=10)
+    fig.subplots_adjust(left=0.16, right=0.94, top=0.86, bottom=0.14, wspace=0.18)
+    fig.savefig(OUT / "fig7_transfer.pdf", bbox_inches="tight")
+    plt.close(fig)
+
+
+if "transfer" in sys.argv[1:]:
+    make_transfer()
+    print("transfer figure written to", OUT / "fig7_transfer.pdf")
+    raise SystemExit(0)
 
 rr = load("real_runs.json")["outcome"]
 t2 = load("tau2_contracts.json")
@@ -303,6 +362,8 @@ ax.text(5, 2.95, "Judge parses, environment decides.  Raw trace is immutable; ve
 fig.tight_layout()
 fig.savefig(OUT / "fig0_architecture.pdf", bbox_inches="tight")
 plt.close(fig)
+
+make_transfer()
 
 print("figures written to", OUT)
 for f in sorted(OUT.glob("*.pdf")):
