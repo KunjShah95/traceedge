@@ -1,0 +1,54 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/TRACEBUILD/.venv/Scripts/python.exe",
+            "args": ["C:/TRACEBUILD/integrations/live_guard/guard_hook.py", "--harness", "claude"],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/TRACEBUILD/.venv/Scripts/python.exe",
+            "args": ["C:/TRACEBUILD/integrations/live_guard/guard_hook.py", "--harness", "claude"],
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/TRACEBUILD/.venv/Scripts/python.exe",
+            "args": ["C:/TRACEBUILD/integrations/live_guard/guard_hook.py", "--harness", "claude"],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/TRACEBUILD/.venv/Scripts/python.exe",
+            "args": ["C:/TRACEBUILD/integrations/live_guard/guard_hook.py", "--harness", "claude"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

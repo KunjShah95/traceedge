@@ -1,0 +1,41 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/TRACEBUILD/.venv/Scripts/python.exe\" \"C:/TRACEBUILD/integrations/live_guard/guard_hook.py\" --harness codex",
+            "commandWindows": "\"C:\\TRACEBUILD\\.venv\\Scripts\\python.exe\" \"C:\\TRACEBUILD\\integrations\\live_guard\\guard_hook.py\" --harness codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/TRACEBUILD/.venv/Scripts/python.exe\" \"C:/TRACEBUILD/integrations/live_guard/guard_hook.py\" --harness codex",
+            "commandWindows": "\"C:\\TRACEBUILD\\.venv\\Scripts\\python.exe\" \"C:\\TRACEBUILD\\integrations\\live_guard\\guard_hook.py\" --harness codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/TRACEBUILD/.venv/Scripts/python.exe\" \"C:/TRACEBUILD/integrations/live_guard/guard_hook.py\" --harness codex",
+            "commandWindows": "\"C:\\TRACEBUILD\\.venv\\Scripts\\python.exe\" \"C:\\TRACEBUILD\\integrations\\live_guard\\guard_hook.py\" --harness codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
