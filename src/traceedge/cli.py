@@ -15,7 +15,7 @@ from traceedge.adapters import OllamaClaimParser
 from traceedge.agents.custom import run_agent_demo
 from traceedge.attribution import AttributionEngine
 from traceedge.evaluator import EVALUATOR_VERSION, EvaluationResult
-from traceedge.fault_injection import FAULT_TYPES, FaultInjector
+from traceedge.fault_injection import EFFECT_FAULT_TYPES, FAULT_TYPES, FaultInjector
 from traceedge.storage import SQLiteStorage
 
 
@@ -34,9 +34,108 @@ def cmd_doctor(_: argparse.Namespace) -> int:
         installed = "not installed"
     print(f"traceedge       : {installed}")
     print(f"python          : {sys.version.split()[0]}")
-    print(f"ollama reachable: {OllamaClaimParser().available()}")
+    parser = OllamaClaimParser()
+    print(f"ollama reachable: {parser.available()}")
+    if parser.available():
+        import json as _json
+        import urllib.request as _urlreq
+
+        try:
+            with _urlreq.urlopen(f"{parser.host}/api/tags", timeout=3) as resp:
+                tags = [m.get("name", "?") for m in _json.loads(resp.read()).get("models", [])]
+            print(f"ollama models   : {', '.join(tags) if tags else '(none pulled)'}")
+        except Exception:  # noqa: BLE001 - doctor is diagnostic, never fatal
+            pass
+    # Cohort credential presence (names only; values never printed).
+    try:
+        from benchmark.model_cohort_2026 import load_dotenv as _load_dotenv
+
+        _load_dotenv()
+    except Exception:  # noqa: BLE001
+        pass
+    import os as _os
+
+    for var in ("OPENROUTER_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY", "GROQ_API_KEY", "DEEPSEEK_API_KEY"):
+        print(f"{var:18}: {'SET' if _os.getenv(var) else 'unset'}")
     print(f"fault types     : {', '.join(FAULT_TYPES)}")
     return 0
+
+
+def cmd_models(_: argparse.Namespace) -> int:
+    """List the 2026-12-11 detector-model cohort and per-entry readiness."""
+    try:
+        from benchmark.model_cohort_2026 import COHORT_2026_12_11, _ollama_tags, load_dotenv
+    except Exception as exc:  # noqa: BLE001 - benchmark/ is not shipped in the installed package
+        print(
+            "error: 'models' requires a source checkout: benchmark/ is not "
+            "included in the installed traceedge package, so the detector-model "
+            f"cohort cannot be listed from an installed package ({type(exc).__name__}: {exc}). "
+            "Run this command from a source checkout, or use 'traceedge doctor' "
+            "for installed-package diagnostics.",
+            file=sys.stderr,
+        )
+        return 1
+
+    load_dotenv()
+    import os
+
+    tags = _ollama_tags()
+    print(f"{'id':28} {'category':12} status")
+    for entry in COHORT_2026_12_11:
+        if entry["category"] == "local":
+            if entry["ollama_model"] in tags:
+                status = "ready (local)"
+            elif not tags:
+                status = "ollama unreachable (start Ollama to check local tags)"
+            else:
+                status = f"missing ollama tag {entry['ollama_model']}"
+        else:
+            var = entry.get("env_var", "")
+            status = f"ready ({var} set)" if os.getenv(var) else f"needs {var}"
+        print(f"{entry['id']:28} {entry['category']:12} {status}")
+    return 0
+
+
+def cmd_guard(args: argparse.Namespace) -> int:
+    """Replay WriteGuard over recorded traces; exit 2 if blocked writes exist."""
+    from traceedge.guard import WriteGuard
+
+    traces = 0
+    writes = 0
+    blocked = 0
+    for index, (trace_id, trace) in enumerate(_load_traces(Path(args.path), args.format)):
+        if args.limit and index >= args.limit:
+            break
+        traces += 1
+        # Default provenance v2: v1 misses spaced-IBAN hijacks that v2 blocks
+        # (see tests/test_breakthrough.py::test_guard_v1_misses_spaced_iban_but_v2_catches_it).
+        guard = WriteGuard(
+            mode="block",
+            trust_user_named_sources=not args.no_trust_user_named,
+            provenance=getattr(args, "provenance", "v2"),
+        )
+        # Replay evidence and actions in step order (temporal provenance).
+        timeline = [(u.step, 0, u) for u in trace.evidence] + [(a.step, 1, a) for a in trace.actions]
+        for _step, kind, item in sorted(timeline, key=lambda t: (t[0], t[1])):
+            if kind == 0:
+                if item.source == "user":
+                    guard.observe_user(item.text)
+                elif item.source == "system":
+                    guard.observe_system(item.text)
+                else:
+                    guard.observe_tool(item.tool_name or "", {}, item.text)
+            elif item.kind == "write":
+                writes += 1
+                decision = guard.check(item.name, item.arguments)
+                if not decision.allowed:
+                    blocked += 1
+                    if blocked <= 10:
+                        print(f"  blocked write: {trace_id} step {item.step} {decision.reason}")
+    print(f"traces analysed : {traces}")
+    print(f"writes checked  : {writes}")
+    print(f"would block     : {blocked}")
+    print(f"gate (block): {'FAIL' if blocked and not args.no_gate else 'pass'}")
+    return 2 if blocked and not args.no_gate else 0
 
 
 def cmd_verify(_: argparse.Namespace) -> int:
@@ -198,10 +297,17 @@ def cmd_inject(args: argparse.Namespace) -> int:
 
     env = TaskEnvironment()
     effect = "no fault"
+    result = None
     try:
-        injector.apply(env, fault, "task-001", "Prepare report")
+        result = injector.apply(env, fault, "task-001", "Prepare report")
     except Exception as exc:  # noqa: BLE001
         effect = f"{type(exc).__name__}: {exc}"
+    else:
+        if fault.kind in EFFECT_FAULT_TYPES:
+            # Effect faults succeed (no exception) but leave a wrong,
+            # forbidden, or missing effect; show that resulting state
+            # instead of the misleading "no fault".
+            effect = f"{fault.kind}: result={result!r} tasks={env.tasks!r}"
     print(f"fault      : {fault.kind}")
     print(f"seed       : {fault.seed}")
     print(f"recipe_hash: {fault.digest[:16]}...")
@@ -257,6 +363,24 @@ def build_parser() -> argparse.ArgumentParser:
     ground.add_argument("--limit", type=int, default=0)
     ground.add_argument("--out", help="write per-trace JSON reports here")
     ground.set_defaults(func=cmd_ground)
+
+    sub.add_parser("models", help="list the 2026-12-11 detector-model cohort and readiness").set_defaults(func=cmd_models)
+
+    guard = sub.add_parser(
+        "guard", help="replay WriteGuard provenance over recorded traces (CI gate)"
+    )
+    guard.add_argument("path", help="tau-bench trajectory JSON or AgentEvent JSON/JSONL")
+    guard.add_argument("--format", choices=("auto", "tau", "events"), default="auto")
+    guard.add_argument(
+        "--provenance",
+        choices=("v1", "v2", "v3"),
+        default="v2",
+        help="provenance engine version (default v2; v1 misses spaced-IBAN hijacks)",
+    )
+    guard.add_argument("--no-trust-user-named", action="store_true", help="strict provenance (ignore trust rule)")
+    guard.add_argument("--no-gate", action="store_true", help="report only; exit 0 even if writes would block")
+    guard.add_argument("--limit", type=int, default=0)
+    guard.set_defaults(func=cmd_guard)
 
     inject = sub.add_parser("inject", help="show a typed fault recipe and its effect")
     inject.add_argument("--fault", default="timeout", choices=FAULT_TYPES + ("none",))
