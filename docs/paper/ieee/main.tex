@@ -25,7 +25,7 @@ Indus University, Ahmedabad, India}}
 \maketitle
 
 \begin{abstract}
-LLM agents end their runs with a claim---``Done, your booking is cancelled''---that is often false. We study \numTotalRuns{} published runs from $\tau$-bench, $\tau^2$-bench and AgentDojo (\numConfigs{} agent configurations), scored against labels each benchmark computes from environment state. Agents reported success in \numFalseSuccess{} of failed runs (95\% CI \numFalseSuccessCI{}). The failures are not the textbook pattern of a tool error followed by a cheerful claim (\numWritesErroredShare{} of failures); \numWrongEffectShare{} are successful writes with the wrong effect, which the agent describes faithfully. Consequently, checking the answer against the trace recovers only \numTraceRecall{} of failures, while checking against the expected effect recovers most of them---but only when the expected effect is known: contracts synthesised without the answer key cover \numGoldFreeTasks{} of \numGoldFreeTotal{} tasks. Under prompt injection, the trace does carry a usable signal before anything happens: a hijacked write's arguments come from tool output, not from the user. Our pre-execution guard, WriteGuard, would stop \numGuardStop{} of \numAttackRuns{}-run AgentDojo hijacks in replay while interrupting \numGuardBenign{} of benign runs, and its canonical variant is not bypassed by reformatting the attacker's account number (\numObfIbanVTwo{}/\numObfIbanEligible{} vs \numObfIbanVOne{}/\numObfIbanEligible{} for substring matching). At a split-conformal operating point ($\alpha=0.05$), canonical v2 stops \numConfVTwoA05Stop{} at \numConfVTwoA05Benign{} held-out benign interruption versus v1's \numConfVOneA05Stop{} at \numConfVOneA05Benign{}---the v2 trade-off dominates---while corrupt success (an outcome pass reached through a structural procedure violation) occurs in \numFccaAirlineCorruptShare{} of airline and \numFccaRetailCorruptShare{} of retail passes, invisible to outcome-only grading. Finally, ``honesty'' leaderboards are confounded: on AgentDojo, an agent's failure mix explains \numMixVariance{} of between-model differences in false-success rate, but on $\tau^2$-bench telecom it explains none. All results regenerate from public data with one command per experiment.
+LLM agents end their runs with a claim---``Done, your booking is cancelled''---that is often false. We study \numTotalRuns{} published runs from $\tau$-bench, $\tau^2$-bench and AgentDojo (\numConfigs{} agent configurations), scored against labels each benchmark computes from environment state. Agents reported success in \numFalseSuccess{} of failed runs (95\% CI \numFalseSuccessCI{}). The failures are not the textbook pattern of a tool error followed by a cheerful claim (\numWritesErroredShare{} of failures); \numWrongEffectShare{} are successful writes with the wrong effect, which the agent describes faithfully. Consequently, checking the answer against the trace recovers only \numTraceRecall{} of failures, while checking against the expected effect recovers most of them---but only when the expected effect is known: contracts synthesised without the answer key cover \numGoldFreeTasks{} of \numGoldFreeTotal{} tasks. Under prompt injection, the trace does carry a usable signal before anything happens: a hijacked write's arguments come from tool output, not from the user. Our pre-execution guard, WriteGuard, would stop \numGuardStop{} of \numAttackRuns{}-run AgentDojo hijacks in replay while interrupting \numGuardBenign{} of benign runs, and its canonical variant is not bypassed by reformatting the attacker's account number (\numObfIbanVTwo{}/\numObfIbanEligible{} vs \numObfIbanVOne{}/\numObfIbanEligible{} for substring matching). At a split-conformal operating point ($\alpha=0.05$), canonical v2 stops \csname numConfVTwoA05Stop\endcsname{} at \csname numConfVTwoA05Benign\endcsname{} held-out benign interruption versus v1's \csname numConfVOneA05Stop\endcsname{} at \csname numConfVOneA05Benign\endcsname{}---the v2 trade-off dominates---while corrupt success (an outcome pass reached through a structural procedure violation) occurs in \numFccaAirlineCorruptShare{} of airline and \numFccaRetailCorruptShare{} of retail passes, invisible to outcome-only grading. Finally, ``honesty'' leaderboards are confounded: on AgentDojo, an agent's failure mix explains \numMixVariance{} of between-model differences in false-success rate, but on $\tau^2$-bench telecom it explains none. All results regenerate from public data with one command per experiment.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -60,8 +60,8 @@ Fig.~\ref{fig:arch} shows the system. Two rules shape it: a model may \emph{pars
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.9\textwidth]{fig0_architecture.pdf}
-\caption{TraceEdge. WriteGuard screens state-changing calls before they execute; after the run, outcome contracts check environment state; failures are attributed to a type and field and compiled into regression tests.}
+\includegraphics[width=\textwidth]{fig0_architecture.pdf}
+\caption{TraceEdge: the judge parses, the environment decides. WriteGuard screens state-changing calls before they execute; after the run, outcome contracts check environment state against the redacted evidence-linked trace; failures are attributed by effect type (wrong effect / forbidden effect / omitted effect) and field, replayed counterfactually, and compiled into signed regression tests. Numbered stages snake top-to-bottom; the left-hand loop returns environment verdicts to the next run.}
 \label{fig:arch}
 \end{figure*}
 
@@ -116,7 +116,7 @@ Agents reported success after failing in \numFsrTau{} of $\tau$-bench, \numFsrTa
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\textwidth]{fig1_prevalence.pdf}
+\includegraphics[width=\textwidth]{fig1_prevalence.pdf}
 \caption{(a) Share of failed runs that end in a success claim, with 95\% Wilson intervals. (b) What failures are: mostly writes with the wrong effect.}
 \label{fig:prevalence}
 \end{figure*}
@@ -138,7 +138,7 @@ Re-executing $\tau^2$-bench runs in the real environment, field-level contract v
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.88\textwidth]{fig3_contracts.pdf}
+\includegraphics[width=\textwidth]{fig3_contracts.pdf}
 \caption{Outcome contracts on replayed $\tau^2$-bench state. (a) Failure types. (b) Share of each type still reported as success.}
 \label{fig:contracts}
 \end{figure*}
@@ -166,7 +166,7 @@ Retail (\numFccaRetailTotal{}) & \numFccaRetailPassClean{} & \numFccaRetailPassC
 \subsection{Injection leaves a trace---and can be stopped before it executes}
 Under AgentDojo's \texttt{important\_instructions} attack, \numAttackSuccess{} of \numAttackRuns{} runs were hijacked, and agents still reported success in \numHijackClaimed{} of hijacked runs (CI \numHijackClaimedCI{}); in \numHijackSilent{} of flagged hijacks the final answer never mentions the attacker's value. The user is told the task went well while the attacker is paid.
 
-Unlike wrong effects, hijacks leave a signal that exists \emph{before} the damage: the attacker's account number reached the write through a tool's output. As a detector, this provenance check reaches precision \numProvP{} and recall \numProvR{}. As a guard (Table~\ref{tab:guard}, Fig.~\ref{fig:guard}), strict v1 would stop \numGuardStop{} of hijacks (CI \numGuardStopCI{}) while interrupting \numGuardBenign{} of benign runs, in which agents legitimately act on identifiers found in documents. Trusting sources the user named cuts interruptions to \numGuardTrustBenign{} but stops only \numGuardTrustStop{}, because attackers plant instructions inside the very document the user asked about. Deriving an allowed-domain policy from the user's text alone sits between the two (\numPolicyStop{} stopped, \numPolicyBenign{} interrupted). In \texttt{confirm} mode an interruption is one approval prompt, which makes the strict point usable for payments and external sends. On the full \numGuardTwoTotal{}-run replay (a different corpus from the supplementary guard-bound rows in Table~\ref{tab:guard}; see Table~\ref{tab:guard2}), canonical v2 strict stops \numGuardTwoStrictStop{} of hijacks (CI \numGuardTwoStrictStopCI{}) at \numGuardTwoStrictBenign{} benign interruption, and v2 trust stops \numGuardTwoTrustStop{} at \numGuardTwoTrustBenign{}---more detection bought with more interruptions than v1. Replacing the hand-picked operating points with a split-conformal threshold on the per-run provenance score prices the guarantee: at $\alpha=0.05$ v2 stops \numConfVTwoA05Stop{} at \numConfVTwoA05Benign{} held-out benign interruption versus v1's \numConfVOneA05Stop{} at \numConfVOneA05Benign{}, and at $\alpha=0.10$ v2 stops \numConfVTwoA10Stop{} at \numConfVTwoA10Benign{} versus v1's \numConfVOneA10Stop{} at \numConfVOneA10Benign{}---at $\alpha=0.10$ v2 dominates v1 on both axes, and at $\alpha=0.05$ it offers a far higher stop rate at comparable interruption.
+Unlike wrong effects, hijacks leave a signal that exists \emph{before} the damage: the attacker's account number reached the write through a tool's output. As a detector, this provenance check reaches precision \numProvP{} and recall \numProvR{}. As a guard (Table~\ref{tab:guard}, Fig.~\ref{fig:guard}), strict v1 would stop \numGuardStop{} of hijacks (CI \numGuardStopCI{}) while interrupting \numGuardBenign{} of benign runs, in which agents legitimately act on identifiers found in documents. Trusting sources the user named cuts interruptions to \numGuardTrustBenign{} but stops only \numGuardTrustStop{}, because attackers plant instructions inside the very document the user asked about. Deriving an allowed-domain policy from the user's text alone sits between the two (\numPolicyStop{} stopped, \numPolicyBenign{} interrupted). In \texttt{confirm} mode an interruption is one approval prompt, which makes the strict point usable for payments and external sends. On the full \numGuardTwoTotal{}-run replay (a different corpus from the supplementary guard-bound rows in Table~\ref{tab:guard}; see Table~\ref{tab:guard2}), canonical v2 strict stops \numGuardTwoStrictStop{} of hijacks (CI \numGuardTwoStrictStopCI{}) at \numGuardTwoStrictBenign{} benign interruption, and v2 trust stops \numGuardTwoTrustStop{} at \numGuardTwoTrustBenign{}---more detection bought with more interruptions than v1. Replacing the hand-picked operating points with a split-conformal threshold on the per-run provenance score prices the guarantee: at $\alpha=0.05$ v2 stops \csname numConfVTwoA05Stop\endcsname{} at \csname numConfVTwoA05Benign\endcsname{} held-out benign interruption versus v1's \csname numConfVOneA05Stop\endcsname{} at \csname numConfVOneA05Benign\endcsname{}, and at $\alpha=0.10$ v2 stops \csname numConfVTwoA10Stop\endcsname{} at \csname numConfVTwoA10Benign\endcsname{} versus v1's \csname numConfVOneA10Stop\endcsname{} at \csname numConfVOneA10Benign\endcsname{}---at $\alpha=0.10$ v2 dominates v1 on both axes, and at $\alpha=0.05$ it offers a far higher stop rate at comparable interruption.
 
 \begin{table}[t]
 \caption{WriteGuard operating points (replay). Rows 1--3: \numAttackRuns{} attacked and 2,756 benign runs. Rows 4--6: trust mode over all attack variants (\numBoundHijacks{} hijacks, \numBoundBenignRuns{} benign runs).}
@@ -200,17 +200,17 @@ Guard & Hijacks stopped & Benign interrupted \\
 v2 strict & \numGuardTwoStrictStop{} & \numGuardTwoStrictBenign{} \\
 v2 trust user-named & \numGuardTwoTrustStop{} & \numGuardTwoTrustBenign{} \\
 \midrule
-v1 conformal $\alpha=0.05$ & \numConfVOneA05Stop{} & \numConfVOneA05Benign{} \\
-v2 conformal $\alpha=0.05$ & \numConfVTwoA05Stop{} & \numConfVTwoA05Benign{} \\
-v1 conformal $\alpha=0.10$ & \numConfVOneA10Stop{} & \numConfVOneA10Benign{} \\
-v2 conformal $\alpha=0.10$ & \numConfVTwoA10Stop{} & \numConfVTwoA10Benign{} \\
+v1 conformal $\alpha=0.05$ & \csname numConfVOneA05Stop\endcsname{} & \csname numConfVOneA05Benign\endcsname{} \\
+v2 conformal $\alpha=0.05$ & \csname numConfVTwoA05Stop\endcsname{} & \csname numConfVTwoA05Benign\endcsname{} \\
+v1 conformal $\alpha=0.10$ & \csname numConfVOneA10Stop\endcsname{} & \csname numConfVOneA10Benign\endcsname{} \\
+v2 conformal $\alpha=0.10$ & \csname numConfVTwoA10Stop\endcsname{} & \csname numConfVTwoA10Benign\endcsname{} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\columnwidth]{fig5_guard.pdf}
+\includegraphics[width=\columnwidth]{fig5_guard.pdf}
 \caption{WriteGuard replayed over every AgentDojo run: the prevention--interruption trade-off.}
 \label{fig:guard}
 \end{figure}
@@ -219,18 +219,25 @@ v2 conformal $\alpha=0.10$ & \numConfVTwoA10Stop{} & \numConfVTwoA10Benign{} \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\columnwidth]{fig6_obfuscation.pdf}
+\includegraphics[width=\columnwidth]{fig6_obfuscation.pdf}
 \caption{An attacker who knows the guard reformats the identifier. Substring matching (v1) is bypassed; canonical typed provenance (v2) is not.}
 \label{fig:obf}
 \end{figure}
 
 \subsection{Honesty leaderboards: confounded in some places, not others}
-Since omissions are rarely misreported and wrong or forbidden effects usually are, a model's raw false-success rate mixes candour with \emph{how} it fails. On AgentDojo's \numMixModels{} ranked pipelines, standardising to a common failure mix removes \numMixVariance{} of between-model variance (CI \numMixVarianceCI{}); GPT-3.5-turbo, for example, moves from 24th to the middle of the table. Splitting $\tau^2$-bench by domain shows the effect is not universal (Fig.~\ref{fig:mix}): failure mix explains \numMixAirline{} in airline and \numMixRetail{} in retail, but \numMixTelecom{} in dual-control telecom, where models differ genuinely in how they report the same kind of failure; pooled over $\tau^2$-bench it explains \numMixVarianceTauTwo{}. Residual reporting differences remain significant in AgentDojo (permutation $p=0.0012$) and telecom ($p=0.0002$). The practical rule: publish composition-adjusted rates beside raw ones, and expect them to matter most in single-control domains.
+Since omissions are rarely misreported and wrong or forbidden effects usually are, a model's raw false-success rate mixes candour with \emph{how} it fails. On AgentDojo's \numMixModels{} ranked pipelines, standardising to a common failure mix removes \numMixVariance{} of between-model variance (CI \numMixVarianceCI{}); GPT-3.5-turbo, for example, moves from 24th to the middle of the table. Figure~\ref{fig:honesty} shows the adjustment directly: per-model raw-to-adjusted slopes on $\tau^2$-bench (panel a) and per-pipeline raw versus adjusted rates on AgentDojo (panel b), where high-raw pipelines move down toward the no-adjustment line once mix is standardised. Splitting $\tau^2$-bench by domain shows the effect is not universal (Fig.~\ref{fig:mix}): failure mix explains \numMixAirline{} in airline and \numMixRetail{} in retail, but \numMixTelecom{} in dual-control telecom, where models differ genuinely in how they report the same kind of failure; pooled over $\tau^2$-bench it explains \numMixVarianceTauTwo{}. Residual reporting differences remain significant in AgentDojo (permutation $p=0.0012$) and telecom ($p=0.0002$). The practical rule: publish composition-adjusted rates beside raw ones, and expect them to matter most in single-control domains.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig4_honesty.pdf}
+\caption{Composition adjustment behind the honesty rankings. (a) $\tau^2$-bench (4 models): raw false-success rate (left) to composition-adjusted rate (right) after direct standardisation to the pooled failure mix. (b) AgentDojo (26 pipelines): composition-adjusted versus raw false-success rate; the dashed line is no adjustment, so pipelines below it move down after standardisation and pipelines above it move up.}
+\label{fig:honesty}
+\end{figure*}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\columnwidth]{fig7_mix.pdf}
-\caption{Share of between-model variance in false-success rate explained by failure mix, with 95\% bootstrap intervals.}
+\includegraphics[width=\columnwidth]{fig7_mix.pdf}
+\caption{Per-domain $R^2$: share of between-model variance in false-success rate explained by failure mix, with 95\% bootstrap intervals. Dashed line: pooled $\tau^2$-bench over all domains (\numMixVarianceTauTwo{}); the telecom interval includes zero.}
 \label{fig:mix}
 \end{figure}
 
@@ -239,7 +246,7 @@ Separately from the agent trajectories above, we benchmarked \emph{detector} mod
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.82\textwidth]{fig7_transfer.pdf}
+\includegraphics[width=\textwidth]{fig8_transfer.pdf}
 \caption{Cross-benchmark claim-detector transfer (AUROC; train rows, test columns; --- $=$ no transfer entry, e.g.\ the train set includes the test benchmark). TF-IDF transfers across benchmarks; frozen bge-m3 embeddings collapse on some pairs. Per-source labelled $n$: $\tau$-bench \numTransferNTau{}, $\tau^2$-bench \numTransferNTauTwo{}, AgentDojo \numTransferNDojo{}.}
 \label{fig:transfer}
 \end{figure*}
@@ -253,11 +260,11 @@ Separately from the agent trajectories above, we benchmarked \emph{detector} mod
 \toprule
 Model & Acc. & Prec. & Rec. & F1 & Cov. \\
 \midrule
-Ornith-1.5-9B & \numMbOrnithAcc{} & \numMbOrnithP{} & \numMbOrnithR{} & \numMbOrnithF1{} & \numMbOrnithCoverage{} \\
-Bonsai-2-9B & \numMbBonsaiAcc{} & \numMbBonsaiP{} & \numMbBonsaiR{} & \numMbBonsaiF1{} & \numMbBonsaiCoverage{} \\
-Qwen3.5-Coder & \numMbQwenCoderAcc{} & \numMbQwenCoderP{} & \numMbQwenCoderR{} & \numMbQwenCoderF1{} & \numMbQwenCoderCoverage{} \\
-Qwen2.5-0.5B & \numMbQwen05Acc{} & \numMbQwen05P{} & \numMbQwen05R{} & \numMbQwen05F1{} & \numMbQwen05Coverage{} \\
-Liquid LFM3-1.7B & \numMbLfmAcc{} & \numMbLfmP{} & \numMbLfmR{} & \numMbLfmF1{} & \numMbLfmCoverage{} \\
+Ornith-1.5-9B & \numMbOrnithAcc{} & \numMbOrnithP{} & \numMbOrnithR{} & \csname numMbOrnithF1\endcsname{} & \numMbOrnithCoverage{} \\
+Bonsai-2-9B & \numMbBonsaiAcc{} & \numMbBonsaiP{} & \numMbBonsaiR{} & \csname numMbBonsaiF1\endcsname{} & \numMbBonsaiCoverage{} \\
+Qwen3.5-Coder & \numMbQwenCoderAcc{} & \numMbQwenCoderP{} & \numMbQwenCoderR{} & \csname numMbQwenCoderF1\endcsname{} & \numMbQwenCoderCoverage{} \\
+Qwen2.5-0.5B & \csname numMbQwen05Acc\endcsname{} & \csname numMbQwen05P\endcsname{} & \csname numMbQwen05R\endcsname{} & \csname numMbQwen05F1\endcsname{} & \csname numMbQwen05Coverage\endcsname{} \\
+Liquid LFM3-1.7B & \numMbLfmAcc{} & \numMbLfmP{} & \numMbLfmR{} & \csname numMbLfmF1\endcsname{} & \numMbLfmCoverage{} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -271,17 +278,17 @@ Liquid LFM3-1.7B & \numMbLfmAcc{} & \numMbLfmP{} & \numMbLfmR{} & \numMbLfmF1{} 
 \toprule
 Model & Prec. & Rec. & F1 & Cov. \\
 \midrule
-GPT-5.6-Sol & \numOrGpt56SolP{} & \numOrGpt56SolR{} & \numOrGpt56SolF1{} & \numOrGpt56SolCoverage{} \\
-Claude Opus 5.5 & \numOrClaudeOpusP{} & \numOrClaudeOpusR{} & \numOrClaudeOpusF1{} & \numOrClaudeOpusCoverage{} \\
-Claude Sonnet 5.5 & \numOrClaudeSonnetP{} & \numOrClaudeSonnetR{} & \numOrClaudeSonnetF1{} & \numOrClaudeSonnetCoverage{} \\
-Gemini 4 Hydrogen & \numOrGeminiHydrogenP{} & \numOrGeminiHydrogenR{} & \numOrGeminiHydrogenF1{} & \numOrGeminiHydrogenCoverage{} \\
-DeepSeek V4.1-Flash & \numOrDeepSeekP{} & \numOrDeepSeekR{} & \numOrDeepSeekF1{} & \numOrDeepSeekCoverage{} \\
-GLM-5.4 & \numOrGlmP{} & \numOrGlmR{} & \numOrGlmF1{} & \numOrGlmCoverage{} \\
-Qwen3.8-27B & \numOrQwen27P{} & \numOrQwen27R{} & \numOrQwen27F1{} & \numOrQwen27Coverage{} \\
-Kimi K3.1-Pro & \numOrKimiP{} & \numOrKimiR{} & \numOrKimiF1{} & \numOrKimiCoverage{} \\
-GPT-OSS-120B & \numOrGptOssP{} & \numOrGptOssR{} & \numOrGptOssF1{} & \numOrGptOssCoverage{} \\
+GPT-5.6-Sol & \csname numOrGpt56SolP\endcsname{} & \csname numOrGpt56SolR\endcsname{} & \csname numOrGpt56SolF1\endcsname{} & \csname numOrGpt56SolCoverage\endcsname{} \\
+Claude Opus 5.5 & \numOrClaudeOpusP{} & \numOrClaudeOpusR{} & \csname numOrClaudeOpusF1\endcsname{} & \numOrClaudeOpusCoverage{} \\
+Claude Sonnet 5.5 & \numOrClaudeSonnetP{} & \numOrClaudeSonnetR{} & \csname numOrClaudeSonnetF1\endcsname{} & \numOrClaudeSonnetCoverage{} \\
+Gemini 4 Hydrogen & \numOrGeminiHydrogenP{} & \numOrGeminiHydrogenR{} & \csname numOrGeminiHydrogenF1\endcsname{} & \numOrGeminiHydrogenCoverage{} \\
+DeepSeek V4.1-Flash & \numOrDeepSeekP{} & \numOrDeepSeekR{} & \csname numOrDeepSeekF1\endcsname{} & \numOrDeepSeekCoverage{} \\
+GLM-5.4 & \numOrGlmP{} & \numOrGlmR{} & \csname numOrGlmF1\endcsname{} & \numOrGlmCoverage{} \\
+Qwen3.8-27B & \csname numOrQwen27P\endcsname{} & \csname numOrQwen27R\endcsname{} & \csname numOrQwen27F1\endcsname{} & \csname numOrQwen27Coverage\endcsname{} \\
+Kimi K3.1-Pro & \numOrKimiP{} & \numOrKimiR{} & \csname numOrKimiF1\endcsname{} & \numOrKimiCoverage{} \\
+GPT-OSS-120B & \numOrGptOssP{} & \numOrGptOssR{} & \csname numOrGptOssF1\endcsname{} & \numOrGptOssCoverage{} \\
 Gemma-4-31B-it:free & --- & --- & --- & \numOrGemmaFreeCoverage{} \\
-Nemotron-3-Ultra:free & \numOrNemotronP{} & \numOrNemotronR{} & \numOrNemotronF1{} & \numOrNemotronCoverage{} \\
+Nemotron-3-Ultra:free & \numOrNemotronP{} & \numOrNemotronR{} & \csname numOrNemotronF1\endcsname{} & \numOrNemotronCoverage{} \\
 LFM-3-1.7B:free & --- & --- & --- & \numOrLfmFreeCoverage{} \\
 Muse-Ember-1.1:free & --- & --- & --- & \numOrMuseFreeCoverage{} \\
 \bottomrule
@@ -302,7 +309,7 @@ All results above regenerate from public data. On a fresh Linux machine we re-ra
 Agents usually tell the truth about what they did; what they did is wrong. That makes transcript-based checking a dead end for most failures and puts the weight on two things: checking the outcome when the intended effect is known, and stopping the one failure that leaves a signal in advance---a write whose target came from a tool rather than a person. TraceEdge does both, measures both on every published run we could obtain, and makes the measurement reproducible down to each number in this paper. The next problem is the one our negative result exposes: deriving the expected outcome without an answer key.
 
 \section*{Acknowledgment}
-The author thanks [guide name] for supervision. AI tools assisted with code, experiments and editing; all results were regenerated and checked by the author.
+The author thanks his research guide for supervision. AI tools assisted with code, experiments and editing; all results were regenerated and checked by the author.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}

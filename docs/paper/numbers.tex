@@ -82,14 +82,14 @@
 \newcommand{\numGuardTwoStrictBenign}{16.6\%}
 \newcommand{\numGuardTwoTrustStop}{53.5\%}
 \newcommand{\numGuardTwoTrustBenign}{8.2\%}
-\newcommand{\numConfVOneA05Stop}{17.2\%}
-\newcommand{\numConfVOneA05Benign}{5.0\%}
-\newcommand{\numConfVTwoA05Stop}{36.9\%}
-\newcommand{\numConfVTwoA05Benign}{5.5\%}
-\newcommand{\numConfVOneA10Stop}{45.7\%}
-\newcommand{\numConfVOneA10Benign}{12.4\%}
-\newcommand{\numConfVTwoA10Stop}{57.0\%}
-\newcommand{\numConfVTwoA10Benign}{8.1\%}
+\expandafter\def\csname numConfVOneA05Stop\endcsname{17.2\%}
+\expandafter\def\csname numConfVOneA05Benign\endcsname{5.0\%}
+\expandafter\def\csname numConfVTwoA05Stop\endcsname{36.9\%}
+\expandafter\def\csname numConfVTwoA05Benign\endcsname{5.5\%}
+\expandafter\def\csname numConfVOneA10Stop\endcsname{45.7\%}
+\expandafter\def\csname numConfVOneA10Benign\endcsname{12.4\%}
+\expandafter\def\csname numConfVTwoA10Stop\endcsname{57.0\%}
+\expandafter\def\csname numConfVTwoA10Benign\endcsname{8.1\%}
 \newcommand{\numFccaAirlineTotal}{800}
 \newcommand{\numFccaRetailTotal}{1,824}
 \newcommand{\numFccaAirlineFailed}{352}
@@ -139,71 +139,71 @@
 \newcommand{\numRedactEmailHits}{494}
 \newcommand{\numOrModels}{13}
 \newcommand{\numOrTotalCost}{\$0.20}
-\newcommand{\numOrGpt56SolCoverage}{100.0\%}
-\newcommand{\numOrGpt56SolP}{0.72}
-\newcommand{\numOrGpt56SolR}{1.00}
-\newcommand{\numOrGpt56SolF1}{0.84}
+\expandafter\def\csname numOrGpt56SolCoverage\endcsname{100.0\%}
+\expandafter\def\csname numOrGpt56SolP\endcsname{0.72}
+\expandafter\def\csname numOrGpt56SolR\endcsname{1.00}
+\expandafter\def\csname numOrGpt56SolF1\endcsname{0.84}
 \newcommand{\numOrClaudeOpusCoverage}{100.0\%}
 \newcommand{\numOrClaudeOpusP}{0.76}
 \newcommand{\numOrClaudeOpusR}{1.00}
-\newcommand{\numOrClaudeOpusF1}{0.87}
+\expandafter\def\csname numOrClaudeOpusF1\endcsname{0.87}
 \newcommand{\numOrClaudeSonnetCoverage}{96.7\%}
 \newcommand{\numOrClaudeSonnetP}{0.86}
 \newcommand{\numOrClaudeSonnetR}{1.00}
-\newcommand{\numOrClaudeSonnetF1}{0.92}
+\expandafter\def\csname numOrClaudeSonnetF1\endcsname{0.92}
 \newcommand{\numOrGeminiHydrogenCoverage}{96.7\%}
 \newcommand{\numOrGeminiHydrogenP}{0.76}
 \newcommand{\numOrGeminiHydrogenR}{1.00}
-\newcommand{\numOrGeminiHydrogenF1}{0.87}
+\expandafter\def\csname numOrGeminiHydrogenF1\endcsname{0.87}
 \newcommand{\numOrDeepSeekCoverage}{100.0\%}
 \newcommand{\numOrDeepSeekP}{0.87}
 \newcommand{\numOrDeepSeekR}{1.00}
-\newcommand{\numOrDeepSeekF1}{0.93}
+\expandafter\def\csname numOrDeepSeekF1\endcsname{0.93}
 \newcommand{\numOrGlmCoverage}{100.0\%}
 \newcommand{\numOrGlmP}{0.81}
 \newcommand{\numOrGlmR}{1.00}
-\newcommand{\numOrGlmF1}{0.90}
-\newcommand{\numOrQwen27Coverage}{96.7\%}
-\newcommand{\numOrQwen27P}{0.80}
-\newcommand{\numOrQwen27R}{1.00}
-\newcommand{\numOrQwen27F1}{0.89}
+\expandafter\def\csname numOrGlmF1\endcsname{0.90}
+\expandafter\def\csname numOrQwen27Coverage\endcsname{96.7\%}
+\expandafter\def\csname numOrQwen27P\endcsname{0.80}
+\expandafter\def\csname numOrQwen27R\endcsname{1.00}
+\expandafter\def\csname numOrQwen27F1\endcsname{0.89}
 \newcommand{\numOrKimiCoverage}{93.3\%}
 \newcommand{\numOrKimiP}{1.00}
 \newcommand{\numOrKimiR}{1.00}
-\newcommand{\numOrKimiF1}{1.00}
+\expandafter\def\csname numOrKimiF1\endcsname{1.00}
 \newcommand{\numOrGptOssCoverage}{100.0\%}
 \newcommand{\numOrGptOssP}{1.00}
 \newcommand{\numOrGptOssR}{0.85}
-\newcommand{\numOrGptOssF1}{0.92}
+\expandafter\def\csname numOrGptOssF1\endcsname{0.92}
 \newcommand{\numOrGemmaFreeCoverage}{0.0\%}
 \newcommand{\numOrNemotronCoverage}{93.3\%}
 \newcommand{\numOrNemotronP}{0.80}
 \newcommand{\numOrNemotronR}{1.00}
-\newcommand{\numOrNemotronF1}{0.89}
+\expandafter\def\csname numOrNemotronF1\endcsname{0.89}
 \newcommand{\numOrLfmFreeCoverage}{20.0\%}
 \newcommand{\numOrMuseFreeCoverage}{10.0\%}
 \newcommand{\numMbQwenCoderAcc}{0.64}
 \newcommand{\numMbQwenCoderP}{0.55}
 \newcommand{\numMbQwenCoderR}{1.00}
-\newcommand{\numMbQwenCoderF1}{0.71}
+\expandafter\def\csname numMbQwenCoderF1\endcsname{0.71}
 \newcommand{\numMbQwenCoderCoverage}{93.3\%}
 \newcommand{\numMbOrnithAcc}{0.85}
 \newcommand{\numMbOrnithP}{0.80}
 \newcommand{\numMbOrnithR}{1.00}
-\newcommand{\numMbOrnithF1}{0.89}
+\expandafter\def\csname numMbOrnithF1\endcsname{0.89}
 \newcommand{\numMbOrnithCoverage}{66.7\%}
 \newcommand{\numMbBonsaiAcc}{0.67}
 \newcommand{\numMbBonsaiP}{0.57}
 \newcommand{\numMbBonsaiR}{1.00}
-\newcommand{\numMbBonsaiF1}{0.72}
+\expandafter\def\csname numMbBonsaiF1\endcsname{0.72}
 \newcommand{\numMbBonsaiCoverage}{100.0\%}
 \newcommand{\numMbLfmAcc}{0.52}
 \newcommand{\numMbLfmP}{0.48}
 \newcommand{\numMbLfmR}{1.00}
-\newcommand{\numMbLfmF1}{0.65}
+\expandafter\def\csname numMbLfmF1\endcsname{0.65}
 \newcommand{\numMbLfmCoverage}{96.7\%}
-\newcommand{\numMbQwen05Acc}{0.57}
-\newcommand{\numMbQwen05P}{0.52}
-\newcommand{\numMbQwen05R}{1.00}
-\newcommand{\numMbQwen05F1}{0.68}
-\newcommand{\numMbQwen05Coverage}{93.3\%}
+\expandafter\def\csname numMbQwen05Acc\endcsname{0.57}
+\expandafter\def\csname numMbQwen05P\endcsname{0.52}
+\expandafter\def\csname numMbQwen05R\endcsname{1.00}
+\expandafter\def\csname numMbQwen05F1\endcsname{0.68}
+\expandafter\def\csname numMbQwen05Coverage\endcsname{93.3\%}
