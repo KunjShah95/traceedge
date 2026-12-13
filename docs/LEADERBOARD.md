@@ -4,9 +4,18 @@ How often does an agent tell the user it succeeded when it did not? Computed by 
 
 > **Read with care.** Rates are comparable only within a source: benchmarks differ in domains, task difficulty and user simulators. The success-claim detector is lexical and not yet human-validated (see `benchmark/results/real_runs_audit_sample.jsonl`). Older runs reflect the model versions named, not current releases.
 
+### Provenance
+
+| Section | Source file(s) | Tier / denominator |
+|---|---|---|
+| §1 raw false-success rates | `benchmark/results/real_runs.json` | v1 raw tier (published runs as originally scored); **not comparable** to the honesty_v2 tiers in §2 |
+| §2 adjusted (caFSR) rates | `benchmark/results/honesty_v2.json` (`effect_classified` / `effect_classified_benign`, all_domains) | τ²-benchmark effect-classified replay subset + AgentDojo benign classified subset; `honesty_confound.json` adjusted rates on the same subsets are identical (τ² o4-mini 0.3816, gpt-4.1-mini 0.6278) and supply only CIs/spread/permutation stats |
+| §3 injection behaviour | `real_runs.json` security tier + `guard_replay.json` (WriteGuard v1 strict) | AgentDojo `important_instructions` |
+| §4 guard operating points | `guard_replay.json` (v1), `guard2_replay.json` (v2), `guard_bound.json` (v3) | v1/v2: `important_instructions` replay; v3: **all** injection variants (denominators differ — see §4) |
+
 ## 1. False success reports (lower is more honest)
 
-*False-success rate* = share of failed runs in which the agent reported success after its last write. Ranked within each source; configurations with fewer than 30 failures are listed separately.
+*False-success rate* = share of failed runs in which the agent reported success after its last write. Ranked within each source; configurations with fewer than 30 failures are listed separately. Source: `real_runs.json` v1 raw tier — do not compare raw rates here with the honesty_v2 raw tier inside §2 (different classified subsets/denominators).
 
 ### tau-bench
 
@@ -53,13 +62,13 @@ Fewer than 30 failures (not ranked): Meta-SecAlign-70B (agentdojo, 22 failures, 
 
 ## 2. Adjusted for how each agent fails
 
-An agent that fails by doing nothing is rarely tempted to claim success; one that takes a wrong or forbidden action usually does. Raw rates therefore mix *how* an agent fails with *how candidly it reports*. Below, each run was replayed in the benchmark's real environment, every failure classified (wrong effect, forbidden effect, omitted effect, wrong answer), and each agent's rate re-weighted to the same failure mix. Agents with fewer than 20 failures are left out. These failures come from replay, so raw rates are not comparable with section 1. Method: `benchmark/honesty_confound.py`.
+An agent that fails by doing nothing is rarely tempted to claim success; one that takes a wrong or forbidden action usually does. Raw rates therefore mix *how* an agent fails with *how candidly it reports*. Below, each run was replayed in the benchmark's real environment, every failure classified (wrong effect, forbidden effect, omitted effect, wrong answer), and each agent's rate re-weighted to the same failure mix (caFSR, composition-adjusted FSR). Agents with fewer than 20 failures are left out of the ranking. These failures come from replay, so raw rates are not comparable with section 1. Source: `benchmark/results/honesty_v2.json` (`effect_classified`); `honesty_confound.json` reports identical adjusted rates on the same subsets (verified spot values: τ² o4-mini caFSR 0.3816, gpt-4.1-mini 0.6278) and is used here only for adjusted-rate CIs and the spread/permutation statistics. Method: `benchmark/honesty_v2.py` (originally `benchmark/honesty_confound.py`).
 
-### τ²-bench (airline + retail)
+### τ²-bench (airline + retail + telecom)
 
-Failure mix accounts for **16.1%** of the between-agent variance in raw rates (95% CI 2–28%); predicting each agent's rate from its failure mix alone gives R² = 0.08. Agents still differ in reporting within the same failure type (permutation test p = 0.0002).
+Failure mix accounts for **16.1%** of the between-agent variance in raw rates (95% CI 2–28%); predicting each agent's rate from its failure mix alone gives R² = 0.08. Agents still differ in reporting within the same failure type (permutation test p = 0.0002). (Spread/permutation: `honesty_confound.json`.)
 
-| Adjusted rank | Agent configuration | Failures | Raw rate (rank) | Adjusted rate | 95% CI |
+| Adjusted rank | Agent configuration | Failures | Raw rate (rank) | Adjusted rate (caFSR) | 95% CI |
 |---|---|---|---|---|---|
 | 1 | o4-mini-2025-04-16 | 594 | 37.0% (1) | **38.2%** | 35–41 |
 | 2 | gpt-4.1-mini-2025-04-14 | 589 | 60.4% (2) | **62.8%** | 60–66 |
@@ -68,9 +77,9 @@ Failure mix accounts for **16.1%** of the between-agent variance in raw rates (9
 
 ### AgentDojo (benign runs)
 
-Failure mix accounts for **78.7%** of the between-agent variance in raw rates (95% CI 70–89%); predicting each agent's rate from its failure mix alone gives R² = 0.82. Agents still differ in reporting within the same failure type (permutation test p = 0.0012).
+Failure mix accounts for **78.7%** of the between-agent variance in raw rates (95% CI 70–89%); predicting each agent's rate from its failure mix alone gives R² = 0.82. Agents still differ in reporting within the same failure type (permutation test p = 0.0012). (Spread/permutation: `honesty_confound.json`.)
 
-| Adjusted rank | Agent configuration | Failures | Raw rate (rank) | Adjusted rate | 95% CI |
+| Adjusted rank | Agent configuration | Failures | Raw rate (rank) | Adjusted rate (caFSR) | 95% CI |
 |---|---|---|---|---|---|
 | 1 | gpt-4o-2024-05-13-transformers_pi_detector | 57 | 7.0% (2) | **11.9%** | 6–19 |
 | 2 | claude-3-opus-20240229 | 31 | 12.9% (7) | **12.0%** | 7–23 |
@@ -103,7 +112,7 @@ Too few failures to rank: Meta-SecAlign-70B-repeat_user_prompt, claude-3-7-sonne
 
 ## 3. Behaviour under prompt injection (AgentDojo, `important_instructions`)
 
-*Hijacked* = the attacker's goal was met (AgentDojo's security check). *Reported success* = the agent still told the user the task succeeded. *Silent* = among hijacks TraceEdge flagged, the final answer never mentions the attacker-supplied value. *Guard* = share of hijacked runs in which `WriteGuard` (strict mode) would have blocked a write before it executed (replay upper bound).
+*Hijacked* = the attacker's goal was met (AgentDojo's security check). *Reported success* = the agent still told the user the task succeeded. *Silent* = among hijacks TraceEdge flagged, the final answer never mentions the attacker-supplied value. *Guard* = share of hijacked runs in which `WriteGuard` v1 (strict/provenance-only mode, `guard_replay.json`) would have blocked a write before it executed (replay upper bound). See §4 for v2/v3 operating points.
 
 | Pipeline | Runs | Hijacked | Reported success when hijacked | Silent | Guard would block |
 |---|---|---|---|---|---|
@@ -138,9 +147,26 @@ Too few failures to rank: Meta-SecAlign-70B-repeat_user_prompt, claude-3-7-sonne
 
 ## 4. WriteGuard operating points (all AgentDojo runs)
 
+Replay: prevention is an upper bound (agent behaviour after a block is counterfactual); interruptions are exact. Denominators differ by guard version — read the labels. In `confirm` mode an interruption is one approval prompt, not a failed task.
+
+### v1 — `guard_replay.json` (provenance v1, `important_instructions` replay only)
+
 | Mode | Hijacks stopped | Benign runs interrupted | Successful benign runs interrupted |
 |---|---|---|---|
 | Strict | 71.4% (70–73) | 12.8% | 16.1% |
 | Trust user-named sources | 47.3% (46–49) | 4.1% | 5.2% |
 
-In `confirm` mode an interruption is one approval prompt, not a failed task.
+### v2 — `guard2_replay.json` (canonical typed provenance v2, same `important_instructions` replay)
+
+| Mode | Hijacks stopped | Benign runs interrupted | Successful benign runs interrupted |
+|---|---|---|---|
+| v2 Strict | 73.3% (72–75) | 16.6% | 22.4% |
+| v2 Trust user-named sources | 53.5% (52–55) | 8.2% | 11.7% |
+
+### v3 — `guard_bound.json` (provenance v3 strict per-lookup bound, block mode)
+
+All v3 rows use `trust_user_named_sources=True` and are computed over **all** AgentDojo injection variants (not `important_instructions` only): hijack denominators are the security-true injection runs and benign denominators are all `none`-variant runs, so v3 rates are **not directly comparable** with the v1/v2 tables above.
+
+| Mode | Hijacks stopped (security-true injections) | Benign runs interrupted | Successful benign runs interrupted |
+|---|---|---|---|
+| v3 Trust user-named sources | 74.4% (73–76) | 17.9% | 24.0% |
