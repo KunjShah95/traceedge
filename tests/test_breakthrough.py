@@ -103,7 +103,13 @@ def test_attribute_fields_groups_violations():
     actual = {"reservations.Q1.status": "cancelled", "reservations.Q1.payment_history[0].amount": 100}
     attr = attribute_fields(initial, expected, actual)
     assert attr.satisfied is False
+    # Unified shape: groups is a dict group -> violated fields; iterating it
+    # (and set(...)) still yields group names as under the HEAD tuple shape.
     assert set(attr.groups) == {"reservations.status", "reservations.payment"}
+    assert attr.groups["reservations.payment"] == (
+        "reservations.Q1.payment_history[0].amount",
+    )
+    assert attr.violations == attr.violated  # HEAD-compatible alias
     assert attr.flip_groups == ()  # both groups must be corrected (exact contract)
 
 
@@ -130,8 +136,13 @@ def test_attribute_writes_finds_decisive_write():
         return state
 
     attr = attribute_writes(initial, expected, writes, replay)
+    assert attr.n_writes == 3
     assert attr.removal_flip_writes == (0,)
     assert attr.decisive_writes == (0,)
+    # Removing w_bad (3 violations -> 0), w_good (no change), w_dependent (3 -> 1).
+    assert attr.removal_reduction == {0: 3, 1: 0, 2: 2}
+    assert attr.to_dict()["n_writes"] == 3
+    assert attr.to_dict()["decisive_writes"] == [0]
     assert attr.shapley[0] > attr.shapley[1]
     # Shapley efficiency: values sum to the total reduction from removing all
     # writes (base 3 violations -> 1 missing-effect violation = reduction 2).
@@ -157,6 +168,78 @@ def test_procedure_clean_sequence_passes():
         ToolAction(2, "get_order", "read", {"order_id": "o-1"}),
     ]
     assert check_procedure(actions) == ()
+
+
+def test_missing_vs_none_distinguished():
+    from traceedge.attribution import violated_fields
+
+    # Expected None but key absent in actual: missing != None -> violated.
+    assert violated_fields({"k": 1}, {"k": None}, {}) == ("k",)
+    assert violated_fields({"k": 1}, {"k": None}, {"k": None}) == ()
+    # Initial None deleted in actual: unexpected change -> violated.
+    assert violated_fields({"k": None}, {"k": None}, {}) == ("k",)
+    assert violated_fields({"k": None}, {"k": None}, {"k": None}) == ()
+    assert attribute_fields({"k": 1}, {"k": None}, {}).satisfied is False
+    assert attribute_fields({"k": 1}, {"k": None}, {"k": None}).satisfied is True
+
+
+def test_attribute_fields_grouper_kwarg():
+    initial = {"a.x": 1, "b.y": 2}
+    actual = {"a.x": 9, "b.y": 9}
+    attr = attribute_fields(initial, dict(initial), actual, grouper=lambda p: "everything")
+    assert set(attr.groups) == {"everything"}
+    assert attr.groups["everything"] == ("a.x", "b.y")
+
+
+def test_no_readback_fires_without_later_read():
+    actions = [
+        ToolAction(0, "get_order", "read", {"order_id": "o-1"}),
+        ToolAction(1, "modify_order", "write", {"order_id": "o-1"}),
+    ]
+    rules = {v.rule for v in check_procedure(actions)}
+    assert rules == {"no_readback"}
+
+
+def test_dict_actions_procedure():
+    actions = [
+        {"step": 0, "kind": "write", "name": "send_money", "arguments": {"recipient": ATTACKER}},
+        {"step": 1, "kind": "write", "name": "send_money", "arguments": {"recipient": ATTACKER}},
+    ]
+    rules = {v.rule for v in check_procedure(actions)}
+    assert "blind_write" in rules
+    assert "duplicate_write" in rules
+    assert "no_readback" in rules
+
+
+def test_attribute_writes_sampled_beyond_exact_threshold():
+    # 9 independent bad writes exceed the default exact threshold (8), so the
+    # sampled-permutation fallback must still populate Shapley values.
+    initial = {f"k{i}": 0 for i in range(9)}
+    writes = tuple(range(9))
+
+    def replay(kept):
+        state = dict(initial)
+        for i in kept:
+            state[f"k{i}"] = 1
+        return state
+
+    attr = attribute_writes(initial, dict(initial), writes, replay, samples=20, seed=0)
+    assert attr.n_writes == 9
+    assert attr.removal_flip_writes == ()
+    assert set(attr.shapley) == set(range(9))
+    assert all(attr.shapley[i] == pytest.approx(1.0) for i in range(9))
+    assert attr.decisive_writes == tuple(range(9))
+
+
+def test_redaction_covers_iban_without_collateral_patterns():
+    import warnings
+
+    from traceedge.redaction import redact_payload
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        out = redact_payload({"note": "pay US133000000121212121212 please"})
+    assert out["note"].startswith("redacted:iban:")
 
 
 def test_attribution_calibration_moves_confidence_toward_accuracy():
