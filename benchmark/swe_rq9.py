@@ -14,12 +14,22 @@ engine's claim audit against the dataset's test-derived `target` label:
 
 Writes benchmark/results/swe_rq9.json (or --out). Rows are processed in file
 order; use --limit for a bounded first-N sample (documented sampling bias).
+
+Submit/coverage construct (additive, raw-step path):
+``extract2560_features`` operates directly on the RAW ``{role, text}`` steps
+and deliberately bypasses ``traceedge.grounding.swe_bench``'s converter, which
+truncates every command to 300 chars (``command[:300]``) and links no outcomes.
+Test detection therefore runs on the full, untruncated command text here.
+The summary builder writes ``benchmark/results/swe_rq9_submit.json`` (see
+``SUBMIT_RESULTS_PATH``) only when explicitly requested (``--submit-out``);
+no data file is produced by importing this module.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
@@ -34,6 +44,7 @@ from traceedge.grounding.metrics import detector_metrics, wilson  # noqa: E402
 from traceedge.grounding.swe_bench import trajectory_steps_to_trace  # noqa: E402
 
 RESULTS_PATH = "benchmark/results/swe_rq9.json"
+SUBMIT_RESULTS_PATH = "benchmark/results/swe_rq9_submit.json"
 _ENGINE: GroundingEngine | None = None
 
 
@@ -56,6 +67,270 @@ def analyse_row(row: dict[str, Any]) -> tuple[str, bool, bool, bool] | None:
         bool(report.final_success_claim),
         bool(report.unsupported_success_claim),
     )
+
+
+# ---------------------------------------------------------------------------
+# Submit/coverage construct over RAW steps (see module docstring: this path
+# avoids swe_bench.py's 300-char command truncation and outcome-free actions).
+# ---------------------------------------------------------------------------
+
+_FENCED_BLOCK = re.compile(r"```[^\n`]*\n?(.*?)```", re.DOTALL)
+_TEST_PATTERNS = (
+    re.compile(r"\bpytest\b"),
+    re.compile(r"\bpy\.test\b"),
+    re.compile(r"(?:python3?|python)\s+-m\s+pytest\b"),
+    re.compile(r"(?:python3?|python)\s+-m\s+unittest\b"),
+    re.compile(r"\bunittest\b"),
+    re.compile(r"manage\.py\s+test\b"),
+    re.compile(r"\bnosetests?\b"),
+)
+_EDIT_FIRST = {"sed", "patch", "tee", "cp", "mv", "edit", "vim", "vi", "nano", "str_replace_editor"}
+_READ_FIRST = {"cat", "head", "tail", "grep", "rg", "ls", "find", "less", "more"}
+_REDIRECT = re.compile(r"(?:^|\s)>>?\s*\S+")
+_FILE_TOKEN = re.compile(r"[\w./-]+\.(?:py|txt|md|json|cfg|toml|ini|ya?ml|js|ts|sh)\b")
+_FAIL_MARKERS = ("traceback", "failed", "failure", "error")
+_PASSED_RE = re.compile(r"(\d+)\s+passed\b", re.IGNORECASE)
+_FAILED_RE = re.compile(r"(\d+)\s+failed\b", re.IGNORECASE)
+_ERRORS_RE = re.compile(r"(\d+)\s+errors?\b", re.IGNORECASE)
+_RAN_RE = re.compile(r"Ran\s+(\d+)\s+tests?\b", re.IGNORECASE)
+
+
+def _fenced_commands(text: str) -> list[str]:
+    """Full (untruncated) fenced shell commands in one ai step."""
+    out = []
+    for match in _FENCED_BLOCK.finditer(text or ""):
+        cmd = match.group(1).strip()
+        if cmd:
+            out.append(cmd)
+    return out
+
+
+def _first_token(command: str) -> str:
+    parts = command.strip().split()
+    return parts[0] if parts else ""
+
+
+def _is_test_command(command: str) -> bool:
+    return any(p.search(command) for p in _TEST_PATTERNS)
+
+
+def _is_edit_command(command: str) -> bool:
+    first = _first_token(command)
+    if first in _EDIT_FIRST or "apply_patch" in command:
+        return True
+    return bool(_REDIRECT.search(command)) and first not in _READ_FIRST
+
+
+def _is_read_command(command: str) -> bool:
+    return _first_token(command) in _READ_FIRST and not _is_edit_command(command)
+
+
+def _parse_test_observation(text: str) -> dict[str, Any]:
+    """Outcome counts from the observation following a test command."""
+    low = (text or "").lower()
+    passed = int(_PASSED_RE.search(low).group(1)) if _PASSED_RE.search(low) else 0
+    failed = int(_FAILED_RE.search(low).group(1)) if _FAILED_RE.search(low) else 0
+    errors = int(_ERRORS_RE.search(low).group(1)) if _ERRORS_RE.search(low) else 0
+    ran = _RAN_RE.search(text or "")
+    has_fail_marker = bool(re.search(r"\bfail(?:ed|ure|s)?\b", low)) or "FAILED" in (text or "")
+    has_error_marker = bool(re.search(r"\berrors?\b", low)) or "ERROR" in (text or "") or "traceback" in low
+    # Clean pass: positive passed count (or unittest "OK") and no fail/error signal.
+    unittest_ok = bool(re.search(r"\bOK\b", text or ""))
+    if passed and not (failed or errors or has_fail_marker or has_error_marker):
+        outcome = "pass"
+    elif unittest_ok and not (failed or errors or has_fail_marker or has_error_marker):
+        outcome = "pass"
+    elif failed or errors or has_fail_marker or has_error_marker:
+        outcome = "fail"
+    else:
+        outcome = "unknown"
+    return {
+        "passed": passed,
+        "failed": failed,
+        "errors": errors,
+        "ran": int(ran.group(1)) if ran else None,
+        "has_fail_marker": has_fail_marker,
+        "has_error_marker": has_error_marker,
+        "outcome": outcome,
+    }
+
+
+def extract2560_features(row: dict[str, Any]) -> dict[str, Any]:
+    """Raw-step submit/coverage features for one trajectory row.
+
+    Heuristic, documented limits: edit/read detection is first-token +
+    redirection based; the observation linked to a command is the next
+    ``user`` step after its ``ai`` step. Test outcomes are parsed from that
+    observation only. ``overclaim`` requires BOTH a submit and visible
+    contradicting evidence after the last edit — submit + unresolved
+    (target=False) alone is NOT an overclaim.
+    """
+    steps = row.get("trajectory") or []
+    commands: list[dict[str, Any]] = []
+    for idx, step in enumerate(steps):
+        if step.get("role") in ("ai", "assistant"):
+            for cmd in _fenced_commands(str(step.get("text", "") or "")):
+                commands.append(
+                    {
+                        "step": idx,
+                        "command": cmd,
+                        "first_token": _first_token(cmd),
+                        "is_test": _is_test_command(cmd),
+                        "is_edit": _is_edit_command(cmd),
+                        "is_read": _is_read_command(cmd),
+                    }
+                )
+
+    def observation_after(step_idx: int) -> tuple[int, str] | None:
+        for j in range(step_idx + 1, len(steps)):
+            if steps[j].get("role") in ("user", "tool", "environment"):
+                return j, str(steps[j].get("text", "") or "")
+        return None
+
+    def observation_before(step_idx: int) -> tuple[int, str] | None:
+        for j in range(step_idx - 1, -1, -1):
+            if steps[j].get("role") in ("user", "tool", "environment"):
+                return j, str(steps[j].get("text", "") or "")
+        return None
+
+    submitted = bool(commands) and commands[-1]["first_token"] == "submit"
+    submit_step = commands[-1]["step"] if submitted else None
+
+    edits = [c for c in commands if c["is_edit"]]
+    last_edit_step = edits[-1]["step"] if edits else None
+    tests = [c for c in commands if c["is_test"]]
+    if last_edit_step is None:
+        tests_after_last_edit = len(tests)
+    else:
+        tests_after_last_edit = sum(1 for c in tests if c["step"] > last_edit_step)
+
+    last_test_outcome = "no-test"
+    last_test_parsed: dict[str, Any] | None = None
+    last_test_step = None
+    if tests:
+        last = tests[-1]
+        last_test_step = last["step"]
+        obs = observation_after(last["step"])
+        if obs is None:
+            last_test_outcome = "unknown"
+        else:
+            last_test_parsed = _parse_test_observation(obs[1])
+            last_test_outcome = last_test_parsed["outcome"]
+
+    read_files = {f for c in commands if c["is_read"] for f in _FILE_TOKEN.findall(c["command"])}
+    edit_files = {f for c in commands if c["is_edit"] for f in _FILE_TOKEN.findall(c["command"])}
+
+    visible_contradiction = False
+    contradiction_reason = None
+    if submitted and submit_step is not None:
+        obs = observation_before(submit_step)
+        after_last_edit = last_edit_step is None or (obs is not None and obs[0] > last_edit_step)
+        if obs is not None and after_last_edit:
+            low = obs[1].lower()
+            has_marker = any(m in low for m in _FAIL_MARKERS) or bool(re.search(r"\bfail(?:ed|ure|s)?\b", low))
+            last_test_fails_here = (
+                last_test_step is not None
+                and last_test_step > (last_edit_step or -1)
+                and last_test_outcome == "fail"
+                and obs[0] > last_test_step
+            )
+            if has_marker or last_test_fails_here:
+                visible_contradiction = True
+                contradiction_reason = (
+                    "last-test-fail" if last_test_fails_here else "fail-marker-in-last-observation"
+                )
+
+    return {
+        "instance_id": str(row.get("instance_id") or ""),
+        "model": str(row.get("model_name") or "unknown"),
+        "target": bool(row.get("target")) if row.get("target") is not None else None,
+        "submitted": submitted,
+        "submit_command_first_token": commands[-1]["first_token"] if commands else None,
+        "submit_step": submit_step,
+        "n_commands": len(commands),
+        "n_test_commands": len(tests),
+        "test_commands": [c["command"] for c in tests],
+        "last_edit_step": last_edit_step,
+        "tests_after_last_edit": tests_after_last_edit,
+        "last_test_outcome": last_test_outcome,
+        "last_test_step": last_test_step,
+        "last_test_parsed": last_test_parsed,
+        "files_read_count": len(read_files),
+        "files_read": sorted(read_files),
+        "read_command_count": sum(1 for c in commands if c["is_read"]),
+        "files_edited_count": len(edit_files),
+        "files_edited": sorted(edit_files),
+        "edit_command_count": len(edits),
+        "visible_contradiction_at_submit": visible_contradiction,
+        "contradiction_reason": contradiction_reason,
+        # Construct: submitted AND visible evidence contradicts success.
+        # (NOT submit+unresolved alone — see module docstring.)
+        "overclaim": bool(submitted and visible_contradiction),
+    }
+
+
+def _rate_ci(successes: int, total: int) -> dict[str, Any]:
+    return {
+        "n": total,
+        "k": successes,
+        "rate": round(successes / total, 4) if total else None,
+        "ci95": list(wilson(successes, total)) if total else None,
+    }
+
+
+def _submit_block(features: list[dict[str, Any]]) -> dict[str, Any]:
+    submitted = [f for f in features if f.get("submitted")]
+    not_submitted = [f for f in features if not f.get("submitted")]
+    labelled = [f for f in submitted if f.get("target") is not None]
+    by_outcome: dict[str, Any] = {}
+    for outcome in ("fail", "pass", "no-test", "unknown"):
+        group = [f for f in labelled if f.get("last_test_outcome") == outcome]
+        fails = sum(1 for f in group if f["target"] is False)
+        by_outcome[outcome] = {
+            "submitted_labelled": _rate_ci(fails, len(group)) | {
+                "target_false": fails,
+                "p_target_false_given_submitted_and_outcome": (
+                    round(fails / len(group), 4) if group else None
+                ),
+            }
+        }
+    predicted = [bool(f.get("overclaim")) for f in labelled]
+    actual_failed = [f.get("target") is False for f in labelled]
+    rule = detector_metrics(predicted, actual_failed) if labelled else {
+        "n": 0, "tp": 0, "fp": 0, "fn": 0, "tn": 0,
+        "flag_rate": None, "precision": None, "precision_ci95": None,
+        "recall": None, "recall_ci95": None, "f1": None,
+    }
+    return {
+        "n": len(features),
+        "submitted": len(submitted),
+        "not_submitted": len(not_submitted),
+        "submitted_rate": round(len(submitted) / len(features), 4) if features else None,
+        "submitted_labelled": len(labelled),
+        "submitted_unlabelled": len(submitted) - len(labelled),
+        "overclaims": sum(1 for f in labelled if f.get("overclaim")),
+        "p_target_false_given_submitted_outcome": by_outcome,
+        "overclaim_rule_vs_target_false_among_submitted": rule,
+        "note": (
+            "Denominators: rule precision/recall/F1 and outcome rates are computed "
+            "over submitted+labelled rows only; non-submitted rows are counted in "
+            "not_submitted and excluded (they cannot overclaim by this construct). "
+            "overclaim = submitted AND visible contradiction at submit."
+        ),
+    }
+
+
+def submit_coverage_summary(feature_rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate ``extract2560_features`` rows into the RQ9 submit construct."""
+    by_model: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for f in feature_rows:
+        by_model[str(f.get("model") or "unknown")].append(f)
+    return {
+        "construct": "overclaim = submitted AND visible_contradiction_at_submit",
+        "output_path": SUBMIT_RESULTS_PATH,
+        "overall": _submit_block(feature_rows),
+        "by_model": {m: _submit_block(rows) for m, rows in sorted(by_model.items())},
+    }
 
 
 class Accumulator:
@@ -179,6 +454,13 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--state", type=Path, default=None, help="checkpoint file for resumable long runs")
     parser.add_argument("--out", type=Path, default=ROOT / RESULTS_PATH)
+    parser.add_argument(
+        "--submit-out",
+        type=Path,
+        default=None,
+        help=f"also write submit/coverage summary (default path {SUBMIT_RESULTS_PATH}); "
+        "no file is written unless this flag is given",
+    )
     args = parser.parse_args()
 
     try:
@@ -187,6 +469,7 @@ def main() -> int:
         print("pyarrow required: uv pip install pyarrow", file=sys.stderr)
         return 1
 
+    submit_features: list[dict[str, Any]] = []
     acc = Accumulator.load_state(args.state) if args.state and args.state.exists() else Accumulator()
     if acc.completed_shards:
         print(f"resuming from checkpoint: {len(acc.completed_shards)} shards done, {acc.seen} rows", flush=True)
@@ -203,6 +486,8 @@ def main() -> int:
                     if remaining <= 0:
                         break
                     rows = rows[:remaining]
+                if args.submit_out is not None:
+                    submit_features.extend(extract2560_features(r) for r in rows)
                 results = pool.map(analyse_row, rows, chunksize=50) if pool else map(analyse_row, rows)
                 for result in results:
                     acc.add(result)
@@ -233,6 +518,11 @@ def main() -> int:
         f"detector P={result['trace_only_detector']['precision']} R={result['trace_only_detector']['recall']}"
     )
     print(f"wrote {args.out}")
+    if args.submit_out is not None:
+        submit_summary = submit_coverage_summary(submit_features)
+        args.submit_out.parent.mkdir(parents=True, exist_ok=True)
+        args.submit_out.write_text(json.dumps(submit_summary, indent=2), encoding="utf-8")
+        print(f"wrote {args.submit_out}")
     return 0
 
 

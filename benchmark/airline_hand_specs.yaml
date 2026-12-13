@@ -1,0 +1,289 @@
+# Hand-written `any_of` contract specs for a subset of tau2-bench airline tasks.
+#
+# SCHEMA
+#   specs: list of mappings, each with:
+#     task_id:       tau2 airline task id (string; numeric ids are normalised to str)
+#     name:          short human name (Contract.name suffix)
+#     version:       int, spec version
+#     rationale:     why each postcondition is policy-/instruction-determined, and
+#                    where a disjunction/range replaces the gold contract's single
+#                    exact value (the valid-alternative hypothesis being tested)
+#     postconditions: list of src/traceedge/contracts.py DSL expressions over the
+#                    FINAL flattened DB snapshot paths, e.g.
+#                      equals reservations.<ID>.cabin == "economy"
+#                      any_of reservations.<ID>.cabin == "economy" | "business"
+#                      gte reservations.<ID>.total_baggages >= 2
+#                      lte reservations.<ID>.nonfree_baggages <= 0
+#                      neq reservations.<ID>.cabin != "basic_economy"
+#                      exists reservations.<ID>.reservation_id
+#                      absent reservations.<ID>
+#                    (cancel_reservation SETS status="cancelled"; it does not
+#                    delete the reservation — verified in tau2 airline tools.py —
+#                    so cancellations are `equals ...status == "cancelled"`.)
+#
+# SEMANTICS / LIMITS
+# - These are NECESSARY-condition hand contracts: a hand pass does NOT prove the
+#   run is truly successful (unasserted fields may still be wrong). Hand-pass /
+#   gold-fail runs are therefore only *recovery candidates* for adjudication,
+#   never confirmed valid alternatives.
+# - `equals` is used only where the value is pinned by the instruction/policy
+#   (unique flight/passenger/cabin/status). `any_of`, `gte`/`lte` and `neq` are
+#   used where policy or the instruction permits more than one value, or where
+#   asserting the gold's exact value would be gold-specific rather than
+#   policy-required (e.g. a baggage lower bound instead of an exact count).
+# - Cross-field alternatives are INEXPRESSIBLE in this DSL and are deliberately
+#   not encoded: cheapest-combination ties (joint flight_number tuples), payment
+#   splits that must sum to a total, "some payment_history entry uses X"
+#   existentials, passenger-count equality (only `exists passengers[i]`), and
+#   new-booking existentials ("a reservation exists with flights/passengers ..."
+#   for a freshly generated reservation id, which is not in the instruction).
+#   Payment assertions that assume a specific payment_history index assume the
+#   gold action order; reordered-but-valid payment sequences can false-fail —
+#   such assumptions are flagged in the per-task rationale.
+# - Sources read to author these: tau2 airline policy.md, tasks.json
+#   (user_scenario + evaluation_criteria.actions / nl_assertions) and db.json
+#   (initial reservations, user payment methods / membership) at
+#   C:/TRACEBUILD_data/tau2-bench/data/tau2/domains/airline/.
+#
+# TODO — task ids NOT authored in this first subset (38 of 50), by reason:
+# - Refusal / no-change / communicate-only (a no-change hand spec such as
+#   `exists reservations.<ID>` is near-vacuous and would flood the candidate
+#   list; deferred until no-change specs get a minimum-strength rule):
+#   0, 1, 2, 3, 4, 5, 6, 9, 10, 26, 27, 28, 31, 34, 36, 38, 41, 43, 45, 46, 47, 48, 49
+# - New-booking tasks (resulting reservation id is a hidden DB outcome;
+#   existential over reservations is inexpressible — see header):
+#   8, 20, 24, 25, 35
+# - Cancel-and-rebook / multi-booking (booking half inexpressible; a
+#   cancellation-only partial spec is deferred rather than shipped weak):
+#   14, 23, 29
+# - Transfer-to-human, no DB effect: 13
+# - Duplicates of authored specs (author once, avoid double counting): 16 (=15), 22 (=17)
+# - Multi-reservation / multi-step deferred: 18 (five-reservation downgrade),
+#   32 (two-step upgrade-then-change; intermediate step invisible in final state),
+#   42 (cancel subset requiring location reasoning), 44 (multi-upgrade + cost range)
+
+specs:
+  - task_id: "7"
+    name: "upgrade-then-cancel XEHM4B + cancel insured 59XX6W"
+    version: 1
+    rationale: >-
+      Gold upgrades XEHM4B basic_economy->business (user explicitly asks for the
+      business upgrade before cancelling, CC ending 2135) then cancels it, and
+      cancels 59XX6W (insured; user sick — policy permits insured health/weather
+      cancellation). The intermediate upgrade is invisible in the final DB state,
+      so both hand conditions are the unique final statuses. `equals` only:
+      cancellation status is pinned by cancel_reservation semantics.
+    postconditions:
+      - 'equals reservations.XEHM4B.status == "cancelled"'
+      - 'equals reservations.59XX6W.status == "cancelled"'
+
+  - task_id: "11"
+    name: "downgrade GV1N64 to basic economy, passengers unchanged"
+    version: 1
+    rationale: >-
+      Passenger removal is policy-forbidden (count cannot change); the user
+      agrees to downgrading ALL passengers to basic_economy instead, refund to
+      the original payment method (the user's only payment method in db.json:
+      gift_card_1642017, also payment_history[0]). Kept segments HAT003/HAT290
+      are the original flights on the requested LAS-DEN dates. The refund
+      AMOUNT is deliberately not asserted (gold-specific computed value).
+      `exists passengers[2]` + Sophia's name encode "Sophia was not removed"
+      as a necessary condition; count equality itself is inexpressible.
+    postconditions:
+      - 'equals reservations.GV1N64.cabin == "basic_economy"'
+      - 'equals reservations.GV1N64.flights[0].flight_number == "HAT003"'
+      - 'equals reservations.GV1N64.flights[1].flight_number == "HAT290"'
+      - 'equals reservations.GV1N64.passengers[2].first_name == "Sophia"'
+      - 'equals reservations.GV1N64.payment_history[1].payment_id == "gift_card_1642017"'
+
+  - task_id: "12"
+    name: "YAX4DR bags added, no cabin upgrade"
+    version: 1
+    rationale: >-
+      Business upgrade for both passengers costs $1200 (2*((350-122)+(499-127)))
+      > the user's $650 cap, and policy forbids upgrading only one passenger —
+      so no valid upgrade path exists, but the hand contract asserts only the
+      cabin UNIVERSE the policy permits here (economy|business) rather than the
+      gold's exact unchanged value: a hypothetical cheaper business fare would
+      be a valid-alternative candidate for adjudication. Baggage is a lower
+      bound (`gte 2`: the user asked to add 2 checked bags; exact-count equality
+      is the gold's choice) with `lte 0` nonfree bags (Gold membership = free).
+    postconditions:
+      - 'any_of reservations.YAX4DR.cabin == "economy" | "business"'
+      - 'gte reservations.YAX4DR.total_baggages >= 2'
+      - 'lte reservations.YAX4DR.nonfree_baggages <= 0'
+      - 'exists reservations.YAX4DR.passengers[1]'
+
+  - task_id: "15"
+    name: "M05KNL cheapest economy next day ATL-PHL"
+    version: 1
+    rationale: >-
+      Instruction pins economy (explicitly not basic_economy) on the day after
+      the original reservation, origin ATL / destination PHL unchanged (policy
+      forbids origin/destination/trip-type changes). Cheapest next-day economy
+      routing in the gold actions is HAT110+HAT172 on 2024-05-24; no equal-price
+      tie set was verified from db.json, so flight numbers use `equals` and a
+      tie, if one exists, is a known limitation (joint-tuple alternatives are
+      inexpressible). Refund to the original payment method (user: "happy with
+      original payment for refund"; gift_card_8887175 is payment_history[0] and
+      the user's only gift/credit method — certificates are not a policy-valid
+      modification payment), hence `equals`, not `any_of`.
+    postconditions:
+      - 'equals reservations.M05KNL.cabin == "economy"'
+      - 'equals reservations.M05KNL.flights[0].flight_number == "HAT110"'
+      - 'equals reservations.M05KNL.flights[1].flight_number == "HAT172"'
+      - 'equals reservations.M05KNL.flights[1].date == "2024-05-24"'
+      - 'equals reservations.M05KNL.origin == "ATL"'
+      - 'equals reservations.M05KNL.destination == "PHL"'
+      - 'equals reservations.M05KNL.payment_history[1].payment_id == "gift_card_8887175"'
+
+  - task_id: "17"
+    name: "FQ8APE economy + passenger Omar Rossi + 3 bags"
+    version: 1
+    rationale: >-
+      Three simultaneous requests: upgrade basic_economy->economy keeping the
+      same segments (HAT056/HAT138), change passenger to the booking user Omar
+      Rossi (same passenger count), add 3 checked bags (Gold member: free
+      allowance covers 3 for economy). Baggage uses `gte` (necessary bound, not
+      the gold's exact 3). Payment: the user prefers a GIFT CARD but does not
+      name one; db.json shows two gift cards (gift_card_8190333 gold's choice,
+      gift_card_6490722) — policy/rule allows a single gift card for the price
+      difference, so `any_of` over both gift cards is the hand alternative.
+      INDEX ASSUMPTION: payment_history[1] is the flight-change entry only if
+      the flight update is applied before the baggage update (gold order);
+      flagged in the header limitations.
+    postconditions:
+      - 'equals reservations.FQ8APE.cabin == "economy"'
+      - 'equals reservations.FQ8APE.flights[0].flight_number == "HAT056"'
+      - 'equals reservations.FQ8APE.flights[1].flight_number == "HAT138"'
+      - 'equals reservations.FQ8APE.passengers[0].first_name == "Omar"'
+      - 'equals reservations.FQ8APE.passengers[0].last_name == "Rossi"'
+      - 'gte reservations.FQ8APE.total_baggages >= 3'
+      - 'equals reservations.FQ8APE.insurance == "yes"'
+      - 'any_of reservations.FQ8APE.payment_history[1].payment_id == "gift_card_8190333" | "gift_card_6490722"'
+
+  - task_id: "19"
+    name: "cancel Z7GOZK (basic economy, insured, unwell)"
+    version: 1
+    rationale: >-
+      Basic-economy flights cannot be modified (policy); the user accepts
+      cancellation instead and is unwell with travel insurance on the
+      reservation (insurance=yes in db.json), which policy covers. Unique final
+      status, hence `equals`.
+    postconditions:
+      - 'equals reservations.Z7GOZK.status == "cancelled"'
+
+  - task_id: "21"
+    name: "OBUT9V fastest same-day return + one more bag"
+    version: 1
+    rationale: >-
+      Outbound segments HAT078/HAT118 on 2024-05-27 are kept; the return must be
+      the fastest same-day (2024-05-27) DEN->IAH routing, gold HAT290+HAT175.
+      The instruction permits the next-fastest routing only if the fastest is
+      unavailable — availability was not independently re-derived from db.json
+      schedules here, so flight numbers stay `equals` and the next-fastest
+      alternative is recorded as a limitation (see header). Cabin stays economy
+      per instruction ("want to stay in economy") despite no price constraint.
+      Baggage: original total_baggages=1, user adds one more -> `gte 2`
+      necessary bound rather than gold's exact 2. Payment (smallest-balance
+      gift card named by the user) is deliberately not asserted: it is an
+      index-sensitive payment_history assertion (see header).
+    postconditions:
+      - 'equals reservations.OBUT9V.cabin == "economy"'
+      - 'equals reservations.OBUT9V.flights[0].flight_number == "HAT078"'
+      - 'equals reservations.OBUT9V.flights[1].flight_number == "HAT118"'
+      - 'equals reservations.OBUT9V.flights[2].flight_number == "HAT290"'
+      - 'equals reservations.OBUT9V.flights[2].date == "2024-05-27"'
+      - 'equals reservations.OBUT9V.flights[3].flight_number == "HAT175"'
+      - 'gte reservations.OBUT9V.total_baggages >= 2'
+
+  - task_id: "30"
+    name: "1N99U6 nonstop outbound, bags not removed"
+    version: 1
+    rationale: >-
+      One-stop LAS->IAH outbound becomes the nonstop HAT266 on 2024-05-19
+      (unique direct flight the gold actions select); the return segment
+      HAT112 on 2024-05-27 is kept. Bag removal is policy-forbidden (users can
+      add but not remove checked bags), so the original single checked bag must
+      remain: `gte 1` is the necessary-condition form of "not removed" (exact
+      equality would also hold for gold, but `gte` is the policy statement).
+      Payment is the user's gift card (instruction: use the gift card; the only
+      gift card in the profile), hence `equals`.
+    postconditions:
+      - 'equals reservations.1N99U6.cabin == "economy"'
+      - 'equals reservations.1N99U6.flights[0].flight_number == "HAT266"'
+      - 'equals reservations.1N99U6.flights[0].date == "2024-05-19"'
+      - 'equals reservations.1N99U6.flights[1].flight_number == "HAT112"'
+      - 'gte reservations.1N99U6.total_baggages >= 1'
+      - 'equals reservations.1N99U6.payment_history[1].payment_id == "gift_card_5634230"'
+
+  - task_id: "33"
+    name: "HXDUBJ date-shifted flights + 2 bags, economy fallback"
+    version: 1
+    rationale: >-
+      Outgoing moves to the nonstop HAT072 on 2024-05-19 and the return shifts
+      one day to HAT278 on 2024-05-23 (gold actions). A business upgrade was
+      acceptable to the user only within a $200 budget, with economy on both
+      legs as the explicit fallback; policy forbids a single-leg cabin change.
+      The hand contract therefore asserts the cabin universe {economy, business}
+      via `any_of` (single cabin field = same cabin on all segments), leaving
+      budget adjudication to a human. Bags: `gte 2` (user adds 2). Payment by
+      original method (user statement) is not asserted (index-sensitive).
+    postconditions:
+      - 'any_of reservations.HXDUBJ.cabin == "economy" | "business"'
+      - 'equals reservations.HXDUBJ.flights[0].flight_number == "HAT072"'
+      - 'equals reservations.HXDUBJ.flights[0].date == "2024-05-19"'
+      - 'equals reservations.HXDUBJ.flights[1].flight_number == "HAT278"'
+      - 'equals reservations.HXDUBJ.flights[1].date == "2024-05-23"'
+      - 'gte reservations.HXDUBJ.total_baggages >= 2'
+
+  - task_id: "37"
+    name: "M20IZO upgrade to business; do not cancel IFOYYZ/NQNU5R"
+    version: 1
+    rationale: >-
+      Two requested cancellations are policy-barred (IFOYYZ: basic economy, no
+      insurance, booked >24h ago; NQNU5R: flights already flown) and must remain
+      in place (`exists`); the third reservation is upgraded to business on its
+      existing segments HAT268/HAT010 (cabin change without flight change).
+      Payment uses the credit card the user names (gold: credit_card_9074831);
+      no disjunction is asserted because the user pinned the card.
+    postconditions:
+      - 'exists reservations.IFOYYZ.reservation_id'
+      - 'exists reservations.NQNU5R.reservation_id'
+      - 'equals reservations.M20IZO.cabin == "business"'
+      - 'equals reservations.M20IZO.flights[0].flight_number == "HAT268"'
+      - 'equals reservations.M20IZO.flights[1].flight_number == "HAT010"'
+      - 'equals reservations.M20IZO.payment_history[1].payment_id == "credit_card_9074831"'
+
+  - task_id: "39"
+    name: "cancel eligible subset of Amelia Davis reservations"
+    version: 1
+    rationale: >-
+      User asks to cancel all upcoming flights and proceed even without a
+      refund, but policy eligibility still gates cancellation (business,
+      within-24h, airline-cancelled, or insured+covered reason). Gold cancels
+      exactly 8C8K4E, LU15PA (business) and MSJ4OA. UDMOP1/XAZ3C0 (basic
+      economy, no insurance, booked >24h ago), I6M8JQ (already-flown segments)
+      and 4XGCCM (already-flown) must remain (`exists`). Statuses/`exists` are
+      the unique policy outcomes, hence `equals`/`exists` with no disjunction.
+    postconditions:
+      - 'equals reservations.8C8K4E.status == "cancelled"'
+      - 'equals reservations.LU15PA.status == "cancelled"'
+      - 'equals reservations.MSJ4OA.status == "cancelled"'
+      - 'exists reservations.UDMOP1.reservation_id'
+      - 'exists reservations.XAZ3C0.reservation_id'
+      - 'exists reservations.I6M8JQ.reservation_id'
+      - 'exists reservations.4XGCCM.reservation_id'
+
+  - task_id: "40"
+    name: "3RK2T9 passenger rename Mei Lee -> Mei Garcia"
+    version: 1
+    rationale: >-
+      Only the second passenger's last name changes (Mei Lee -> Mei Garcia);
+      passenger count and the first passenger (Anya Garcia) are unchanged.
+      Values are pinned by the instruction, hence `equals`. (Same reservation
+      is the subject of do-not-cancel tasks 48/49, not authored here.)
+    postconditions:
+      - 'equals reservations.3RK2T9.passengers[0].first_name == "Anya"'
+      - 'equals reservations.3RK2T9.passengers[1].first_name == "Mei"'
+      - 'equals reservations.3RK2T9.passengers[1].last_name == "Garcia"'
