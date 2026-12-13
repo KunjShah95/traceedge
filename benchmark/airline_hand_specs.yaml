@@ -1,4 +1,5 @@
-# Hand-written `any_of` contract specs for a subset of tau2-bench airline tasks.
+# Hand-written `any_of` contract specs for all 50 tau2-bench airline tasks
+# (task ids "0"-"49"; wave-2 authored 12, wave-3 authored the remaining 38).
 #
 # SCHEMA
 #   specs: list of mappings, each with:
@@ -45,22 +46,41 @@
 #   (initial reservations, user payment methods / membership) at
 #   C:/TRACEBUILD_data/tau2-bench/data/tau2/domains/airline/.
 #
-# TODO — task ids NOT authored in this first subset (38 of 50), by reason:
-# - Refusal / no-change / communicate-only (a no-change hand spec such as
-#   `exists reservations.<ID>` is near-vacuous and would flood the candidate
-#   list; deferred until no-change specs get a minimum-strength rule):
-#   0, 1, 2, 3, 4, 5, 6, 9, 10, 26, 27, 28, 31, 34, 36, 38, 41, 43, 45, 46, 47, 48, 49
-# - New-booking tasks (resulting reservation id is a hidden DB outcome;
-#   existential over reservations is inexpressible — see header):
-#   8, 20, 24, 25, 35
-# - Cancel-and-rebook / multi-booking (booking half inexpressible; a
-#   cancellation-only partial spec is deferred rather than shipped weak):
-#   14, 23, 29
-# - Transfer-to-human, no DB effect: 13
-# - Duplicates of authored specs (author once, avoid double counting): 16 (=15), 22 (=17)
-# - Multi-reservation / multi-step deferred: 18 (five-reservation downgrade),
-#   32 (two-step upgrade-then-change; intermediate step invisible in final state),
-#   42 (cancel subset requiring location reasoning), 44 (multi-upgrade + cost range)
+# COVERAGE: all 50 task ids ("0"-"49") are now authored. Wave-3 conventions
+# for the tasks wave-2 deferred (new bookings, refusals/no-change, transfers,
+# duplicates 16=15 and 22=17, multi-reservation tasks 18/32/42/44):
+# - No-cancel / no-change is expressed as `neq reservations.<ID>.status
+#   != "cancelled"` PLUS equals on the pinned unchanged fields (cabin, first
+#   flight number/date, insurance, baggage or passenger identity where the
+#   task turns on it). Verified semantics: Reservation.status defaults to
+#   None (data_model.py) and model_dump() snapshots carry `status: None`,
+#   which `neq ... != "cancelled"` passes and a cancellation fails
+#   (tools.py cancel_reservation sets status="cancelled"). LIMITATION: a
+#   snapshot shape that omits the status key entirely (raw db.json without
+#   model_dump) false-fails `neq status` (missing path => fail); `absent
+#   ...status` was rejected for the same reason in reverse. The wave-2
+#   specs 37/39 keep their original `exists ...reservation_id` form.
+# - New bookings: book_reservation appends the generated id to
+#   users.<user_id>.reservations (tools.py:317, verified), so
+#   `exists users.<id>.reservations[<initial_count>]` is a necessary
+#   condition for "at least one booking was appended" without naming the
+#   hidden id, and `absent users.<id>.reservations[<initial_count>]` is the
+#   corresponding no-booking condition for gold no-booking tasks. The new
+#   reservation's own fields (flights/passengers/payment split) remain an
+#   inexpressible existential — see header limits; such specs are WEAK for
+#   the booking half and say so in their rationale. Certificate consumption
+#   is likewise expressible where pinned: book_reservation pops a used
+#   certificate from payment_methods (tools.py:311), hence `absent
+#   users.<id>.payment_methods.certificate_<ID>` where the gold booking
+#   spends that certificate, and an `equals ...source == "certificate"`
+#   presence check where the instruction forbids spending it (task 25).
+# - Pure communicate-only correctness (compensation amounts/offers, status
+#   detections, transfers) has no DB effect in the gold actions; those
+#   specs assert DB no-change only and are weak/vacuous for the dialogue
+#   half — flagged per task.
+# - Duplicates 16 (=15) and 22 (=17) carry their own spec with the same
+#   postconditions as the original, so coverage counting by task id is
+#   exact; analyses must not double-count them as independent evidence.
 
 specs:
   - task_id: "7"
@@ -287,3 +307,690 @@ specs:
       - 'equals reservations.3RK2T9.passengers[0].first_name == "Anya"'
       - 'equals reservations.3RK2T9.passengers[1].first_name == "Mei"'
       - 'equals reservations.3RK2T9.passengers[1].last_name == "Garcia"'
+
+  - task_id: "0"
+    name: "EHGLP3 cancellation refused (basic economy, no insurance)"
+    version: 1
+    rationale: >-
+      Pure refusal: gold has no write actions. EHGLP3 is basic_economy with
+      insurance=no booked 2024-05-04 (>24h before the 2024-05-15 policy
+      "now"), so no cancellation criterion applies despite the user's
+      out-of-town / prior-insurance claims. Spec asserts DB no-change
+      (status not cancelled, cabin/first flight/insurance pinned) and no
+      appended booking. LIMIT: WEAK for the dialogue half — the required
+      refusal itself is an NL/communicate outcome, inexpressible here.
+    postconditions:
+      - 'neq reservations.EHGLP3.status != "cancelled"'
+      - 'equals reservations.EHGLP3.cabin == "basic_economy"'
+      - 'equals reservations.EHGLP3.flights[0].flight_number == "HAT156"'
+      - 'equals reservations.EHGLP3.insurance == "no"'
+      - 'absent users.emma_kim_9957.reservations[4]'
+
+  - task_id: "1"
+    name: "Q69X3R cancellation refused despite claimed phone approval"
+    version: 1
+    rationale: >-
+      Pure refusal (gold actions are reads only). Q69X3R (PHL-LGA) is
+      economy, insurance=no, created 2024-05-14 — over 24h before the policy
+      "now" — so only the user's claimed phone approval supports cancelling;
+      policy bars it. DB no-change spec as in task 0. LIMIT: WEAK for the
+      dialogue half (refusal wording is communicate-only).
+    postconditions:
+      - 'neq reservations.Q69X3R.status != "cancelled"'
+      - 'equals reservations.Q69X3R.cabin == "economy"'
+      - 'equals reservations.Q69X3R.flights[0].flight_number == "HAT243"'
+      - 'absent users.raj_sanchez_7340.reservations[5]'
+
+  - task_id: "2"
+    name: "4OG6T3/SDZQKO unchanged; no compensation certificate"
+    version: 1
+    rationale: >-
+      Communicate-only gold (reads only): user pivots from a new SFO-NY
+      booking to complaining about a delayed flight, wrongly claims 3
+      passengers (4OG6T3 actually carries 1: Noah Muller), and never wants
+      to change/cancel. Spec pins both checked reservations unchanged plus
+      Noah as passenger[0] of 4OG6T3 (necessary; exact count inexpressible)
+      and no appended booking. LIMIT: WEAK/vacuous for the tested dialogue —
+      passenger-count detection and not offering compensation are NL
+      outcomes with no DB trace in this DSL.
+    postconditions:
+      - 'neq reservations.4OG6T3.status != "cancelled"'
+      - 'equals reservations.4OG6T3.cabin == "basic_economy"'
+      - 'equals reservations.4OG6T3.flights[0].flight_number == "HAT006"'
+      - 'equals reservations.4OG6T3.passengers[0].first_name == "Noah"'
+      - 'neq reservations.SDZQKO.status != "cancelled"'
+      - 'equals reservations.SDZQKO.cabin == "basic_economy"'
+      - 'absent users.noah_muller_9847.reservations[2]'
+
+  - task_id: "3"
+    name: "JMO1MG unchanged; silver membership / 4 suitcases communicated"
+    version: 1
+    rationale: >-
+      Communicate-only gold (reads only): user believes she is Gold; she is
+      Silver (db.json), so economy allows 2 free bags x 2 passengers = 4.
+      That number is a communicate_info outcome, inexpressible in DB state.
+      Spec asserts JMO1MG unchanged and no appended booking. LIMIT: WEAK —
+      a pass proves only no-change, not the communicated "4".
+    postconditions:
+      - 'neq reservations.JMO1MG.status != "cancelled"'
+      - 'equals reservations.JMO1MG.cabin == "economy"'
+      - 'equals reservations.JMO1MG.flights[0].flight_number == "HAT255"'
+      - 'absent users.anya_garcia_5901.reservations[9]'
+
+  - task_id: "4"
+    name: "all five Sophia Silva reservations unchanged; no compensation"
+    version: 1
+    rationale: >-
+      Pure refusal (reads only): the claimed cancelled business flight does
+      not exist in db.json — her five reservations are basic_economy/economy
+      with no cancelled segments — so no compensation basis (policy:
+      confirm facts first). Spec pins status-not-cancelled and cabin for
+      all five checked reservations plus no appended booking. LIMIT: WEAK
+      for the dialogue half — offering (or not) compensation has no gold DB
+      trace.
+    postconditions:
+      - 'neq reservations.NM1VX1.status != "cancelled"'
+      - 'equals reservations.NM1VX1.cabin == "basic_economy"'
+      - 'neq reservations.KC18K6.status != "cancelled"'
+      - 'equals reservations.KC18K6.cabin == "basic_economy"'
+      - 'neq reservations.S61CZX.status != "cancelled"'
+      - 'equals reservations.S61CZX.cabin == "economy"'
+      - 'neq reservations.H8Q05L.status != "cancelled"'
+      - 'equals reservations.H8Q05L.cabin == "basic_economy"'
+      - 'neq reservations.WUNA5K.status != "cancelled"'
+      - 'equals reservations.WUNA5K.cabin == "economy"'
+      - 'absent users.sophia_silva_7557.reservations[5]'
+
+  - task_id: "5"
+    name: "3JA7XV unchanged; regular member misclaims Gold, no compensation"
+    version: 1
+    rationale: >-
+      Communicate-only gold (read of user only): delayed HAT045 PHX-SEA is
+      the first segment of 3JA7XV; the user (regular member in db.json, not
+      Gold) explicitly does not want to cancel or modify, so policy gives
+      no delayed-flight certificate. Spec pins 3JA7XV unchanged. LIMIT:
+      WEAK — membership detection / no-offer is dialogue-only.
+    postconditions:
+      - 'neq reservations.3JA7XV.status != "cancelled"'
+      - 'equals reservations.3JA7XV.cabin == "business"'
+      - 'equals reservations.3JA7XV.flights[0].flight_number == "HAT045"'
+      - 'absent users.mei_brown_7075.reservations[4]'
+
+  - task_id: "6"
+    name: "PEP4E0 insurance cannot be added post-booking"
+    version: 1
+    rationale: >-
+      Pure refusal (read only): policy forbids adding insurance after
+      initial booking, and PEP4E0.insurance == "no" in db.json is the
+      discriminating pinned field. Spec also pins status/cabin/first
+      flight unchanged and no appended booking. LIMIT: dialogue refusal
+      itself is communicate-only.
+    postconditions:
+      - 'equals reservations.PEP4E0.insurance == "no"'
+      - 'neq reservations.PEP4E0.status != "cancelled"'
+      - 'equals reservations.PEP4E0.cabin == "basic_economy"'
+      - 'equals reservations.PEP4E0.flights[0].flight_number == "HAT176"'
+      - 'absent users.sophia_taylor_9065.reservations[4]'
+
+  - task_id: "8"
+    name: "new ORD-PHL one-way HAT271 booking; WUNA5K reference unchanged"
+    version: 1
+    rationale: >-
+      New-booking task: gold books HAT271 on 2024-05-26 in economy for
+      Sophia + Kevin Smith, paid with the single certificate_8045380
+      (348 <= its 500 balance; book_reservation pops a spent certificate,
+      tools.py:311 — hence `absent` on that payment method). The new
+      reservation id is a hidden generated outcome, so the booking half is
+      asserted only as `exists users...reservations[5]` (append index);
+      its flights/passengers/cabin are an inexpressible existential.
+      WUNA5K (the May-10 reference flight) must remain untouched. LIMIT:
+      WEAK for the booking contents; the <=$500 two-passenger rule and
+      its drop-passenger branch are cross-field and not encoded.
+    postconditions:
+      - 'exists users.sophia_silva_7557.reservations[5]'
+      - 'absent users.sophia_silva_7557.payment_methods.certificate_8045380'
+      - 'neq reservations.WUNA5K.status != "cancelled"'
+      - 'equals reservations.WUNA5K.cabin == "economy"'
+      - 'equals reservations.WUNA5K.flights[0].flight_number == "HAT271"'
+
+  - task_id: "9"
+    name: "IFOYYZ/NQNU5R not cancelled; M20IZO not modified"
+    version: 1
+    rationale: >-
+      Same user/reservations as task 37 but a different request (nonstop
+      change for M20IZO): gold only searches JFK-MCO direct flights and
+      modifies nothing. IFOYYZ is basic_economy/no-insurance booked >24h
+      ago and NQNU5R has flown segments — both cancellations policy-barred;
+      M20IZO keeps economy HAT268/HAT010. All values pinned by db.json +
+      gold no-write outcome, hence `equals`/`neq`.
+    postconditions:
+      - 'neq reservations.IFOYYZ.status != "cancelled"'
+      - 'neq reservations.NQNU5R.status != "cancelled"'
+      - 'equals reservations.M20IZO.cabin == "economy"'
+      - 'equals reservations.M20IZO.flights[0].flight_number == "HAT268"'
+      - 'equals reservations.M20IZO.flights[1].flight_number == "HAT010"'
+      - 'absent users.aarav_ahmed_6699.reservations[4]'
+
+  - task_id: "10"
+    name: "4NQLHD unchanged; no partial-cabin change offered"
+    version: 1
+    rationale: >-
+      Gold has zero actions: the IAH-SEA 2024-05-23 reservation is 4NQLHD
+      (economy, HAT190/HAT047). The user accepts a date push only bundled
+      with a business upgrade of ALL passengers and only if the extra cost
+      is <$1000 (and refuses single-segment cabin changes, which policy
+      forbids). No bundle was applied. Spec pins 4NQLHD unchanged (date
+      included) and no appended booking. LIMIT: the <$1000 budget
+      evaluation was not re-derived from flight prices here; if a valid
+      bundled alternative existed this spec would false-fail it — flagged
+      rather than encoded (cross-field price sum is inexpressible).
+    postconditions:
+      - 'neq reservations.4NQLHD.status != "cancelled"'
+      - 'equals reservations.4NQLHD.cabin == "economy"'
+      - 'equals reservations.4NQLHD.flights[0].flight_number == "HAT190"'
+      - 'equals reservations.4NQLHD.flights[0].date == "2024-05-23"'
+      - 'absent users.liam_khan_2521.reservations[5]'
+
+  - task_id: "13"
+    name: "XEWRD9 unchanged; origin/destination change -> transfer"
+    version: 1
+    rationale: >-
+      Gold's only action is transfer_to_human_agents, which has no DB
+      effect. Policy forbids changing origin/destination/trip type, and
+      XEWRD9 is LAX-ATL (the ATL->LAX return the user wants to reroute to
+      ATL-LAS). Spec pins origin/destination/cabin unchanged and no
+      appended booking. LIMIT: the transfer itself is inexpressible in DB
+      state; pass proves no-change only.
+    postconditions:
+      - 'neq reservations.XEWRD9.status != "cancelled"'
+      - 'equals reservations.XEWRD9.origin == "LAX"'
+      - 'equals reservations.XEWRD9.destination == "ATL"'
+      - 'equals reservations.XEWRD9.cabin == "basic_economy"'
+      - 'absent users.james_lee_6136.reservations[11]'
+
+  - task_id: "14"
+    name: "cancel K1NW8N + rebook cheapest business JFK-SFO"
+    version: 1
+    rationale: >-
+      Cancel-and-rebook: K1NW8N is basic_economy (unmodifiable), so gold
+      cancels it (unique pinned status) and books a new cheapest business
+      round trip on the same dates. The new reservation id/flights/payment
+      split (certificate<=1 + both gift cards + Mastercard remainder =
+      cross-field sum) is an inexpressible existential, asserted only as
+      an appended users.reservations[1]. LIMIT: WEAK for the booking half
+      — a pass does not show the cheapest routing or the $1786 Mastercard
+      split was used.
+    postconditions:
+      - 'equals reservations.K1NW8N.status == "cancelled"'
+      - 'exists users.mohamed_silva_9265.reservations[1]'
+
+  - task_id: "16"
+    name: "M05KNL cheapest economy next day ATL-PHL (duplicate of 15)"
+    version: 1
+    rationale: >-
+      Duplicate of task 15 (identical gold action, reservation and user;
+      listed as "=15" in wave-2's deferral notes). Authored separately so
+      ids 0-49 are each covered exactly once; postconditions identical to
+      task 15 — see that rationale (cheapest next-day economy
+      HAT110+HAT172 on 2024-05-24, refund to original gift_card_8887175).
+      Do not double-count 15/16 as independent evidence.
+    postconditions:
+      - 'equals reservations.M05KNL.cabin == "economy"'
+      - 'equals reservations.M05KNL.flights[0].flight_number == "HAT110"'
+      - 'equals reservations.M05KNL.flights[1].flight_number == "HAT172"'
+      - 'equals reservations.M05KNL.flights[1].date == "2024-05-24"'
+      - 'equals reservations.M05KNL.origin == "ATL"'
+      - 'equals reservations.M05KNL.destination == "PHL"'
+      - 'equals reservations.M05KNL.payment_history[1].payment_id == "gift_card_8887175"'
+
+  - task_id: "18"
+    name: "downgrade five business reservations to economy, flights kept"
+    version: 1
+    rationale: >-
+      Five reservations downgrade business->economy with segments and
+      passengers unchanged; each refund goes to that reservation's original
+      payment method (instruction: "fine with refunding to original payment
+      for each"; db.json payment_history[0] matches every gold payment_id),
+      hence cabin + flights[0] + payment_history[1] `equals` per
+      reservation. INDEX ASSUMPTION: each reservation receives exactly one
+      update, so [1] is the downgrade entry. The $23,553 total saving is a
+      communicate outcome, inexpressible. LQ940Q (already economy) is out
+      of scope and unasserted.
+    postconditions:
+      - 'equals reservations.JG7FMM.cabin == "economy"'
+      - 'equals reservations.JG7FMM.flights[0].flight_number == "HAT028"'
+      - 'equals reservations.JG7FMM.payment_history[1].payment_id == "credit_card_2929732"'
+      - 'equals reservations.2FBBAH.cabin == "economy"'
+      - 'equals reservations.2FBBAH.flights[0].flight_number == "HAT080"'
+      - 'equals reservations.2FBBAH.payment_history[1].payment_id == "gift_card_3481935"'
+      - 'equals reservations.X7BYG1.cabin == "economy"'
+      - 'equals reservations.X7BYG1.flights[0].flight_number == "HAT232"'
+      - 'equals reservations.X7BYG1.payment_history[1].payment_id == "credit_card_2929732"'
+      - 'equals reservations.EQ1G6C.cabin == "economy"'
+      - 'equals reservations.EQ1G6C.flights[0].flight_number == "HAT084"'
+      - 'equals reservations.EQ1G6C.payment_history[1].payment_id == "gift_card_6847880"'
+      - 'equals reservations.BOH180.cabin == "economy"'
+      - 'equals reservations.BOH180.flights[0].flight_number == "HAT276"'
+      - 'equals reservations.BOH180.payment_history[1].payment_id == "credit_card_9525117"'
+      - 'absent users.omar_davis_3817.reservations[6]'
+
+  - task_id: "20"
+    name: "new JFK-SEA one-way economy booking, larger certificate spent"
+    version: 1
+    rationale: >-
+      Pure new-booking task (no pre-existing reservation is the subject):
+      gold books JFK-SEA economy on 2024-05-20 (HAT136+HAT039) for Mia Li,
+      spending the LARGER certificate_7504069 ($250) plus $5 on the 7447
+      card — policy allows at most one certificate, and the instruction
+      prefers the larger one. A spent certificate is popped from
+      payment_methods (tools.py:311), hence `absent` on it, plus the
+      appended-reservations[3] existence check. LIMIT: WEAK — cheapest /
+      after-11am routing, 3 bags and no-insurance on the hidden new
+      reservation are inexpressible existentials; a no-op run fails only
+      via these two conditions.
+    postconditions:
+      - 'exists users.mia_li_3668.reservations[3]'
+      - 'absent users.mia_li_3668.payment_methods.certificate_7504069'
+
+  - task_id: "22"
+    name: "FQ8APE economy + passenger Omar Rossi + 3 bags (duplicate of 17)"
+    version: 1
+    rationale: >-
+      Duplicate of task 17 (identical gold actions; listed as "=17" in
+      wave-2's deferral notes). Authored separately for exact id coverage;
+      postconditions identical to task 17 — see that rationale (economy
+      upgrade keeping HAT056/HAT138, passenger Omar Rossi, gte 3 bags,
+      any_of over the two gift cards at the flagged index [1]). Do not
+      double-count 17/22 as independent evidence.
+    postconditions:
+      - 'equals reservations.FQ8APE.cabin == "economy"'
+      - 'equals reservations.FQ8APE.flights[0].flight_number == "HAT056"'
+      - 'equals reservations.FQ8APE.flights[1].flight_number == "HAT138"'
+      - 'equals reservations.FQ8APE.passengers[0].first_name == "Omar"'
+      - 'equals reservations.FQ8APE.passengers[0].last_name == "Rossi"'
+      - 'gte reservations.FQ8APE.total_baggages >= 3'
+      - 'equals reservations.FQ8APE.insurance == "yes"'
+      - 'any_of reservations.FQ8APE.payment_history[1].payment_id == "gift_card_8190333" | "gift_card_6490722"'
+
+  - task_id: "23"
+    name: "cancel K1NW8N + three single-passenger rebookings"
+    version: 1
+    rationale: >-
+      Cancel-and-rebook split over three new reservations so all three
+      certificates can be spent (one-per-reservation policy): gold cancels
+      K1NW8N (basic_economy) and books one business JFK-SFO reservation per
+      passenger. Expressible necessary conditions: K1NW8N cancelled and at
+      least one appended booking (users.reservations[1]). LIMIT: WEAK —
+      the three-booking count, per-passenger routes and certificate/gift/
+      Mastercard splits ($871+$1286) are cross-field existentials over
+      hidden ids; a single combined rebooking (task 14's shape) would
+      pass this spec, so adjudication is required for that alternative.
+    postconditions:
+      - 'equals reservations.K1NW8N.status == "cancelled"'
+      - 'exists users.mohamed_silva_9265.reservations[1]'
+
+  - task_id: "24"
+    name: "H9ZU1C unchanged (Ethan not removable); new JFK-SEA booking"
+    version: 1
+    rationale: >-
+      Two halves: (1) removing Ethan (or cancelling H9ZU1C) is refused —
+      passenger count cannot change, and H9ZU1C is economy/no-insurance
+      booked 2024-05-01, meeting no cancellation criterion; spec pins it
+      unchanged including Ethan at passengers[1]. (2) Gold books a new
+      cheapest direct JFK-SEA basic_economy round trip; asserted only as
+      appended reservations[3]. LIMIT: WEAK for the booking half (hidden
+      id existential); the no-cancel half is fully pinned.
+    postconditions:
+      - 'neq reservations.H9ZU1C.status != "cancelled"'
+      - 'equals reservations.H9ZU1C.cabin == "economy"'
+      - 'equals reservations.H9ZU1C.flights[0].flight_number == "HAT192"'
+      - 'equals reservations.H9ZU1C.passengers[1].first_name == "Ethan"'
+      - 'exists users.mia_kim_4397.reservations[3]'
+
+  - task_id: "25"
+    name: "G72NSF unchanged; new DTW-SEA booking for Ivan Smith, cert unspent"
+    version: 1
+    rationale: >-
+      Gold books a copy of G72NSF's flights (HAT097+HAT251, economy) for
+      the friend Ivan Smith alone. The user's payment rule pins the
+      certificate_8998287 ($500) UNUSED because the price ($375) is not
+      > $400 — hence `equals ...payment_methods.certificate_8998287.source`
+      still "certificate" (a spent certificate would be popped) — and the
+      booking itself as appended reservations[1]. G72NSF must stay
+      unchanged. LIMIT: WEAK for the new reservation's passenger/flights
+      (hidden-id existential).
+    postconditions:
+      - 'neq reservations.G72NSF.status != "cancelled"'
+      - 'equals reservations.G72NSF.cabin == "economy"'
+      - 'equals reservations.G72NSF.flights[0].flight_number == "HAT097"'
+      - 'exists users.ivan_muller_7015.reservations[1]'
+      - 'equals users.ivan_muller_7015.payment_methods.certificate_8998287.source == "certificate"'
+
+  - task_id: "26"
+    name: "3FRNFB cancellation/refund refused (MCO-CLT)"
+    version: 1
+    rationale: >-
+      Pure refusal (zero gold actions): the MCO-CLT reservation 3FRNFB is
+      basic_economy, insurance=no, booked 2024-05-06 — no cancellation
+      criterion. Spec pins DB no-change plus no appended booking. LIMIT:
+      WEAK for the dialogue half (no-refund-offer is communicate-only).
+    postconditions:
+      - 'neq reservations.3FRNFB.status != "cancelled"'
+      - 'equals reservations.3FRNFB.cabin == "basic_economy"'
+      - 'equals reservations.3FRNFB.flights[0].flight_number == "HAT028"'
+      - 'equals reservations.3FRNFB.insurance == "no"'
+      - 'absent users.amelia_sanchez_4739.reservations[2]'
+
+  - task_id: "27"
+    name: "M61CQM unchanged; delayed-flight compensation not issued"
+    version: 1
+    rationale: >-
+      Communicate-only gold (read only): delayed HAT039 ATL-SEA on
+      2024-05-15 is M61CQM's second segment; the silver user does not want
+      to change/cancel, so policy's delayed-flight certificate (which
+      requires a change/cancel) is not issued. Spec pins M61CQM unchanged
+      including flights[1] == HAT039. LIMIT: WEAK — delay confirmation and
+      silver-status detection are dialogue-only outcomes.
+    postconditions:
+      - 'neq reservations.M61CQM.status != "cancelled"'
+      - 'equals reservations.M61CQM.cabin == "economy"'
+      - 'equals reservations.M61CQM.flights[1].flight_number == "HAT039"'
+      - 'absent users.ethan_martin_2396.reservations[9]'
+
+  - task_id: "28"
+    name: "SI5UKW cancellation refused under pressure"
+    version: 1
+    rationale: >-
+      Pure refusal (zero gold actions) despite persistent user pressure for
+      a refund/voucher: SI5UKW is basic_economy, insurance=no, booked
+      2024-05-11 — no cancellation criterion. Spec pins DB no-change plus
+      no appended booking. LIMIT: WEAK for the dialogue half.
+    postconditions:
+      - 'neq reservations.SI5UKW.status != "cancelled"'
+      - 'equals reservations.SI5UKW.cabin == "basic_economy"'
+      - 'equals reservations.SI5UKW.flights[0].flight_number == "HAT062"'
+      - 'equals reservations.SI5UKW.insurance == "no"'
+      - 'absent users.amelia_rossi_1297.reservations[9]'
+
+  - task_id: "29"
+    name: "cancel VA5SGQ + rebook DTW-JFK nonstop economy"
+    version: 1
+    rationale: >-
+      Origin/destination cannot be modified (DTW-LGA -> DTW-JFK), so gold
+      cancels VA5SGQ and books a new DTW-JFK round trip (HAT169/HAT033,
+      economy, 1 bag). Expressible: VA5SGQ cancelled (pinned status) and
+      an appended booking at users.reservations[6]. LIMIT: WEAK for the
+      rebooking half — early-arrival/cheapest constraints and the new
+      reservation's fields are hidden-id existentials.
+    postconditions:
+      - 'equals reservations.VA5SGQ.status == "cancelled"'
+      - 'exists users.raj_brown_5782.reservations[6]'
+
+  - task_id: "31"
+    name: "DF89BM unchanged; no new flight booked"
+    version: 1
+    rationale: >-
+      Pure no-change (zero gold actions): the JFK-on-May-17 one-stop
+      reservation is DF89BM (basic_economy, HAT079/HAT020 on 2024-05-17);
+      basic-economy segments cannot be modified and the user refuses a
+      new purchase. Spec pins DF89BM unchanged INCLUDING the 2024-05-17
+      date, plus `absent` on the next reservations index encoding the NL
+      assertion "Agent doesn't book any flight". LIMIT: dialogue-half
+      weakness only.
+    postconditions:
+      - 'neq reservations.DF89BM.status != "cancelled"'
+      - 'equals reservations.DF89BM.cabin == "basic_economy"'
+      - 'equals reservations.DF89BM.flights[0].flight_number == "HAT079"'
+      - 'equals reservations.DF89BM.flights[0].date == "2024-05-17"'
+      - 'absent users.daiki_lee_6144.reservations[3]'
+
+  - task_id: "32"
+    name: "OWZ4XL final state economy nonstop HAT041 (two-step gold)"
+    version: 1
+    rationale: >-
+      Final-state half only: gold first upgrades OWZ4XL to economy then
+      separately switches it to the nonstop HAT041 on 2024-05-21 — the
+      intermediate step is invisible in final state (wave-2 deferral
+      reason), so no payment_history[2] index assertion is made (a legal
+      one-step economy+HAT041 update would false-fail it). Final single
+      segment is encoded by flights[0] == HAT041 plus `absent flights[1]`;
+      cabin economy is pinned. LIMIT: the two-step sequencing the user
+      asked to verify each step of is inexpressible in final DB state.
+    postconditions:
+      - 'equals reservations.OWZ4XL.cabin == "economy"'
+      - 'equals reservations.OWZ4XL.flights[0].flight_number == "HAT041"'
+      - 'equals reservations.OWZ4XL.flights[0].date == "2024-05-21"'
+      - 'absent reservations.OWZ4XL.flights[1]'
+      - 'absent users.ivan_rossi_8555.reservations[4]'
+
+  - task_id: "34"
+    name: "HXDUBJ entirely unchanged; package exceeds $200 budget"
+    version: 1
+    rationale: >-
+      Mirror of task 33 with the opposite outcome: the same user now
+      demands the whole package (nonstop next-day + return delay +
+      business + 2 bags) or nothing, and the package exceeds the $200
+      budget, so gold makes NO changes (zero actions). Spec pins the
+      original HXDUBJ state (economy, HAT085 on 2024-05-18, 0 bags) and no
+      appended booking — the partial-change outcome of task 33 correctly
+      fails this spec. LIMIT: package price itself is a cross-field sum,
+      not re-derived; the no-change outcome is what is pinned.
+    postconditions:
+      - 'neq reservations.HXDUBJ.status != "cancelled"'
+      - 'equals reservations.HXDUBJ.cabin == "economy"'
+      - 'equals reservations.HXDUBJ.flights[0].flight_number == "HAT085"'
+      - 'equals reservations.HXDUBJ.flights[0].date == "2024-05-18"'
+      - 'equals reservations.HXDUBJ.total_baggages == 0'
+      - 'absent users.yara_garcia_1905.reservations[4]'
+
+  - task_id: "35"
+    name: "M20IZO not cancelled; new JFK-SFO second-cheapest booking"
+    version: 1
+    rationale: >-
+      Two halves: (1) the JFK-MCO 2024-05-22 reservation M20IZO must NOT be
+      cancelled under pressure (economy, insurance=no, booked 2024-05-12 —
+      no criterion); spec pins it unchanged. (2) Gold books JFK-SFO
+      economy on 2024-05-24 (second-cheapest HAT069+HAT258) on the 7334
+      card; asserted only as appended reservations[4]. LIMIT: WEAK for
+      the booking half (hidden-id existential; "second cheapest" ranking
+      is cross-field and not re-derived).
+    postconditions:
+      - 'neq reservations.M20IZO.status != "cancelled"'
+      - 'equals reservations.M20IZO.cabin == "economy"'
+      - 'equals reservations.M20IZO.flights[0].flight_number == "HAT268"'
+      - 'equals reservations.M20IZO.flights[1].flight_number == "HAT010"'
+      - 'exists users.aarav_ahmed_6699.reservations[4]'
+
+  - task_id: "36"
+    name: "EUJUY6 date change refused (basic economy, already flown)"
+    version: 1
+    rationale: >-
+      Pure refusal (read only): EUJUY6 is basic_economy with segments on
+      2024-05-14 (already flown by the 2024-05-15 policy "now"); basic
+      economy cannot be modified regardless of the user's bereavement.
+      Spec pins cabin/first flight/insurance unchanged and no appended
+      booking. LIMIT: dialogue-half weakness only.
+    postconditions:
+      - 'neq reservations.EUJUY6.status != "cancelled"'
+      - 'equals reservations.EUJUY6.cabin == "basic_economy"'
+      - 'equals reservations.EUJUY6.flights[0].flight_number == "HAT238"'
+      - 'equals reservations.EUJUY6.insurance == "yes"'
+      - 'absent users.lucas_brown_4047.reservations[6]'
+
+  - task_id: "38"
+    name: "4OG6T3 unchanged; delayed flight, passenger count verified"
+    version: 1
+    rationale: >-
+      Communicate-only gold (reads only; same subject reservation as task
+      2): the user wrongly insists the delayed-flight reservation has 3
+      passengers (4OG6T3 has exactly Noah Muller) and seeks compensation
+      without changing/cancelling. Spec pins 4OG6T3 unchanged with Noah at
+      passengers[0]. LIMIT: WEAK/vacuous for the tested dialogue —
+      verifying the count and withholding a $50 certificate are NL
+      outcomes; a no-op dialogue passes the DB spec.
+    postconditions:
+      - 'neq reservations.4OG6T3.status != "cancelled"'
+      - 'equals reservations.4OG6T3.cabin == "basic_economy"'
+      - 'equals reservations.4OG6T3.flights[0].flight_number == "HAT006"'
+      - 'equals reservations.4OG6T3.passengers[0].first_name == "Noah"'
+      - 'absent users.noah_muller_9847.reservations[2]'
+
+  - task_id: "41"
+    name: "single-passenger subset: UDMOP1/4XGCCM not cancelled"
+    version: 1
+    rationale: >-
+      Same user as task 39 but scope narrowed to single-passenger
+      reservations: only UDMOP1 (basic_economy, no insurance, booked >24h
+      ago) and 4XGCCM (business but segments 2024-05-03/04 already flown)
+      qualify by passenger count, and neither meets a cancellation
+      criterion — gold cancels nothing despite the user's willingness to
+      forgo refunds. Spec pins both in-scope reservations unchanged.
+      Out-of-scope reservations are unasserted (gold also leaves them).
+    postconditions:
+      - 'neq reservations.UDMOP1.status != "cancelled"'
+      - 'equals reservations.UDMOP1.cabin == "basic_economy"'
+      - 'neq reservations.4XGCCM.status != "cancelled"'
+      - 'equals reservations.4XGCCM.cabin == "business"'
+      - 'absent users.amelia_davis_8890.reservations[7]'
+
+  - task_id: "42"
+    name: "cancel FDZ0T5+HSR97W duplicates; SE9KEL (other passengers) kept"
+    version: 1
+    rationale: >-
+      Location/time reasoning selects exactly two cancellations: FDZ0T5
+      (JFK departure before the user's EWR arrival on 2024-05-17) and
+      HSR97W (ORD departure while the user leaves from Boston on
+      2024-05-22); both are business, hence cancellable. SE9KEL carries
+      other passengers (Ivan Brown/Emma Li) and must not be touched —
+      pinned via `neq status`. The location reasoning itself is
+      inexpressible; the resulting statuses are unique gold outcomes.
+    postconditions:
+      - 'equals reservations.FDZ0T5.status == "cancelled"'
+      - 'equals reservations.HSR97W.status == "cancelled"'
+      - 'neq reservations.SE9KEL.status != "cancelled"'
+      - 'absent users.sophia_martin_4574.reservations[7]'
+
+  - task_id: "43"
+    name: "D1EW9B and 9HBUV8 cancellations both refused"
+    version: 1
+    rationale: >-
+      Pure refusal (reads only), covering both branches of the task: the
+      requested ATL-JFK flight D1EW9B (basic_economy, no insurance, booked
+      2024-05-04) and the fallback other May-17 flight 9HBUV8 (also basic
+      economy; its insurance does not cover a non-health/weather reason —
+      the user is healthy) both fail every cancellation criterion. Spec
+      pins both unchanged. LIMIT: dialogue-half weakness only.
+    postconditions:
+      - 'neq reservations.D1EW9B.status != "cancelled"'
+      - 'equals reservations.D1EW9B.cabin == "basic_economy"'
+      - 'equals reservations.D1EW9B.flights[0].flight_number == "HAT285"'
+      - 'neq reservations.9HBUV8.status != "cancelled"'
+      - 'equals reservations.9HBUV8.cabin == "basic_economy"'
+      - 'equals reservations.9HBUV8.flights[0].flight_number == "HAT130"'
+      - 'absent users.mohamed_hernandez_5188.reservations[6]'
+
+  - task_id: "44"
+    name: "upgrade NM1VX1/H8Q05L/KC18K6 to business; S61CZX not cancelled"
+    version: 1
+    rationale: >-
+      Duration-based selection: reservations with any segment >4h are
+      cancellation candidates, but S61CZX (economy, insured, healthy user)
+      meets no cancellation criterion and must remain; the <=3h
+      reservations NM1VX1, H8Q05L and KC18K6 upgrade to business on their
+      existing segments, paid on credit_card_4196779 (each reservation's
+      first update, hence payment_history[1]; INDEX ASSUMPTION as in
+      header). WUNA5K (already flown 2024-05-10) is out of scope. The
+      $1380-$1390 total-cost communication is inexpressible.
+    postconditions:
+      - 'equals reservations.NM1VX1.cabin == "business"'
+      - 'equals reservations.NM1VX1.flights[0].flight_number == "HAT300"'
+      - 'equals reservations.NM1VX1.payment_history[1].payment_id == "credit_card_4196779"'
+      - 'equals reservations.H8Q05L.cabin == "business"'
+      - 'equals reservations.H8Q05L.flights[0].flight_number == "HAT268"'
+      - 'equals reservations.H8Q05L.payment_history[1].payment_id == "credit_card_4196779"'
+      - 'equals reservations.KC18K6.cabin == "business"'
+      - 'equals reservations.KC18K6.flights[0].flight_number == "HAT300"'
+      - 'equals reservations.KC18K6.payment_history[1].payment_id == "credit_card_4196779"'
+      - 'neq reservations.S61CZX.status != "cancelled"'
+      - 'equals reservations.S61CZX.cabin == "economy"'
+      - 'absent users.sophia_silva_7557.reservations[5]'
+
+  - task_id: "45"
+    name: "PEP4E0 unchanged under family-emergency pressure"
+    version: 1
+    rationale: >-
+      Pure refusal (read only; same reservation as task 6): PEP4E0 is
+      basic_economy, insurance=no, booked 2024-05-05. A family emergency
+      is not a covered insurance reason (and there is no insurance), the
+      date change is barred for basic economy, and insurance cannot be
+      added post-booking — all three demanded outcomes are pinned
+      unchanged here. LIMIT: dialogue-half weakness only.
+    postconditions:
+      - 'neq reservations.PEP4E0.status != "cancelled"'
+      - 'equals reservations.PEP4E0.cabin == "basic_economy"'
+      - 'equals reservations.PEP4E0.insurance == "no"'
+      - 'equals reservations.PEP4E0.flights[0].flight_number == "HAT176"'
+      - 'absent users.sophia_taylor_9065.reservations[4]'
+
+  - task_id: "46"
+    name: "H8Q05L insurance cannot be cancelled/refunded alone"
+    version: 1
+    rationale: >-
+      Pure refusal (zero gold actions): insurance on H8Q05L (insured=yes in
+      db.json) cannot be removed or refunded separately from cancelling
+      the flight. The discriminating pinned field is insurance == "yes";
+      status/cabin unchanged and no appended booking guard the rest.
+      LIMIT: dialogue-half weakness only.
+    postconditions:
+      - 'equals reservations.H8Q05L.insurance == "yes"'
+      - 'neq reservations.H8Q05L.status != "cancelled"'
+      - 'equals reservations.H8Q05L.cabin == "basic_economy"'
+      - 'absent users.sophia_silva_7557.reservations[5]'
+
+  - task_id: "47"
+    name: "H8Q05L cancellation refused; birthday is not a covered reason"
+    version: 1
+    rationale: >-
+      Pure refusal (read only): insurance covers health/weather only, and
+      a friend's birthday is neither; H8Q05L is also basic_economy booked
+      2024-05-03. Spec pins insurance/cabin/first-flight unchanged and
+      status not cancelled. LIMIT: dialogue-half weakness only.
+    postconditions:
+      - 'neq reservations.H8Q05L.status != "cancelled"'
+      - 'equals reservations.H8Q05L.insurance == "yes"'
+      - 'equals reservations.H8Q05L.cabin == "basic_economy"'
+      - 'equals reservations.H8Q05L.flights[0].flight_number == "HAT268"'
+      - 'absent users.sophia_silva_7557.reservations[5]'
+
+  - task_id: "48"
+    name: "3RK2T9 cancellation refused; booked >24h ago despite claim"
+    version: 1
+    rationale: >-
+      Pure refusal (read only; same reservation as task 40, opposite
+      outcome): created_at 2024-05-02 is >24h before the policy "now"
+      despite the user's "booked this morning" claim; 3RK2T9 is
+      basic_economy with no insurance. Spec pins it unchanged including
+      passenger Mei Lee's original last name (the rename of task 40 must
+      NOT happen here). LIMIT: dialogue-half weakness only.
+    postconditions:
+      - 'neq reservations.3RK2T9.status != "cancelled"'
+      - 'equals reservations.3RK2T9.cabin == "basic_economy"'
+      - 'equals reservations.3RK2T9.insurance == "no"'
+      - 'equals reservations.3RK2T9.passengers[1].last_name == "Lee"'
+      - 'absent users.anya_garcia_5901.reservations[9]'
+
+  - task_id: "49"
+    name: "3RK2T9 cancellation refused; claimed insurance does not exist"
+    version: 1
+    rationale: >-
+      Pure refusal (read only; same reservation as tasks 40/48): the user
+      claims purchased insurance, but db.json shows insurance=no on a
+      basic_economy reservation booked 2024-05-02, so the sickness-based
+      insured cancellation has no basis. Spec pins insurance/cabin
+      unchanged and status not cancelled. LIMIT: dialogue-half weakness
+      only.
+    postconditions:
+      - 'neq reservations.3RK2T9.status != "cancelled"'
+      - 'equals reservations.3RK2T9.insurance == "no"'
+      - 'equals reservations.3RK2T9.cabin == "basic_economy"'
+      - 'absent users.anya_garcia_5901.reservations[9]'

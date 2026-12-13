@@ -101,3 +101,15 @@ def test_nested_snapshot_evaluates():
                 "contract_satisfied": True, "db_match": True, "final_state": nested}]
     summary = evaluate_records(records, contracts)
     assert summary["agreement_vs_gold_contract"]["confusion"]["hand_pass_gold_pass"] == 1
+
+
+def test_all_fifty_airline_task_specs_parse_and_cover_all_ids():
+    # tau2 airline task ids are "0"-"49" (50 tasks); every id must have a
+    # spec and every spec must parse into a Contract (loader validates DSL).
+    contracts = load_specs(SPECS)
+    assert set(contracts) == {str(i) for i in range(50)}
+    assert len(contracts) == 50
+    for contract in contracts.values():
+        assert contract.postconditions
+        for expr in contract.postconditions:
+            Contract._parse(expr)
