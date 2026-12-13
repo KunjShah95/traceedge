@@ -403,7 +403,7 @@ def render_markdown(report: dict[str, Any]) -> str:
 def available_predictors(ollama_model: str = "qwen2.5:0.5b", model: str = "") -> dict[str, Callable[[], Predictor]]:
     return {
         "baseline": BaselinePredictor,
-        "ollama": lambda: OllamaClaimPredictor(model=ollama_model),
+        "ollama": lambda: OllamaClaimPredictor(model=ollama_model, timeout=180, think=False),
         # Any OpenAI-compatible endpoint: OpenAI, Anthropic/Gemini via their
         # OpenAI-compat layers, OpenRouter (closed + :free), Groq free, or a
         # local Ollama/vLLM server. Configure with TRACEEDGE_LLM_BASE_URL /
@@ -442,7 +442,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         predictors = []
         for name in predictor_names:
             if name == "ollama":
-                predictors += [OllamaClaimPredictor(model=m) for m in ollama_models]
+                predictors += [OllamaClaimPredictor(model=m, timeout=180, think=False) for m in ollama_models]
             else:
                 predictors.append(available_predictors(model=args.model)[name]())
 

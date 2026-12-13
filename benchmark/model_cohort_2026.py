@@ -26,30 +26,31 @@ from typing import Any
 # model_id); local entries carry the Ollama tag present on this machine.
 COHORT_2026_12_11: list[dict[str, Any]] = [
     # --- closed frontier (paid APIs) ---------------------------------------
+    # IDs/pricing verified against the live OpenRouter catalog 2026-12-12
+    # (466 models). The router cohort runner is benchmark/openrouter_bench.py.
     {
-        "id": "gpt-5.2", "display": "GPT-5.2", "category": "closed",
+        "id": "gpt-5.6-sol", "display": "GPT-5.6-Sol (via OpenRouter)", "category": "closed",
         "provider": "OpenAI", "license": "proprietary",
-        "env_var": "OPENAI_API_KEY", "base_url": "https://api.openai.com/v1",
-        "model_id": "gpt-5.2", "verify": "confirm exact snapshot id in API",
+        "env_var": "OPENROUTER_API_KEY", "base_url": "https://openrouter.ai/api/v1",
+        "model_id": "openai/gpt-5.6-sol", "verify": "catalog 2026-12-12",
     },
     {
-        "id": "claude-opus-4.5", "display": "Claude Opus 4.5", "category": "closed",
+        "id": "claude-opus-5.5", "display": "Claude Opus 5.5", "category": "closed",
         "provider": "Anthropic", "license": "proprietary",
         "env_var": "OPENROUTER_API_KEY", "base_url": "https://openrouter.ai/api/v1",
-        "model_id": "anthropic/claude-opus-4.5", "verify": "OpenRouter model id",
+        "model_id": "anthropic/claude-opus-5.5", "verify": "catalog 2026-12-12",
     },
     {
-        "id": "claude-sonnet-4.5", "display": "Claude Sonnet 4.5", "category": "closed",
+        "id": "claude-sonnet-5.5", "display": "Claude Sonnet 5.5", "category": "closed",
         "provider": "Anthropic", "license": "proprietary",
         "env_var": "OPENROUTER_API_KEY", "base_url": "https://openrouter.ai/api/v1",
-        "model_id": "anthropic/claude-sonnet-4.5", "verify": "OpenRouter model id",
+        "model_id": "anthropic/claude-sonnet-5.5", "verify": "catalog 2026-12-12",
     },
     {
-        "id": "gemini-3-pro", "display": "Gemini 3 Pro", "category": "closed",
+        "id": "gemini-4-hydrogen", "display": "Gemini 4 Hydrogen (via OpenRouter)", "category": "closed",
         "provider": "Google", "license": "proprietary",
-        "env_var": "GEMINI_API_KEY",
-        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
-        "model_id": "gemini-3-pro-preview", "verify": "confirm GA/preview id",
+        "env_var": "OPENROUTER_API_KEY", "base_url": "https://openrouter.ai/api/v1",
+        "model_id": "google/gemini-4-hydrogen", "verify": "catalog 2026-12-12",
     },
     # --- free tiers (no/minimal cost, key still required) -------------------
     {
@@ -76,20 +77,20 @@ COHORT_2026_12_11: list[dict[str, Any]] = [
         "id": "openrouter-free", "display": "OpenRouter :free pool (e.g. Gemma 4)",
         "category": "free", "provider": "OpenRouter", "license": "varies",
         "env_var": "OPENROUTER_API_KEY", "base_url": "https://openrouter.ai/api/v1",
-        "model_id": "google/gemma-4-31b:free", "verify": "pick a live :free id",
+        "model_id": "google/gemma-4-31b-it:free", "verify": "live :free id 2026-12-12",
     },
     # --- open-weight, hosted -------------------------------------------------
     {
         "id": "deepseek-v4.1-flash", "display": "DeepSeek V4.1 Flash",
         "category": "open-hosted", "provider": "DeepSeek", "license": "MIT",
-        "env_var": "DEEPSEEK_API_KEY", "base_url": "https://api.deepseek.com",
-        "model_id": "deepseek-v4-flash", "verify": "API model id for V4.1 Flash",
+        "env_var": "OPENROUTER_API_KEY", "base_url": "https://openrouter.ai/api/v1",
+        "model_id": "deepseek/deepseek-v4.1-flash", "verify": "catalog 2026-12-12",
     },
     {
-        "id": "glm-5.3-flash", "display": "GLM-5.3-Flash", "category": "open-hosted",
-        "provider": "Z.ai", "license": "MIT (Flash)",
-        "env_var": "ZHIPU_API_KEY", "base_url": "https://openrouter.ai/api/v1",
-        "model_id": "z-ai/glm-5.3-flash", "verify": "route/id via OpenRouter",
+        "id": "glm-5.4", "display": "GLM-5.4 (via OpenRouter)", "category": "open-hosted",
+        "provider": "Z.ai", "license": "custom (GLM series)",
+        "env_var": "OPENROUTER_API_KEY", "base_url": "https://openrouter.ai/api/v1",
+        "model_id": "z-ai/glm-5.4", "verify": "catalog 2026-12-12",
     },
     # --- local open models present on this machine (runnable today) ----------
     {"id": "local-qwen3.5-coder", "display": "Qwen3.5-Coder (local)",
@@ -110,7 +111,12 @@ COHORT_2026_12_11: list[dict[str, Any]] = [
 ]
 
 
-def _ollama_tags(host: str = "http://127.0.0.1:11434") -> set[str]:
+def _fetch_ollama_tags(host: str = "http://127.0.0.1:11434") -> set[str] | None:
+    """Installed Ollama tags, or ``None`` when Ollama cannot be reached.
+
+    ``None`` (fetch failed) is distinct from an empty set (Ollama answered
+    but has no models): callers must not treat the former as "no filter".
+    """
     import json
     import urllib.request
 
@@ -119,7 +125,16 @@ def _ollama_tags(host: str = "http://127.0.0.1:11434") -> set[str]:
             data = json.loads(response.read().decode("utf-8"))
         return {model.get("name", "") for model in data.get("models", [])}
     except Exception:
-        return set()
+        return None
+
+
+def _ollama_tags(host: str = "http://127.0.0.1:11434") -> set[str]:
+    """Back-compat wrapper for existing callers (e.g. ``traceedge.cli``).
+
+    Returns an empty set when Ollama is unreachable; new code should use
+    :func:`_fetch_ollama_tags` to distinguish that from "no models".
+    """
+    return _fetch_ollama_tags(host) or set()
 
 
 def load_dotenv(path: str = ".env") -> list[str]:
@@ -164,13 +179,20 @@ def build_cohort_predictors(
     load_dotenv()
     generic_key = os.getenv("TRACEEDGE_LLM_API_KEY", "")
     generic_base = os.getenv("TRACEEDGE_LLM_BASE_URL", "")
-    tags = _ollama_tags()
+    tags = _fetch_ollama_tags()
     predictors: list[Any] = []
     skipped: list[dict[str, str]] = []
     for entry in cohort:
         if entry["category"] == "local":
             tag = entry["ollama_model"]
-            if tag in tags or not tags:
+            if tags is None:
+                skipped.append(
+                    {
+                        "id": entry["id"],
+                        "reason": f"ollama unreachable; cannot verify local tag: {tag}",
+                    }
+                )
+            elif tag in tags:
                 # Larger/thinking local models exceed the 30s parser default
                 # on CPU (measured: qwen3.5-coder 8/8 timeouts at 30s).
                 predictor = OllamaClaimPredictor(model=tag, timeout=180, think=False)
