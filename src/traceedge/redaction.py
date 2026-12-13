@@ -15,6 +15,14 @@ PATTERNS: dict[str, re.Pattern[str]] = {
         r"(?i)(sk-[A-Za-z0-9_-]{12,}|api[_-]?key\s*[:=]\s*\S{8,})"
     ),
     "email": re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"),
+    # Case-insensitive (lowercase IBANs were missed). Compact form is
+    # 15-34 chars total (4-char country/check prefix + 11-30), so short
+    # IBANs such as Norway's (15) match. Spaced form is groups of four
+    # with an optional final partial group of 1-3 chars (GB29 NWBK ...
+    # 9268 19, NO93 8601 1117 947), which the old {4}-only groups truncated.
+    "iban": re.compile(
+        r"(?i)\b[A-Z]{2}\d{2}(?:[A-Z0-9]{11,30}|(?: [A-Z0-9]{4}){2,7}(?: [A-Z0-9]{1,3})?)\b"
+    ),
     "card": re.compile(r"\b(?:\d[ -]*?){13,16}\b"),
     "phone": re.compile(r"(?:\+?\d[\d -]{8,}\d)"),
 }
