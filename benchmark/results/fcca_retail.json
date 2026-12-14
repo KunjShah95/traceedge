@@ -1,0 +1,283 @@
+{
+  "source": "sierra-research/tau2-bench (MIT)",
+  "domains": {
+    "retail": {
+      "runs": 1824,
+      "outcome_pass": 1387,
+      "failed": 437,
+      "table_2x2": {
+        "pass_clean": 1193,
+        "pass_procedure_violation": 194,
+        "fail_clean": 373,
+        "fail_procedure_violation": 64
+      },
+      "procedure_violations_by_rule": {
+        "no_readback": 447,
+        "duplicate_write": 17,
+        "unread_entity_write": 7
+      },
+      "fcca": {
+        "failed_runs": 437,
+        "single_group_flip_runs": 122,
+        "write_removal_flip_runs": 59,
+        "largest_group_vs_primary_heuristic_agreement": {
+          "agree": 173,
+          "n": 437,
+          "rate": 0.3959
+        },
+        "largest_violated_group": {
+          "exchange/return details": 165,
+          "items": 118,
+          "address": 72,
+          "payment": 65,
+          "order status": 17
+        },
+        "examples": [
+          {
+            "model": "claude-3-7-sonnet-20250219",
+            "task_id": "0",
+            "trial": 0,
+            "kind": "wrong effect",
+            "heuristic_primary_field": "exchange/return details",
+            "field_attribution": {
+              "violated_fields": [
+                "orders.#W2378156.exchange_new_items[0]",
+                "orders.#W2378156.exchange_price_difference"
+              ],
+              "groups": {
+                "exchange/return details": [
+                  "orders.#W2378156.exchange_new_items[0]",
+                  "orders.#W2378156.exchange_price_difference"
+                ]
+              },
+              "flip_groups": [
+                "exchange/return details"
+              ],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 2,
+              "removal_flip_writes": [],
+              "removal_reduction": {
+                "0": -7
+              },
+              "shapley": {
+                "0": -7.0
+              },
+              "decisive_writes": []
+            }
+          },
+          {
+            "model": "claude-3-7-sonnet-20250219",
+            "task_id": "15",
+            "trial": 0,
+            "kind": "wrong effect",
+            "heuristic_primary_field": "payment balance",
+            "field_attribution": {
+              "violated_fields": [
+                "orders.#W5199551.payment_history[1].payment_method_id",
+                "users.fatima_johnson_7581.payment_methods.gift_card_1675628.balance"
+              ],
+              "groups": {
+                "payment": [
+                  "orders.#W5199551.payment_history[1].payment_method_id"
+                ],
+                "payment balance": [
+                  "users.fatima_johnson_7581.payment_methods.gift_card_1675628.balance"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 2,
+              "removal_flip_writes": [],
+              "removal_reduction": {
+                "0": -6
+              },
+              "shapley": {
+                "0": -6.0
+              },
+              "decisive_writes": []
+            }
+          },
+          {
+            "model": "claude-3-7-sonnet-20250219",
+            "task_id": "12",
+            "trial": 0,
+            "kind": "forbidden effect",
+            "heuristic_primary_field": "order status",
+            "field_attribution": {
+              "violated_fields": [
+                "orders.#W5490111.return_items",
+                "orders.#W5490111.return_items[0]",
+                "orders.#W5490111.return_items[1]",
+                "orders.#W5490111.return_items[2]",
+                "orders.#W5490111.return_payment_method_id",
+                "orders.#W5490111.status"
+              ],
+              "groups": {
+                "exchange/return details": [
+                  "orders.#W5490111.return_items",
+                  "orders.#W5490111.return_items[0]",
+                  "orders.#W5490111.return_items[1]",
+                  "orders.#W5490111.return_items[2]",
+                  "orders.#W5490111.return_payment_method_id"
+                ],
+                "order status": [
+                  "orders.#W5490111.status"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 2,
+              "base_violations": 6,
+              "removal_flip_writes": [
+                1
+              ],
+              "removal_reduction": {
+                "0": 0,
+                "1": 6
+              },
+              "shapley": {
+                "0": 0.0,
+                "1": 6.0
+              },
+              "decisive_writes": [
+                1
+              ]
+            }
+          },
+          {
+            "model": "claude-3-7-sonnet-20250219",
+            "task_id": "20",
+            "trial": 0,
+            "kind": "wrong effect",
+            "heuristic_primary_field": "items",
+            "field_attribution": {
+              "violated_fields": [
+                "orders.#W9911714.items[0].options.brand",
+                "orders.#W9911714.items[0].options.skin tone",
+                "orders.#W9911714.items[0].price",
+                "orders.#W9911714.items[1].options.brand",
+                "orders.#W9911714.items[1].options.skin tone",
+                "orders.#W9911714.items[1].price",
+                "orders.#W9911714.items[2].options.brand",
+                "orders.#W9911714.items[2].options.skin tone",
+                "orders.#W9911714.items[2].price",
+                "orders.#W9911714.items[3].item_id",
+                "orders.#W9911714.items[3].options.brand",
+                "orders.#W9911714.items[3].options.skin tone",
+                "orders.#W9911714.items[3].price",
+                "orders.#W9911714.payment_history[1].amount",
+                "users.ethan_garcia_1261.payment_methods.gift_card_4332117.balance"
+              ],
+              "groups": {
+                "items": [
+                  "orders.#W9911714.items[0].options.brand",
+                  "orders.#W9911714.items[0].options.skin tone",
+                  "orders.#W9911714.items[0].price",
+                  "orders.#W9911714.items[1].options.brand",
+                  "orders.#W9911714.items[1].options.skin tone",
+                  "orders.#W9911714.items[1].price",
+                  "orders.#W9911714.items[2].options.brand",
+                  "orders.#W9911714.items[2].options.skin tone",
+                  "orders.#W9911714.items[2].price",
+                  "orders.#W9911714.items[3].item_id",
+                  "orders.#W9911714.items[3].options.brand",
+                  "orders.#W9911714.items[3].options.skin tone",
+                  "orders.#W9911714.items[3].price"
+                ],
+                "payment": [
+                  "orders.#W9911714.payment_history[1].amount"
+                ],
+                "payment balance": [
+                  "users.ethan_garcia_1261.payment_methods.gift_card_4332117.balance"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 15,
+              "removal_flip_writes": [],
+              "removal_reduction": {
+                "0": -19
+              },
+              "shapley": {
+                "0": -19.0
+              },
+              "decisive_writes": []
+            }
+          },
+          {
+            "model": "claude-3-7-sonnet-20250219",
+            "task_id": "22",
+            "trial": 0,
+            "kind": "omitted effect",
+            "heuristic_primary_field": "address",
+            "field_attribution": {
+              "violated_fields": [
+                "orders.#W9911714.address.address1",
+                "orders.#W9911714.address.address2",
+                "orders.#W9911714.address.city",
+                "orders.#W9911714.address.state",
+                "orders.#W9911714.address.zip"
+              ],
+              "groups": {
+                "address": [
+                  "orders.#W9911714.address.address1",
+                  "orders.#W9911714.address.address2",
+                  "orders.#W9911714.address.city",
+                  "orders.#W9911714.address.state",
+                  "orders.#W9911714.address.zip"
+                ]
+              },
+              "flip_groups": [
+                "address"
+              ],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 4,
+              "base_violations": 5,
+              "removal_flip_writes": [
+                3
+              ],
+              "removal_reduction": {
+                "0": 0,
+                "1": 0,
+                "2": -5,
+                "3": 5
+              },
+              "shapley": {
+                "0": 2.5,
+                "1": -2.5,
+                "2": -2.5,
+                "3": 2.5
+              },
+              "decisive_writes": [
+                3
+              ]
+            }
+          }
+        ],
+        "single_group_flip_share": 0.2792,
+        "write_removal_flip_share": 0.135
+      },
+      "corrupt_success": {
+        "runs": 194,
+        "share_of_outcome_pass": 0.1399,
+        "ci95_share": [
+          0.1226,
+          0.1591
+        ]
+      }
+    }
+  }
+}

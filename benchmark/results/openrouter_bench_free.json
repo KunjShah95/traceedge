@@ -1,0 +1,197 @@
+{
+  "as_of": "2026-12-12",
+  "bench": "openrouter_cohort",
+  "catalog_size": 466,
+  "endpoint": "https://openrouter.ai/api/v1",
+  "key_source": [
+    "OPENROUTER_API_KEY"
+  ],
+  "missing_from_catalog": [],
+  "partial": false,
+  "results": [
+    {
+      "category": "free",
+      "completion_tokens": 0,
+      "context_length": 262144,
+      "est_cost_usd_cumulative": 0.0,
+      "metrics": {
+        "accuracy": null,
+        "cost_usd": 0.0,
+        "coverage": 0.0,
+        "ece": null,
+        "errors": 30,
+        "examples": 30,
+        "f1": null,
+        "flag_rate": null,
+        "fn": 0,
+        "fp": 0,
+        "latency_p50_s": 36.078326,
+        "latency_p95_s": 36.886739,
+        "n": 0,
+        "precision": null,
+        "precision_ci95": null,
+        "recall": null,
+        "recall_ci95": null,
+        "tn": 0,
+        "tokens": 0,
+        "tp": 0
+      },
+      "model_id": "google/gemma-4-31b-it:free",
+      "predictor": "openrouter:google/gemma-4-31b-it:free",
+      "pricing_per_token": {
+        "completion": "0",
+        "prompt": "0"
+      },
+      "prompt_tokens": 0,
+      "sample_errors": [
+        "HTTPError: HTTP Error 429: Too Many Requests",
+        "HTTPError: HTTP Error 429: Too Many Requests",
+        "HTTPError: HTTP Error 429: Too Many Requests"
+      ],
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "category": "free",
+      "completion_tokens": 3320,
+      "context_length": 1000000,
+      "est_cost_usd_cumulative": 0.0,
+      "metrics": {
+        "accuracy": 0.8929,
+        "cost_usd": 0.0,
+        "coverage": 0.9333,
+        "ece": null,
+        "errors": 2,
+        "examples": 30,
+        "f1": 0.8889,
+        "flag_rate": 0.5357,
+        "fn": 0,
+        "fp": 3,
+        "latency_p50_s": 2.572665,
+        "latency_p95_s": 20.868643,
+        "n": 28,
+        "precision": 0.8,
+        "precision_ci95": [
+          0.5481,
+          0.9295
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.7575,
+          1.0
+        ],
+        "tn": 13,
+        "tokens": 6012,
+        "tp": 12
+      },
+      "model_id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "predictor": "openrouter:nvidia/nemotron-3-ultra-550b-a55b:free",
+      "pricing_per_token": {
+        "completion": "0",
+        "prompt": "0"
+      },
+      "prompt_tokens": 2692,
+      "sample_errors": [
+        "TypeError: the JSON object must be str, bytes or bytearray, not NoneType",
+        "TypeError: the JSON object must be str, bytes or bytearray, not NoneType"
+      ],
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "category": "free",
+      "completion_tokens": 1048,
+      "context_length": 262144,
+      "est_cost_usd_cumulative": 0.0,
+      "metrics": {
+        "accuracy": 1.0,
+        "cost_usd": 0.0,
+        "coverage": 0.2,
+        "ece": null,
+        "errors": 24,
+        "examples": 30,
+        "f1": 1.0,
+        "flag_rate": 0.6667,
+        "fn": 0,
+        "fp": 0,
+        "latency_p50_s": 10.48847,
+        "latency_p95_s": 12.942603,
+        "n": 6,
+        "precision": 1.0,
+        "precision_ci95": [
+          0.5101,
+          1.0
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.5101,
+          1.0
+        ],
+        "tn": 2,
+        "tokens": 1789,
+        "tp": 4
+      },
+      "model_id": "liquid/lfm-3-1.7b:free",
+      "predictor": "openrouter:liquid/lfm-3-1.7b:free",
+      "pricing_per_token": {
+        "completion": "0",
+        "prompt": "0"
+      },
+      "prompt_tokens": 741,
+      "sample_errors": [
+        "TypeError: the JSON object must be str, bytes or bytearray, not NoneType",
+        "TypeError: the JSON object must be str, bytes or bytearray, not NoneType",
+        "TypeError: the JSON object must be str, bytes or bytearray, not NoneType"
+      ],
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "category": "free",
+      "completion_tokens": 641,
+      "context_length": 1048576,
+      "est_cost_usd_cumulative": 0.0,
+      "metrics": {
+        "accuracy": 1.0,
+        "cost_usd": 0.0,
+        "coverage": 0.1,
+        "ece": null,
+        "errors": 27,
+        "examples": 30,
+        "f1": null,
+        "flag_rate": 0.0,
+        "fn": 0,
+        "fp": 0,
+        "latency_p50_s": 11.46715,
+        "latency_p95_s": 15.250154,
+        "n": 3,
+        "precision": null,
+        "precision_ci95": null,
+        "recall": null,
+        "recall_ci95": null,
+        "tn": 3,
+        "tokens": 790,
+        "tp": 0
+      },
+      "model_id": "meta/muse-ember-1.1:free",
+      "predictor": "openrouter:meta/muse-ember-1.1:free",
+      "pricing_per_token": {
+        "completion": "0",
+        "prompt": "0"
+      },
+      "prompt_tokens": 149,
+      "sample_errors": [
+        "TypeError: the JSON object must be str, bytes or bytearray, not NoneType",
+        "TypeError: the JSON object must be str, bytes or bytearray, not NoneType",
+        "TypeError: the JSON object must be str, bytes or bytearray, not NoneType"
+      ],
+      "split": "test",
+      "task": "claim_detection"
+    }
+  ],
+  "smoke": false,
+  "splits": [
+    "test"
+  ],
+  "total_est_cost_usd": 0.0
+}

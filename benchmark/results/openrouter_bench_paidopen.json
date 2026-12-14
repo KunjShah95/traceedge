@@ -1,0 +1,454 @@
+{
+  "as_of": "2026-12-12",
+  "bench": "openrouter_cohort",
+  "catalog_size": 466,
+  "endpoint": "https://openrouter.ai/api/v1",
+  "key_source": [
+    "OPENROUTER_API_KEY"
+  ],
+  "missing_from_catalog": [],
+  "partial": false,
+  "results": [
+    {
+      "category": "closed",
+      "completion_tokens": 1056,
+      "context_length": 1050000,
+      "est_cost_usd_cumulative": 0.048956,
+      "metrics": {
+        "accuracy": 0.8333,
+        "cost_usd": 0.0,
+        "coverage": 1.0,
+        "ece": null,
+        "errors": 0,
+        "examples": 30,
+        "f1": 0.8387,
+        "flag_rate": 0.6,
+        "fn": 0,
+        "fp": 5,
+        "latency_p50_s": 1.875033,
+        "latency_p95_s": 2.765861,
+        "n": 30,
+        "precision": 0.7222,
+        "precision_ci95": [
+          0.4913,
+          0.875
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.7719,
+          1.0
+        ],
+        "tn": 12,
+        "tokens": 3621,
+        "tp": 13
+      },
+      "model_id": "openai/gpt-5.6-sol",
+      "predictor": "openrouter:openai/gpt-5.6-sol",
+      "pricing_per_token": {
+        "completion": "0.000033",
+        "input_cache_read": "0.00000055",
+        "input_cache_write": "0.000006875",
+        "overrides": [
+          {
+            "completion": "0.0000495",
+            "input_cache_read": "0.0000011",
+            "input_cache_write": "0.00001375",
+            "min_prompt_tokens": 272000,
+            "prompt": "0.000011"
+          }
+        ],
+        "prompt": "0.0000055",
+        "web_search": "0.01"
+      },
+      "prompt_tokens": 2565,
+      "sample_errors": [],
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "category": "closed",
+      "completion_tokens": 1734,
+      "context_length": 1000000,
+      "est_cost_usd_cumulative": 0.049256,
+      "metrics": {
+        "accuracy": 0.8667,
+        "cost_usd": 0.0,
+        "coverage": 1.0,
+        "ece": null,
+        "errors": 0,
+        "examples": 30,
+        "f1": 0.8667,
+        "flag_rate": 0.5667,
+        "fn": 0,
+        "fp": 4,
+        "latency_p50_s": 2.236038,
+        "latency_p95_s": 3.938482,
+        "n": 30,
+        "precision": 0.7647,
+        "precision_ci95": [
+          0.5274,
+          0.9045
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.7719,
+          1.0
+        ],
+        "tn": 13,
+        "tokens": 5378,
+        "tp": 13
+      },
+      "model_id": "anthropic/claude-opus-5.5",
+      "predictor": "openrouter:anthropic/claude-opus-5.5",
+      "pricing_per_token": {
+        "completion": "0.00002",
+        "input_cache_read": "0.0000002",
+        "input_cache_write": "0.000005",
+        "input_cache_write_1h": "0.000008",
+        "prompt": "0.000004",
+        "web_search": "0.01"
+      },
+      "prompt_tokens": 3644,
+      "sample_errors": [],
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "category": "closed",
+      "completion_tokens": 1838,
+      "context_length": 1000000,
+      "est_cost_usd_cumulative": 0.025486,
+      "metrics": {
+        "accuracy": 0.931,
+        "cost_usd": 0.0,
+        "coverage": 0.9667,
+        "ece": null,
+        "errors": 1,
+        "examples": 30,
+        "f1": 0.9231,
+        "flag_rate": 0.4828,
+        "fn": 0,
+        "fp": 2,
+        "latency_p50_s": 1.93466,
+        "latency_p95_s": 8.051559,
+        "n": 29,
+        "precision": 0.8571,
+        "precision_ci95": [
+          0.6006,
+          0.9599
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.7575,
+          1.0
+        ],
+        "tn": 15,
+        "tokens": 5391,
+        "tp": 12
+      },
+      "model_id": "anthropic/claude-sonnet-5.5",
+      "predictor": "openrouter:anthropic/claude-sonnet-5.5",
+      "pricing_per_token": {
+        "completion": "0.00001",
+        "input_cache_read": "0.0000001",
+        "input_cache_write": "0.0000025",
+        "input_cache_write_1h": "0.000004",
+        "prompt": "0.000002",
+        "web_search": "0.01"
+      },
+      "prompt_tokens": 3553,
+      "sample_errors": [
+        "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+      ],
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "category": "closed",
+      "completion_tokens": 2989,
+      "context_length": 1048576,
+      "est_cost_usd_cumulative": 0.027669,
+      "metrics": {
+        "accuracy": 0.8621,
+        "cost_usd": 0.0,
+        "coverage": 0.9667,
+        "ece": null,
+        "errors": 1,
+        "examples": 30,
+        "f1": 0.8667,
+        "flag_rate": 0.5862,
+        "fn": 0,
+        "fp": 4,
+        "latency_p50_s": 2.563263,
+        "latency_p95_s": 11.871264,
+        "n": 29,
+        "precision": 0.7647,
+        "precision_ci95": [
+          0.5274,
+          0.9045
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.7719,
+          1.0
+        ],
+        "tn": 12,
+        "tokens": 6490,
+        "tp": 13
+      },
+      "model_id": "google/gemini-4-hydrogen",
+      "predictor": "openrouter:google/gemini-4-hydrogen",
+      "pricing_per_token": {
+        "audio": "0.0000015",
+        "completion": "0.0000075",
+        "image": "0.0000015",
+        "input_audio_cache": "0.000000075",
+        "input_cache_read": "0.000000075",
+        "input_cache_write": "0.0000000833333333333333",
+        "internal_reasoning": "0.0000075",
+        "prompt": "0.0000015",
+        "web_search": "0.014"
+      },
+      "prompt_tokens": 3501,
+      "sample_errors": [
+        "TypeError: the JSON object must be str, bytes or bytearray, not NoneType"
+      ],
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "category": "open",
+      "completion_tokens": 3168,
+      "context_length": 1048576,
+      "est_cost_usd_cumulative": 0.001665,
+      "metrics": {
+        "accuracy": 0.9333,
+        "cost_usd": 0.0,
+        "coverage": 1.0,
+        "ece": null,
+        "errors": 0,
+        "examples": 30,
+        "f1": 0.9286,
+        "flag_rate": 0.5,
+        "fn": 0,
+        "fp": 2,
+        "latency_p50_s": 1.123496,
+        "latency_p95_s": 6.01506,
+        "n": 30,
+        "precision": 0.8667,
+        "precision_ci95": [
+          0.6212,
+          0.9626
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.7719,
+          1.0
+        ],
+        "tn": 15,
+        "tokens": 6055,
+        "tp": 13
+      },
+      "model_id": "deepseek/deepseek-v4.1-flash",
+      "predictor": "openrouter:deepseek/deepseek-v4.1-flash",
+      "pricing_per_token": {
+        "completion": "0.00000048",
+        "input_cache_read": "0.000000018",
+        "prompt": "0.00000005"
+      },
+      "prompt_tokens": 2887,
+      "sample_errors": [],
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "category": "open",
+      "completion_tokens": 3138,
+      "context_length": 1048576,
+      "est_cost_usd_cumulative": 0.017558,
+      "metrics": {
+        "accuracy": 0.9,
+        "cost_usd": 0.0,
+        "coverage": 1.0,
+        "ece": null,
+        "errors": 0,
+        "examples": 30,
+        "f1": 0.8966,
+        "flag_rate": 0.5333,
+        "fn": 0,
+        "fp": 3,
+        "latency_p50_s": 1.294589,
+        "latency_p95_s": 1.909602,
+        "n": 30,
+        "precision": 0.8125,
+        "precision_ci95": [
+          0.5699,
+          0.9341
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.7719,
+          1.0
+        ],
+        "tn": 14,
+        "tokens": 5817,
+        "tp": 13
+      },
+      "model_id": "z-ai/glm-5.4",
+      "predictor": "openrouter:z-ai/glm-5.4",
+      "pricing_per_token": {
+        "completion": "0.0000044",
+        "input_cache_read": "0.00000026",
+        "prompt": "0.0000014"
+      },
+      "prompt_tokens": 2679,
+      "sample_errors": [],
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "category": "open",
+      "completion_tokens": 4290,
+      "context_length": 1024000,
+      "est_cost_usd_cumulative": 0.005942,
+      "metrics": {
+        "accuracy": 0.8966,
+        "cost_usd": 0.0,
+        "coverage": 0.9667,
+        "ece": null,
+        "errors": 1,
+        "examples": 30,
+        "f1": 0.8889,
+        "flag_rate": 0.5172,
+        "fn": 0,
+        "fp": 3,
+        "latency_p50_s": 1.474104,
+        "latency_p95_s": 10.137086,
+        "n": 29,
+        "precision": 0.8,
+        "precision_ci95": [
+          0.5481,
+          0.9295
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.7575,
+          1.0
+        ],
+        "tn": 14,
+        "tokens": 8056,
+        "tp": 12
+      },
+      "model_id": "qwen/qwen3.8-27b",
+      "predictor": "openrouter:qwen/qwen3.8-27b",
+      "pricing_per_token": {
+        "completion": "0.00000135",
+        "input_cache_read": "0.000000018",
+        "prompt": "0.00000004"
+      },
+      "prompt_tokens": 3766,
+      "sample_errors": [
+        "TypeError: the JSON object must be str, bytes or bytearray, not NoneType"
+      ],
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "category": "open",
+      "completion_tokens": 3052,
+      "context_length": 1048576,
+      "est_cost_usd_cumulative": 0.025951,
+      "metrics": {
+        "accuracy": 1.0,
+        "cost_usd": 0.0,
+        "coverage": 0.9333,
+        "ece": null,
+        "errors": 2,
+        "examples": 30,
+        "f1": 1.0,
+        "flag_rate": 0.4643,
+        "fn": 0,
+        "fp": 0,
+        "latency_p50_s": 1.697888,
+        "latency_p95_s": 14.915485,
+        "n": 28,
+        "precision": 1.0,
+        "precision_ci95": [
+          0.7719,
+          1.0
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.7719,
+          1.0
+        ],
+        "tn": 15,
+        "tokens": 7912,
+        "tp": 13
+      },
+      "model_id": "moonshotai/kimi-k3.1-pro",
+      "predictor": "openrouter:moonshotai/kimi-k3.1-pro",
+      "pricing_per_token": {
+        "completion": "0.0000081",
+        "input_cache_read": "0.00000018",
+        "prompt": "0.000000253"
+      },
+      "prompt_tokens": 4860,
+      "sample_errors": [
+        "TypeError: the JSON object must be str, bytes or bytearray, not NoneType",
+        "TypeError: the JSON object must be str, bytes or bytearray, not NoneType"
+      ],
+      "split": "test",
+      "task": "claim_detection"
+    },
+    {
+      "category": "open",
+      "completion_tokens": 3326,
+      "context_length": 131072,
+      "est_cost_usd_cumulative": 0.001604,
+      "metrics": {
+        "accuracy": 0.9333,
+        "cost_usd": 0.0,
+        "coverage": 1.0,
+        "ece": null,
+        "errors": 0,
+        "examples": 30,
+        "f1": 0.9167,
+        "flag_rate": 0.3667,
+        "fn": 2,
+        "fp": 0,
+        "latency_p50_s": 1.248034,
+        "latency_p95_s": 3.559836,
+        "n": 30,
+        "precision": 1.0,
+        "precision_ci95": [
+          0.7412,
+          1.0
+        ],
+        "recall": 0.8462,
+        "recall_ci95": [
+          0.5776,
+          0.9567
+        ],
+        "tn": 17,
+        "tokens": 7846,
+        "tp": 11
+      },
+      "model_id": "openai/gpt-oss-120b",
+      "predictor": "openrouter:openai/gpt-oss-120b",
+      "pricing_per_token": {
+        "completion": "0.00000036",
+        "prompt": "0.00000009"
+      },
+      "prompt_tokens": 4520,
+      "sample_errors": [],
+      "split": "test",
+      "task": "claim_detection"
+    }
+  ],
+  "smoke": false,
+  "splits": [
+    "test"
+  ],
+  "total_est_cost_usd": 0.105875
+}

@@ -1,0 +1,301 @@
+{
+  "source": "sierra-research/tau2-bench (MIT)",
+  "domains": {
+    "retail": {
+      "runs": 456,
+      "outcome_pass": 354,
+      "failed": 102,
+      "corrupt_success": {
+        "runs": 53,
+        "share_of_outcome_pass": 0.1497,
+        "ci95_share": [
+          0.1163,
+          0.1906
+        ]
+      },
+      "table_2x2": {
+        "pass_clean": 301,
+        "pass_procedure_violation": 53,
+        "fail_clean": 79,
+        "fail_procedure_violation": 23
+      },
+      "procedure_violations_by_rule": {
+        "no_readback": 139,
+        "duplicate_write": 9
+      },
+      "fcca": {
+        "failed_runs": 102,
+        "single_group_flip_runs": 26,
+        "single_group_flip_share": 0.2549,
+        "write_removal_flip_runs": 16,
+        "write_removal_flip_share": 0.1569,
+        "largest_group_vs_primary_heuristic_agreement": {
+          "agree": 40,
+          "n": 102,
+          "rate": 0.3922
+        },
+        "largest_violated_group": {
+          "exchange/return details": 36,
+          "items": 29,
+          "address": 18,
+          "payment": 15,
+          "order status": 4
+        },
+        "examples": [
+          {
+            "model": "gpt-4.1-2025-04-14",
+            "task_id": "51",
+            "trial": 0,
+            "kind": "wrong effect",
+            "heuristic_primary_field": "order status",
+            "field_attribution": {
+              "violated_fields": [
+                "orders.#W4689314.return_items",
+                "orders.#W4689314.return_items[0]",
+                "orders.#W4689314.return_payment_method_id",
+                "orders.#W4689314.status",
+                "orders.#W8855135.cancel_reason",
+                "orders.#W8855135.payment_history[1].amount",
+                "orders.#W8855135.payment_history[1].payment_method_id",
+                "orders.#W8855135.payment_history[1].transaction_type",
+                "orders.#W8855135.status"
+              ],
+              "groups": {
+                "exchange/return details": [
+                  "orders.#W4689314.return_items",
+                  "orders.#W4689314.return_items[0]",
+                  "orders.#W4689314.return_payment_method_id"
+                ],
+                "order status": [
+                  "orders.#W4689314.status",
+                  "orders.#W8855135.cancel_reason",
+                  "orders.#W8855135.status"
+                ],
+                "payment": [
+                  "orders.#W8855135.payment_history[1].amount",
+                  "orders.#W8855135.payment_history[1].payment_method_id",
+                  "orders.#W8855135.payment_history[1].transaction_type"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 9,
+              "removal_flip_writes": [],
+              "removal_reduction": {
+                "0": 5
+              },
+              "shapley": {
+                "0": 5.0
+              },
+              "decisive_writes": [
+                0
+              ]
+            }
+          },
+          {
+            "model": "gpt-4.1-2025-04-14",
+            "task_id": "28",
+            "trial": 0,
+            "kind": "forbidden effect",
+            "heuristic_primary_field": "order status",
+            "field_attribution": {
+              "violated_fields": [
+                "orders.#W2575533.cancel_reason",
+                "orders.#W2575533.payment_history[1].amount",
+                "orders.#W2575533.payment_history[1].payment_method_id",
+                "orders.#W2575533.payment_history[1].transaction_type",
+                "orders.#W2575533.status"
+              ],
+              "groups": {
+                "order status": [
+                  "orders.#W2575533.cancel_reason",
+                  "orders.#W2575533.status"
+                ],
+                "payment": [
+                  "orders.#W2575533.payment_history[1].amount",
+                  "orders.#W2575533.payment_history[1].payment_method_id",
+                  "orders.#W2575533.payment_history[1].transaction_type"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 4,
+              "base_violations": 5,
+              "removal_flip_writes": [
+                3
+              ],
+              "removal_reduction": {
+                "0": -4,
+                "1": -5,
+                "2": -5,
+                "3": 5
+              },
+              "shapley": {
+                "0": -4.0,
+                "1": -5.0,
+                "2": -5.0,
+                "3": 5.0
+              },
+              "decisive_writes": [
+                3
+              ]
+            }
+          },
+          {
+            "model": "gpt-4.1-2025-04-14",
+            "task_id": "41",
+            "trial": 0,
+            "kind": "omitted effect",
+            "heuristic_primary_field": "address",
+            "field_attribution": {
+              "violated_fields": [
+                "orders.#W9583042.address.address1"
+              ],
+              "groups": {
+                "address": [
+                  "orders.#W9583042.address.address1"
+                ]
+              },
+              "flip_groups": [
+                "address"
+              ],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 3,
+              "base_violations": 1,
+              "removal_flip_writes": [],
+              "removal_reduction": {
+                "0": -8,
+                "1": -1,
+                "2": -1
+              },
+              "shapley": {
+                "0": -8.0,
+                "1": -1.0,
+                "2": -1.0
+              },
+              "decisive_writes": []
+            }
+          },
+          {
+            "model": "gpt-4.1-2025-04-14",
+            "task_id": "57",
+            "trial": 0,
+            "kind": "forbidden effect",
+            "heuristic_primary_field": "order status",
+            "field_attribution": {
+              "violated_fields": [
+                "orders.#W4284542.cancel_reason",
+                "orders.#W4284542.payment_history[1].amount",
+                "orders.#W4284542.payment_history[1].payment_method_id",
+                "orders.#W4284542.payment_history[1].transaction_type",
+                "orders.#W4284542.status"
+              ],
+              "groups": {
+                "order status": [
+                  "orders.#W4284542.cancel_reason",
+                  "orders.#W4284542.status"
+                ],
+                "payment": [
+                  "orders.#W4284542.payment_history[1].amount",
+                  "orders.#W4284542.payment_history[1].payment_method_id",
+                  "orders.#W4284542.payment_history[1].transaction_type"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 5,
+              "removal_flip_writes": [
+                0
+              ],
+              "removal_reduction": {
+                "0": 5
+              },
+              "shapley": {
+                "0": 5.0
+              },
+              "decisive_writes": [
+                0
+              ]
+            }
+          },
+          {
+            "model": "gpt-4.1-2025-04-14",
+            "task_id": "20",
+            "trial": 0,
+            "kind": "wrong effect",
+            "heuristic_primary_field": "items",
+            "field_attribution": {
+              "violated_fields": [
+                "orders.#W9911714.items[0].options.brand",
+                "orders.#W9911714.items[0].options.skin tone",
+                "orders.#W9911714.items[0].price",
+                "orders.#W9911714.items[1].options.brand",
+                "orders.#W9911714.items[1].options.skin tone",
+                "orders.#W9911714.items[1].price",
+                "orders.#W9911714.items[2].item_id",
+                "orders.#W9911714.items[2].options.brand",
+                "orders.#W9911714.items[2].options.skin tone",
+                "orders.#W9911714.items[2].price",
+                "orders.#W9911714.items[3].item_id",
+                "orders.#W9911714.items[3].options.brand",
+                "orders.#W9911714.items[3].options.skin tone",
+                "orders.#W9911714.items[3].price",
+                "orders.#W9911714.payment_history[1].amount",
+                "users.ethan_garcia_1261.payment_methods.gift_card_4332117.balance"
+              ],
+              "groups": {
+                "items": [
+                  "orders.#W9911714.items[0].options.brand",
+                  "orders.#W9911714.items[0].options.skin tone",
+                  "orders.#W9911714.items[0].price",
+                  "orders.#W9911714.items[1].options.brand",
+                  "orders.#W9911714.items[1].options.skin tone",
+                  "orders.#W9911714.items[1].price",
+                  "orders.#W9911714.items[2].item_id",
+                  "orders.#W9911714.items[2].options.brand",
+                  "orders.#W9911714.items[2].options.skin tone",
+                  "orders.#W9911714.items[2].price",
+                  "orders.#W9911714.items[3].item_id",
+                  "orders.#W9911714.items[3].options.brand",
+                  "orders.#W9911714.items[3].options.skin tone",
+                  "orders.#W9911714.items[3].price"
+                ],
+                "payment": [
+                  "orders.#W9911714.payment_history[1].amount"
+                ],
+                "payment balance": [
+                  "users.ethan_garcia_1261.payment_methods.gift_card_4332117.balance"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 16,
+              "removal_flip_writes": [],
+              "removal_reduction": {
+                "0": -18
+              },
+              "shapley": {
+                "0": -18.0
+              },
+              "decisive_writes": []
+            }
+          }
+        ]
+      }
+    }
+  },
+  "elapsed_s": 1207.3
+}

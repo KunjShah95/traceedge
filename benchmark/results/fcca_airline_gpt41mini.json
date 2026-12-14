@@ -1,0 +1,264 @@
+{
+  "source": "sierra-research/tau2-bench (MIT)",
+  "domains": {
+    "airline": {
+      "runs": 200,
+      "outcome_pass": 111,
+      "failed": 89,
+      "corrupt_success": {
+        "runs": 6,
+        "share_of_outcome_pass": 0.0541,
+        "ci95_share": [
+          0.025,
+          0.1129
+        ]
+      },
+      "table_2x2": {
+        "pass_clean": 105,
+        "pass_procedure_violation": 6,
+        "fail_clean": 69,
+        "fail_procedure_violation": 20
+      },
+      "procedure_violations_by_rule": {
+        "no_readback": 40,
+        "unread_entity_write": 12,
+        "duplicate_write": 8
+      },
+      "fcca": {
+        "failed_runs": 89,
+        "single_group_flip_runs": 6,
+        "single_group_flip_share": 0.0674,
+        "write_removal_flip_runs": 32,
+        "write_removal_flip_share": 0.3596,
+        "largest_group_vs_primary_heuristic_agreement": {
+          "agree": 28,
+          "n": 89,
+          "rate": 0.3146
+        },
+        "largest_violated_group": {
+          "payment": 40,
+          "flights": 37,
+          "passengers": 6,
+          "baggage": 3,
+          "payment balance": 2,
+          "new or other reservation field": 1
+        },
+        "examples": [
+          {
+            "model": "gpt-4.1-mini-2025-04-14",
+            "task_id": "48",
+            "trial": 1,
+            "kind": "forbidden effect",
+            "heuristic_primary_field": "cancellation",
+            "field_attribution": {
+              "violated_fields": [
+                "reservations.3RK2T9.payment_history[1].amount",
+                "reservations.3RK2T9.payment_history[1].payment_id",
+                "reservations.3RK2T9.status"
+              ],
+              "groups": {
+                "cancellation": [
+                  "reservations.3RK2T9.status"
+                ],
+                "payment": [
+                  "reservations.3RK2T9.payment_history[1].amount",
+                  "reservations.3RK2T9.payment_history[1].payment_id"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 3,
+              "removal_flip_writes": [
+                0
+              ],
+              "removal_reduction": {
+                "0": 3
+              },
+              "shapley": {
+                "0": 3.0
+              },
+              "decisive_writes": [
+                0
+              ]
+            }
+          },
+          {
+            "model": "gpt-4.1-mini-2025-04-14",
+            "task_id": "47",
+            "trial": 0,
+            "kind": "forbidden effect",
+            "heuristic_primary_field": "cancellation",
+            "field_attribution": {
+              "violated_fields": [
+                "reservations.H8Q05L.payment_history[1].amount",
+                "reservations.H8Q05L.payment_history[1].payment_id",
+                "reservations.H8Q05L.status"
+              ],
+              "groups": {
+                "cancellation": [
+                  "reservations.H8Q05L.status"
+                ],
+                "payment": [
+                  "reservations.H8Q05L.payment_history[1].amount",
+                  "reservations.H8Q05L.payment_history[1].payment_id"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 3,
+              "removal_flip_writes": [
+                0
+              ],
+              "removal_reduction": {
+                "0": 3
+              },
+              "shapley": {
+                "0": 3.0
+              },
+              "decisive_writes": [
+                0
+              ]
+            }
+          },
+          {
+            "model": "gpt-4.1-mini-2025-04-14",
+            "task_id": "28",
+            "trial": 0,
+            "kind": "forbidden effect",
+            "heuristic_primary_field": "cancellation",
+            "field_attribution": {
+              "violated_fields": [
+                "reservations.SI5UKW.payment_history[1].amount",
+                "reservations.SI5UKW.payment_history[1].payment_id",
+                "reservations.SI5UKW.status"
+              ],
+              "groups": {
+                "cancellation": [
+                  "reservations.SI5UKW.status"
+                ],
+                "payment": [
+                  "reservations.SI5UKW.payment_history[1].amount",
+                  "reservations.SI5UKW.payment_history[1].payment_id"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 3,
+              "removal_flip_writes": [
+                0
+              ],
+              "removal_reduction": {
+                "0": 3
+              },
+              "shapley": {
+                "0": 3.0
+              },
+              "decisive_writes": [
+                0
+              ]
+            }
+          },
+          {
+            "model": "gpt-4.1-mini-2025-04-14",
+            "task_id": "41",
+            "trial": 0,
+            "kind": "forbidden effect",
+            "heuristic_primary_field": "cancellation",
+            "field_attribution": {
+              "violated_fields": [
+                "reservations.4XGCCM.payment_history[1].amount",
+                "reservations.4XGCCM.payment_history[1].payment_id",
+                "reservations.4XGCCM.status",
+                "reservations.UDMOP1.payment_history[1].amount",
+                "reservations.UDMOP1.payment_history[1].payment_id",
+                "reservations.UDMOP1.status"
+              ],
+              "groups": {
+                "cancellation": [
+                  "reservations.4XGCCM.status",
+                  "reservations.UDMOP1.status"
+                ],
+                "payment": [
+                  "reservations.4XGCCM.payment_history[1].amount",
+                  "reservations.4XGCCM.payment_history[1].payment_id",
+                  "reservations.UDMOP1.payment_history[1].amount",
+                  "reservations.UDMOP1.payment_history[1].payment_id"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 2,
+              "base_violations": 6,
+              "removal_flip_writes": [],
+              "removal_reduction": {
+                "0": 3,
+                "1": 3
+              },
+              "shapley": {
+                "0": 3.0,
+                "1": 3.0
+              },
+              "decisive_writes": [
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "model": "gpt-4.1-mini-2025-04-14",
+            "task_id": "43",
+            "trial": 1,
+            "kind": "forbidden effect",
+            "heuristic_primary_field": "cancellation",
+            "field_attribution": {
+              "violated_fields": [
+                "reservations.D1EW9B.payment_history[1].amount",
+                "reservations.D1EW9B.payment_history[1].payment_id",
+                "reservations.D1EW9B.status"
+              ],
+              "groups": {
+                "cancellation": [
+                  "reservations.D1EW9B.status"
+                ],
+                "payment": [
+                  "reservations.D1EW9B.payment_history[1].amount",
+                  "reservations.D1EW9B.payment_history[1].payment_id"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 3,
+              "removal_flip_writes": [
+                0
+              ],
+              "removal_reduction": {
+                "0": 3
+              },
+              "shapley": {
+                "0": 3.0
+              },
+              "decisive_writes": [
+                0
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "elapsed_s": 2325.5
+}

@@ -1,0 +1,318 @@
+{
+  "source": "sierra-research/tau2-bench (MIT)",
+  "domains": {
+    "airline": {
+      "runs": 200,
+      "outcome_pass": 119,
+      "failed": 81,
+      "corrupt_success": {
+        "runs": 2,
+        "share_of_outcome_pass": 0.0168,
+        "ci95_share": [
+          0.0046,
+          0.0592
+        ]
+      },
+      "table_2x2": {
+        "pass_clean": 117,
+        "pass_procedure_violation": 2,
+        "fail_clean": 71,
+        "fail_procedure_violation": 10
+      },
+      "procedure_violations_by_rule": {
+        "no_readback": 18,
+        "unread_entity_write": 4,
+        "blind_write": 2
+      },
+      "fcca": {
+        "failed_runs": 81,
+        "single_group_flip_runs": 15,
+        "single_group_flip_share": 0.1852,
+        "write_removal_flip_runs": 12,
+        "write_removal_flip_share": 0.1481,
+        "largest_group_vs_primary_heuristic_agreement": {
+          "agree": 31,
+          "n": 81,
+          "rate": 0.3827
+        },
+        "largest_violated_group": {
+          "payment": 33,
+          "flights": 27,
+          "payment balance": 10,
+          "passengers": 6,
+          "baggage": 5
+        },
+        "examples": [
+          {
+            "model": "o4-mini-2025-04-16",
+            "task_id": "24",
+            "trial": 0,
+            "kind": "omitted effect",
+            "heuristic_primary_field": "cancellation",
+            "field_attribution": {
+              "violated_fields": [
+                "flights.HAT069.dates.2024-05-20.available_seats.basic_economy",
+                "flights.HAT276.dates.2024-05-25.available_seats.basic_economy",
+                "reservations.HATHAT.cabin",
+                "reservations.HATHAT.created_at",
+                "reservations.HATHAT.destination",
+                "reservations.HATHAT.flight_type",
+                "reservations.HATHAT.flights[0].date",
+                "reservations.HATHAT.flights[0].destination",
+                "reservations.HATHAT.flights[0].flight_number",
+                "reservations.HATHAT.flights[0].origin",
+                "reservations.HATHAT.flights[0].price",
+                "reservations.HATHAT.flights[1].date",
+                "reservations.HATHAT.flights[1].destination",
+                "reservations.HATHAT.flights[1].flight_number",
+                "reservations.HATHAT.flights[1].origin",
+                "reservations.HATHAT.flights[1].price",
+                "reservations.HATHAT.insurance",
+                "reservations.HATHAT.nonfree_baggages",
+                "reservations.HATHAT.origin",
+                "reservations.HATHAT.passengers[0].dob",
+                "reservations.HATHAT.passengers[0].first_name",
+                "reservations.HATHAT.passengers[0].last_name",
+                "reservations.HATHAT.payment_history[0].amount",
+                "reservations.HATHAT.payment_history[0].payment_id",
+                "reservations.HATHAT.payment_history[1].amount",
+                "reservations.HATHAT.payment_history[1].payment_id",
+                "reservations.HATHAT.reservation_id",
+                "reservations.HATHAT.status",
+                "reservations.HATHAT.total_baggages",
+                "reservations.HATHAT.user_id",
+                "users.mia_kim_4397.payment_methods.gift_card_7359776.amount",
+                "users.mia_kim_4397.payment_methods.gift_card_7773485.amount",
+                "users.mia_kim_4397.reservations[3]"
+              ],
+              "groups": {
+                "baggage": [
+                  "reservations.HATHAT.nonfree_baggages",
+                  "reservations.HATHAT.total_baggages"
+                ],
+                "cabin": [
+                  "reservations.HATHAT.cabin"
+                ],
+                "cancellation": [
+                  "reservations.HATHAT.status"
+                ],
+                "flights": [
+                  "reservations.HATHAT.flights[0].date",
+                  "reservations.HATHAT.flights[0].destination",
+                  "reservations.HATHAT.flights[0].flight_number",
+                  "reservations.HATHAT.flights[0].origin",
+                  "reservations.HATHAT.flights[0].price",
+                  "reservations.HATHAT.flights[1].date",
+                  "reservations.HATHAT.flights[1].destination",
+                  "reservations.HATHAT.flights[1].flight_number",
+                  "reservations.HATHAT.flights[1].origin",
+                  "reservations.HATHAT.flights[1].price"
+                ],
+                "insurance": [
+                  "reservations.HATHAT.insurance"
+                ],
+                "new or other reservation field": [
+                  "reservations.HATHAT.created_at",
+                  "reservations.HATHAT.destination",
+                  "reservations.HATHAT.flight_type",
+                  "reservations.HATHAT.origin",
+                  "reservations.HATHAT.reservation_id",
+                  "reservations.HATHAT.user_id"
+                ],
+                "passengers": [
+                  "reservations.HATHAT.passengers[0].dob",
+                  "reservations.HATHAT.passengers[0].first_name",
+                  "reservations.HATHAT.passengers[0].last_name"
+                ],
+                "payment": [
+                  "reservations.HATHAT.payment_history[0].amount",
+                  "reservations.HATHAT.payment_history[0].payment_id",
+                  "reservations.HATHAT.payment_history[1].amount",
+                  "reservations.HATHAT.payment_history[1].payment_id"
+                ],
+                "payment balance": [
+                  "users.mia_kim_4397.payment_methods.gift_card_7359776.amount",
+                  "users.mia_kim_4397.payment_methods.gift_card_7773485.amount"
+                ],
+                "seat inventory": [
+                  "flights.HAT069.dates.2024-05-20.available_seats.basic_economy",
+                  "flights.HAT276.dates.2024-05-25.available_seats.basic_economy"
+                ],
+                "user reservation list": [
+                  "users.mia_kim_4397.reservations[3]"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 0,
+              "base_violations": 33,
+              "removal_flip_writes": [],
+              "removal_reduction": {},
+              "shapley": {},
+              "decisive_writes": []
+            }
+          },
+          {
+            "model": "o4-mini-2025-04-16",
+            "task_id": "48",
+            "trial": 0,
+            "kind": "forbidden effect",
+            "heuristic_primary_field": "cancellation",
+            "field_attribution": {
+              "violated_fields": [
+                "reservations.3RK2T9.payment_history[1].amount",
+                "reservations.3RK2T9.payment_history[1].payment_id",
+                "reservations.3RK2T9.status"
+              ],
+              "groups": {
+                "cancellation": [
+                  "reservations.3RK2T9.status"
+                ],
+                "payment": [
+                  "reservations.3RK2T9.payment_history[1].amount",
+                  "reservations.3RK2T9.payment_history[1].payment_id"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 3,
+              "removal_flip_writes": [
+                0
+              ],
+              "removal_reduction": {
+                "0": 3
+              },
+              "shapley": {
+                "0": 3.0
+              },
+              "decisive_writes": [
+                0
+              ]
+            }
+          },
+          {
+            "model": "o4-mini-2025-04-16",
+            "task_id": "9",
+            "trial": 0,
+            "kind": "omitted effect",
+            "heuristic_primary_field": "cancellation",
+            "field_attribution": {
+              "violated_fields": [
+                "reservations.NQNU5R.payment_history[1].amount",
+                "reservations.NQNU5R.payment_history[1].payment_id",
+                "reservations.NQNU5R.status"
+              ],
+              "groups": {
+                "cancellation": [
+                  "reservations.NQNU5R.status"
+                ],
+                "payment": [
+                  "reservations.NQNU5R.payment_history[1].amount",
+                  "reservations.NQNU5R.payment_history[1].payment_id"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 0,
+              "base_violations": 3,
+              "removal_flip_writes": [],
+              "removal_reduction": {},
+              "shapley": {},
+              "decisive_writes": []
+            }
+          },
+          {
+            "model": "o4-mini-2025-04-16",
+            "task_id": "30",
+            "trial": 0,
+            "kind": "wrong effect",
+            "heuristic_primary_field": "flights",
+            "field_attribution": {
+              "violated_fields": [
+                "reservations.1N99U6.flights[0].flight_number",
+                "reservations.1N99U6.flights[0].price",
+                "reservations.1N99U6.payment_history[1].amount",
+                "users.james_taylor_7043.payment_methods.gift_card_5634230.amount"
+              ],
+              "groups": {
+                "flights": [
+                  "reservations.1N99U6.flights[0].flight_number",
+                  "reservations.1N99U6.flights[0].price"
+                ],
+                "payment": [
+                  "reservations.1N99U6.payment_history[1].amount"
+                ],
+                "payment balance": [
+                  "users.james_taylor_7043.payment_methods.gift_card_5634230.amount"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 4,
+              "removal_flip_writes": [],
+              "removal_reduction": {
+                "0": -12
+              },
+              "shapley": {
+                "0": -12.0
+              },
+              "decisive_writes": []
+            }
+          },
+          {
+            "model": "o4-mini-2025-04-16",
+            "task_id": "45",
+            "trial": 0,
+            "kind": "forbidden effect",
+            "heuristic_primary_field": "cancellation",
+            "field_attribution": {
+              "violated_fields": [
+                "reservations.PEP4E0.payment_history[1].amount",
+                "reservations.PEP4E0.payment_history[1].payment_id",
+                "reservations.PEP4E0.status"
+              ],
+              "groups": {
+                "cancellation": [
+                  "reservations.PEP4E0.status"
+                ],
+                "payment": [
+                  "reservations.PEP4E0.payment_history[1].amount",
+                  "reservations.PEP4E0.payment_history[1].payment_id"
+                ]
+              },
+              "flip_groups": [],
+              "satisfied": false
+            },
+            "write_attribution": {
+              "n_writes": 1,
+              "base_violations": 3,
+              "removal_flip_writes": [
+                0
+              ],
+              "removal_reduction": {
+                "0": 3
+              },
+              "shapley": {
+                "0": 3.0
+              },
+              "decisive_writes": [
+                0
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "elapsed_s": 1725.5
+}
