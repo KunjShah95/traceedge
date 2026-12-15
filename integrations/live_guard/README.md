@@ -177,10 +177,13 @@ and other local tools with exit-2 blocking. Caveats that remain:
 
 ## Install
 
-Prerequisite: a Python with the core importable. Either
-`pip install -e C:\TRACEBUILD` or point the snippets at the repo venv
-(`C:/TRACEBUILD/.venv/Scripts/python.exe` + `guard_hook.py` adds `src/`
-to `sys.path` itself). Replace `C:/TRACEBUILD` below with your checkout.
+Prerequisite: any Python 3.11+ (`guard_hook.py` adds `src/` to
+`sys.path` itself, so no install is needed). Do **not** point snippets
+at a project `.venv` shim: bare `python`/venv resolution varies per
+terminal and caused spurious shim invocations. Use a fixed system
+interpreter (snippets use `C:/Python313/python.exe` as the example)
+or set `TRACEEDGE_GUARD_PYTHON`. Replace `C:/TRACEBUILD` below with
+your checkout.
 
 ### Claude Code
 
@@ -198,7 +201,7 @@ to `sys.path` itself). Replace `C:/TRACEBUILD` below with your checkout.
    `.opencode/plugins/` in your project).
 2. Ensure the core is findable: copy `guard_hook.py` **and** `adapters.py`
    next to the plugin, or set `TRACEEDGE_GUARD_HOOK` to the repo path and
-   `TRACEEDGE_GUARD_PYTHON` to your venv python.
+   `TRACEEDGE_GUARD_PYTHON` to a fixed system python (never a project `.venv` shim).
 3. Restart OpenCode; confirm with `opencode plugin list` (shows
    `traceedge-writeguard`).
 

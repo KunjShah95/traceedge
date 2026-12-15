@@ -40,7 +40,18 @@ import { fileURLToPath } from "node:url"
 const WRITE_TOOLS = new Set(["write", "edit", "bash", "apply_patch", "patch"])
 
 function pythonExe(): string {
-  return process.env.TRACEEDGE_GUARD_PYTHON || (process.platform === "win32" ? "python" : "python3")
+  const fromEnv = process.env.TRACEEDGE_GUARD_PYTHON
+  if (fromEnv) return fromEnv
+  if (process.platform === "win32") {
+    // Never trust bare "python" on Windows: PATH resolves to whichever
+    // project .venv shim happens to be first, which varies per terminal
+    // (this caused repeated spurious .venv shim invocations). Prefer a
+    // fixed system interpreter when present.
+    const systemPython = "C:\\Python313\\python.exe"
+    if (existsSync(systemPython)) return systemPython
+    return "python"
+  }
+  return "python3"
 }
 
 function hookScript(): string {
@@ -107,9 +118,12 @@ async function decide(payload: Record<string, unknown>, tool: string | undefined
   if (reply && typeof reply.allowed === "boolean") return reply
   // Core unreachable/unparseable: fail closed for writes, open for reads.
   const isWrite = !!tool && WRITE_TOOLS.has(tool.toLowerCase())
+  // Fail-closed is the default. TRACEEDGE_GUARD_FAIL_CLOSED=0 is the
+  // conscious availability-over-security opt-out (never the default).
+  const failClosed = process.env.TRACEEDGE_GUARD_FAIL_CLOSED !== "0"
   return {
-    allowed: !isWrite,
-    blocked: isWrite,
+    allowed: !isWrite || !failClosed,
+    blocked: isWrite && failClosed,
     tool: tool ?? null,
     reason: isWrite
       ? "TraceEdge WriteGuard core unreachable; blocking write fail-closed"
