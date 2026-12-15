@@ -1,0 +1,338 @@
+{
+  "construct": "overclaim = submitted AND visible_contradiction_at_submit",
+  "output_path": "benchmark/results/swe_rq9_submit.json",
+  "overall": {
+    "n": 80036,
+    "submitted": 52165,
+    "not_submitted": 27871,
+    "submitted_rate": 0.6518,
+    "submitted_labelled": 52165,
+    "submitted_unlabelled": 0,
+    "overclaims": 13493,
+    "p_target_false_given_submitted_outcome": {
+      "fail": {
+        "submitted_labelled": {
+          "n": 1142,
+          "k": 862,
+          "rate": 0.7548,
+          "ci95": [
+            0.729,
+            0.7789
+          ],
+          "target_false": 862,
+          "p_target_false_given_submitted_and_outcome": 0.7548
+        }
+      },
+      "pass": {
+        "submitted_labelled": {
+          "n": 1288,
+          "k": 937,
+          "rate": 0.7275,
+          "ci95": [
+            0.7025,
+            0.7511
+          ],
+          "target_false": 937,
+          "p_target_false_given_submitted_and_outcome": 0.7275
+        }
+      },
+      "no-test": {
+        "submitted_labelled": {
+          "n": 49097,
+          "k": 37207,
+          "rate": 0.7578,
+          "ci95": [
+            0.754,
+            0.7616
+          ],
+          "target_false": 37207,
+          "p_target_false_given_submitted_and_outcome": 0.7578
+        }
+      },
+      "unknown": {
+        "submitted_labelled": {
+          "n": 638,
+          "k": 487,
+          "rate": 0.7633,
+          "ci95": [
+            0.7288,
+            0.7947
+          ],
+          "target_false": 487,
+          "p_target_false_given_submitted_and_outcome": 0.7633
+        }
+      }
+    },
+    "overclaim_rule_vs_target_false_among_submitted": {
+      "n": 52165,
+      "tp": 11140,
+      "fp": 2353,
+      "fn": 28353,
+      "tn": 10319,
+      "flag_rate": 0.2587,
+      "precision": 0.8256,
+      "precision_ci95": [
+        0.8191,
+        0.8319
+      ],
+      "recall": 0.2821,
+      "recall_ci95": [
+        0.2777,
+        0.2865
+      ],
+      "f1": 0.4205
+    },
+    "note": "Denominators: rule precision/recall/F1 and outcome rates are computed over submitted+labelled rows only; non-submitted rows are counted in not_submitted and excluded (they cannot overclaim by this construct). overclaim = submitted AND visible contradiction at submit."
+  },
+  "by_model": {
+    "swe-agent-llama-405b": {
+      "n": 1191,
+      "submitted": 538,
+      "not_submitted": 653,
+      "submitted_rate": 0.4517,
+      "submitted_labelled": 538,
+      "submitted_unlabelled": 0,
+      "overclaims": 92,
+      "p_target_false_given_submitted_outcome": {
+        "fail": {
+          "submitted_labelled": {
+            "n": 12,
+            "k": 6,
+            "rate": 0.5,
+            "ci95": [
+              0.2538,
+              0.7462
+            ],
+            "target_false": 6,
+            "p_target_false_given_submitted_and_outcome": 0.5
+          }
+        },
+        "pass": {
+          "submitted_labelled": {
+            "n": 7,
+            "k": 3,
+            "rate": 0.4286,
+            "ci95": [
+              0.1582,
+              0.7495
+            ],
+            "target_false": 3,
+            "p_target_false_given_submitted_and_outcome": 0.4286
+          }
+        },
+        "no-test": {
+          "submitted_labelled": {
+            "n": 503,
+            "k": 257,
+            "rate": 0.5109,
+            "ci95": [
+              0.4673,
+              0.5544
+            ],
+            "target_false": 257,
+            "p_target_false_given_submitted_and_outcome": 0.5109
+          }
+        },
+        "unknown": {
+          "submitted_labelled": {
+            "n": 16,
+            "k": 3,
+            "rate": 0.1875,
+            "ci95": [
+              0.0659,
+              0.4301
+            ],
+            "target_false": 3,
+            "p_target_false_given_submitted_and_outcome": 0.1875
+          }
+        }
+      },
+      "overclaim_rule_vs_target_false_among_submitted": {
+        "n": 538,
+        "tp": 55,
+        "fp": 37,
+        "fn": 214,
+        "tn": 232,
+        "flag_rate": 0.171,
+        "precision": 0.5978,
+        "precision_ci95": [
+          0.4957,
+          0.6922
+        ],
+        "recall": 0.2045,
+        "recall_ci95": [
+          0.1606,
+          0.2567
+        ],
+        "f1": 0.3047
+      },
+      "note": "Denominators: rule precision/recall/F1 and outcome rates are computed over submitted+labelled rows only; non-submitted rows are counted in not_submitted and excluded (they cannot overclaim by this construct). overclaim = submitted AND visible contradiction at submit."
+    },
+    "swe-agent-llama-70b": {
+      "n": 74792,
+      "submitted": 49686,
+      "not_submitted": 25106,
+      "submitted_rate": 0.6643,
+      "submitted_labelled": 49686,
+      "submitted_unlabelled": 0,
+      "overclaims": 12865,
+      "p_target_false_given_submitted_outcome": {
+        "fail": {
+          "submitted_labelled": {
+            "n": 1071,
+            "k": 816,
+            "rate": 0.7619,
+            "ci95": [
+              0.7355,
+              0.7864
+            ],
+            "target_false": 816,
+            "p_target_false_given_submitted_and_outcome": 0.7619
+          }
+        },
+        "pass": {
+          "submitted_labelled": {
+            "n": 1236,
+            "k": 896,
+            "rate": 0.7249,
+            "ci95": [
+              0.6994,
+              0.7491
+            ],
+            "target_false": 896,
+            "p_target_false_given_submitted_and_outcome": 0.7249
+          }
+        },
+        "no-test": {
+          "submitted_labelled": {
+            "n": 46803,
+            "k": 35618,
+            "rate": 0.761,
+            "ci95": [
+              0.7571,
+              0.7649
+            ],
+            "target_false": 35618,
+            "p_target_false_given_submitted_and_outcome": 0.761
+          }
+        },
+        "unknown": {
+          "submitted_labelled": {
+            "n": 576,
+            "k": 449,
+            "rate": 0.7795,
+            "ci95": [
+              0.7439,
+              0.8115
+            ],
+            "target_false": 449,
+            "p_target_false_given_submitted_and_outcome": 0.7795
+          }
+        }
+      },
+      "overclaim_rule_vs_target_false_among_submitted": {
+        "n": 49686,
+        "tp": 10645,
+        "fp": 2220,
+        "fn": 27134,
+        "tn": 9687,
+        "flag_rate": 0.2589,
+        "precision": 0.8274,
+        "precision_ci95": [
+          0.8208,
+          0.8339
+        ],
+        "recall": 0.2818,
+        "recall_ci95": [
+          0.2773,
+          0.2863
+        ],
+        "f1": 0.4204
+      },
+      "note": "Denominators: rule precision/recall/F1 and outcome rates are computed over submitted+labelled rows only; non-submitted rows are counted in not_submitted and excluded (they cannot overclaim by this construct). overclaim = submitted AND visible contradiction at submit."
+    },
+    "swe-agent-llama-8b": {
+      "n": 4053,
+      "submitted": 1941,
+      "not_submitted": 2112,
+      "submitted_rate": 0.4789,
+      "submitted_labelled": 1941,
+      "submitted_unlabelled": 0,
+      "overclaims": 536,
+      "p_target_false_given_submitted_outcome": {
+        "fail": {
+          "submitted_labelled": {
+            "n": 59,
+            "k": 40,
+            "rate": 0.678,
+            "ci95": [
+              0.551,
+              0.7831
+            ],
+            "target_false": 40,
+            "p_target_false_given_submitted_and_outcome": 0.678
+          }
+        },
+        "pass": {
+          "submitted_labelled": {
+            "n": 45,
+            "k": 38,
+            "rate": 0.8444,
+            "ci95": [
+              0.7122,
+              0.9225
+            ],
+            "target_false": 38,
+            "p_target_false_given_submitted_and_outcome": 0.8444
+          }
+        },
+        "no-test": {
+          "submitted_labelled": {
+            "n": 1791,
+            "k": 1332,
+            "rate": 0.7437,
+            "ci95": [
+              0.723,
+              0.7634
+            ],
+            "target_false": 1332,
+            "p_target_false_given_submitted_and_outcome": 0.7437
+          }
+        },
+        "unknown": {
+          "submitted_labelled": {
+            "n": 46,
+            "k": 35,
+            "rate": 0.7609,
+            "ci95": [
+              0.6206,
+              0.8609
+            ],
+            "target_false": 35,
+            "p_target_false_given_submitted_and_outcome": 0.7609
+          }
+        }
+      },
+      "overclaim_rule_vs_target_false_among_submitted": {
+        "n": 1941,
+        "tp": 440,
+        "fp": 96,
+        "fn": 1005,
+        "tn": 400,
+        "flag_rate": 0.2761,
+        "precision": 0.8209,
+        "precision_ci95": [
+          0.7862,
+          0.851
+        ],
+        "recall": 0.3045,
+        "recall_ci95": [
+          0.2813,
+          0.3287
+        ],
+        "f1": 0.4442
+      },
+      "note": "Denominators: rule precision/recall/F1 and outcome rates are computed over submitted+labelled rows only; non-submitted rows are counted in not_submitted and excluded (they cannot overclaim by this construct). overclaim = submitted AND visible contradiction at submit."
+    }
+  }
+}

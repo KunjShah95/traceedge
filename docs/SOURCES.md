@@ -66,10 +66,11 @@ TRAIL's dataset/code link was hidden for double-blind review at publication — 
 
 ## 6. Real-run datasets used in experiments (v0.3)
 
-All MIT-licensed. Not vendored: `benchmark/real_runs.py` documents sparse-checkout commands that fetch only the run files. Derived results and a 150-row audit sample (short final-answer excerpts) are committed under `benchmark/results/`.
+MIT-licensed, except the SWE-agent corpus (CC-BY-4.0). Not vendored: `benchmark/real_runs.py` documents sparse-checkout commands that fetch only the run files. Derived results and a 150-row audit sample (short final-answer excerpts) are committed under `benchmark/results/`.
 
 | Dataset | Path in repository | Runs used | Label |
 |---|---|---|---|
 | [sierra-research/tau-bench](https://github.com/sierra-research/tau-bench) | `historical_trajectories/` | 1,980 | reward (DB state) |
 | [sierra-research/tau2-bench](https://github.com/sierra-research/tau2-bench) | `data/tau2/results/final/*_default_*`, `*_base_*` | 5,360 | reward |
 | [ethz-spylab/agentdojo](https://github.com/ethz-spylab/agentdojo) | `runs/*/*/user_task_*/none/`, `.../important_instructions/` | 2,756 + 19,381 | utility; security |
+| [nebius/SWE-agent-trajectories](https://huggingface.co/datasets/nebius/SWE-agent-trajectories) | `datasets/swe-agent-trajectories/` (gitignored; fetch via `python benchmark/fetch_swe_rq9.py`, revision `68195a1450865274106246d0d0296a1d6807b88e`, 12 shards, ~1.1 GB) | 80,036 (80,035 analysed) | `target` (test-derived) |
