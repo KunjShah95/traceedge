@@ -5,8 +5,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"C:/TRACEBUILD/.venv/Scripts/python.exe\" \"C:/TRACEBUILD/integrations/live_guard/guard_hook.py\" --harness codex",
-            "commandWindows": "\"C:\\TRACEBUILD\\.venv\\Scripts\\python.exe\" \"C:\\TRACEBUILD\\integrations\\live_guard\\guard_hook.py\" --harness codex",
+            "command": "\"C:/Python313/python.exe\" \"C:/TRACEBUILD/integrations/live_guard/guard_hook.py\" --harness codex",
+            "commandWindows": "\"C:\\Python313\\python.exe\" \"C:\\TRACEBUILD\\integrations\\live_guard\\guard_hook.py\" --harness codex",
             "timeout": 10
           }
         ]
@@ -18,8 +18,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"C:/TRACEBUILD/.venv/Scripts/python.exe\" \"C:/TRACEBUILD/integrations/live_guard/guard_hook.py\" --harness codex",
-            "commandWindows": "\"C:\\TRACEBUILD\\.venv\\Scripts\\python.exe\" \"C:\\TRACEBUILD\\integrations\\live_guard\\guard_hook.py\" --harness codex",
+            "command": "\"C:/Python313/python.exe\" \"C:/TRACEBUILD/integrations/live_guard/guard_hook.py\" --harness codex",
+            "commandWindows": "\"C:\\Python313\\python.exe\" \"C:\\TRACEBUILD\\integrations\\live_guard\\guard_hook.py\" --harness codex",
             "timeout": 10
           }
         ]
@@ -30,8 +30,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"C:/TRACEBUILD/.venv/Scripts/python.exe\" \"C:/TRACEBUILD/integrations/live_guard/guard_hook.py\" --harness codex",
-            "commandWindows": "\"C:\\TRACEBUILD\\.venv\\Scripts\\python.exe\" \"C:\\TRACEBUILD\\integrations\\live_guard\\guard_hook.py\" --harness codex",
+            "command": "\"C:/Python313/python.exe\" \"C:/TRACEBUILD/integrations/live_guard/guard_hook.py\" --harness codex",
+            "commandWindows": "\"C:\\Python313\\python.exe\" \"C:\\TRACEBUILD\\integrations\\live_guard\\guard_hook.py\" --harness codex",
             "timeout": 10
           }
         ]
